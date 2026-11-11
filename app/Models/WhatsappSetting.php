@@ -31,13 +31,22 @@ class WhatsappSetting extends Model
      */
     public static function getSingle(): self
     {
-        return self::firstOrCreate(
+        $setting = self::firstOrCreate(
             ['id' => 1],
             [
                 'api_key'     => env('FONNTE_TOKEN', ''),
                 'otp_via_log' => (bool) env('OTP_VIA_LOG', false),
             ]
         );
+
+        // Jika di database belum ada token tapi ada di .env, sinkronkan
+        if (empty($setting->api_key) && !empty(env('FONNTE_TOKEN'))) {
+            $setting->update([
+                'api_key' => trim((string) env('FONNTE_TOKEN')),
+            ]);
+        }
+
+        return $setting;
     }
 
     /**
@@ -45,6 +54,6 @@ class WhatsappSetting extends Model
      */
     public function isConfigured(): bool
     {
-        return !empty($this->api_key);
+        return !empty($this->api_key) || !empty(env('FONNTE_TOKEN'));
     }
 }

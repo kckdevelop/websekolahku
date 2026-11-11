@@ -118,10 +118,13 @@ return new class extends Migration
         // ── 4. SISWA AKUN ─────────────────────────────────────
         Schema::create('siswa_akuns', function (Blueprint $table) {
             $table->id();
-            $table->string('nama');
-            $table->string('email')->unique();
+            $table->string('no_wa', 20)->unique();
             $table->string('password');
-            $table->string('no_hp')->nullable();
+            $table->boolean('is_verified')->default(false);
+            $table->string('otp_code', 6)->nullable();
+            $table->timestamp('otp_expires_at')->nullable();
+            $table->timestamp('last_otp_sent_at')->nullable();
+            $table->string('tahun_aktif', 10)->default('2026');
             $table->timestamps();
         });
 

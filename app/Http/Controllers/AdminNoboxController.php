@@ -64,9 +64,12 @@ class AdminNoboxController extends Controller
                 ]);
             }
 
+            $detail = $service->getLastError();
+            $msg = 'Gagal mengirim pesan.' . ($detail ? " Alasan dari Fonnte: {$detail}." : '') . ' Pastikan Token Fonnte valid, device WhatsApp terhubung, dan nomor tujuan benar.';
+
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal mengirim pesan. Pastikan Token Fonnte valid, device WhatsApp terhubung, dan nomor tujuan benar.',
+                'message' => $msg,
             ], 400);
 
         } catch (\Exception $e) {

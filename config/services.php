@@ -35,6 +35,10 @@ return [
         ],
     ],
 
+    'fonnte' => [
+        'token' => env('FONNTE_TOKEN', ''),
+    ],
+
     'nobox' => [
         'account_ids' => env('NOBOX_ACCOUNT_IDS', '812975583269637'),
         'api_key'     => env('NOBOX_API_KEY', ''),

@@ -12,25 +12,41 @@ use Illuminate\Support\Facades\Log;
  * Endpoint: POST https://api.fonnte.com/send
  * Header  : Authorization: <token>
  *
- * Token diambil dari tabel whatsapp_settings (kolom api_key).
+ * Token diambil dari tabel whatsapp_settings (kolom api_key) atau .env (FONNTE_TOKEN).
  */
 class FonnteService
 {
     protected const API_URL = 'https://api.fonnte.com/send';
 
-    protected string $token;
-    protected bool   $otpViaLog;
+    protected string $token = '';
+    protected bool   $otpViaLog = false;
+    protected string $lastError = '';
 
     public function __construct()
     {
         try {
             $setting = WhatsappSetting::getSingle();
-            $this->token     = $setting->api_key ?? '';
+            $this->token     = trim($setting->api_key ?? '');
             $this->otpViaLog = (bool) ($setting->otp_via_log ?? false);
-        } catch (\Exception $e) {
-            $this->token     = env('FONNTE_TOKEN', '');
+        } catch (\Throwable $e) {
+            $this->token     = trim((string) env('FONNTE_TOKEN', ''));
             $this->otpViaLog = false;
         }
+
+        if (empty($this->token) && !empty(env('FONNTE_TOKEN'))) {
+            $this->token = trim((string) env('FONNTE_TOKEN'));
+        }
+
+        // Hapus prefix 'Bearer ' jika admin tidak sengaja menyalinnya bersama token
+        $this->token = preg_replace('/^Bearer\s+/i', '', $this->token);
+    }
+
+    /**
+     * Ambil pesan error terakhir (untuk debugging / notifikasi).
+     */
+    public function getLastError(): string
+    {
+        return $this->lastError;
     }
 
     /**
@@ -39,7 +55,9 @@ class FonnteService
     public static function formatNomor(string $no): string
     {
         $no = preg_replace('/\D/', '', $no);
-        if (str_starts_with($no, '0')) {
+        if (str_starts_with($no, '620')) {
+            $no = '62' . substr($no, 3);
+        } elseif (str_starts_with($no, '0')) {
             $no = '62' . substr($no, 1);
         } elseif (!str_starts_with($no, '62')) {
             $no = '62' . $no;
@@ -66,7 +84,8 @@ class FonnteService
         }
 
         if (empty($this->token)) {
-            Log::warning('FonnteService: Token Fonnte belum dikonfigurasi di pengaturan.');
+            $this->lastError = 'Token Fonnte belum dikonfigurasi di Pengaturan WhatsApp atau file .env.';
+            Log::warning('FonnteService: ' . $this->lastError);
             return false;
         }
 
@@ -90,7 +109,8 @@ class FonnteService
         $noWa = self::formatNomor($noWa);
 
         if (empty($this->token)) {
-            Log::warning('FonnteService: Token Fonnte belum dikonfigurasi.');
+            $this->lastError = 'Token Fonnte belum dikonfigurasi di Pengaturan WhatsApp atau file .env.';
+            Log::warning('FonnteService: ' . $this->lastError);
             return false;
         }
 
@@ -101,31 +121,38 @@ class FonnteService
             ->timeout(15)
             ->asForm()
             ->post(self::API_URL, [
-                'target'  => $noWa,
-                'message' => $message,
+                'target'      => $noWa,
+                'message'     => $message,
+                'countryCode' => '62',
             ]);
+
+            $status = $response->status();
+            $body   = $response->json();
 
             Log::info('FonnteService: Kirim pesan', [
                 'to'     => $noWa,
-                'status' => $response->status(),
+                'status' => $status,
                 'body'   => $response->body(),
                 'token'  => substr($this->token, 0, 8) . '...',
             ]);
 
-            $body = $response->json();
-
             // Fonnte mengembalikan {"status":true} jika berhasil
-            if ($response->successful() && isset($body['status']) && $body['status'] === true) {
+            if ($response->successful() && !empty($body['status']) && ($body['status'] === true || $body['status'] === 'true')) {
                 return true;
             }
 
+            $reason = $body['reason'] ?? ($body['detail'] ?? ($body['message'] ?? $response->body()));
+            $this->lastError = is_string($reason) ? $reason : json_encode($reason);
+
             Log::error('FonnteService: Kirim pesan gagal', [
-                'status' => $response->status(),
+                'status' => $status,
+                'reason' => $this->lastError,
                 'body'   => $response->body(),
             ]);
             return false;
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            $this->lastError = $e->getMessage();
             Log::error('FonnteService: Exception: ' . $e->getMessage());
             return false;
         }

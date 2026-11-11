@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\SiswaAkun;
+use App\Models\WhatsappSetting;
 use App\Services\FonnteService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -86,7 +87,7 @@ class SiswaAuthController extends Controller
         // Simpan ID di session untuk lanjut ke verifikasi
         session(['siswa_pending_id' => $siswa->id]);
 
-        $setting = \App\Models\NoboxSetting::getSingle();
+        $setting = WhatsappSetting::getSingle();
         $otpViaLog = $setting->otp_via_log;
 
         if ($otpViaLog) {
@@ -182,7 +183,7 @@ class SiswaAuthController extends Controller
         $service = new FonnteService();
         $sent = $service->sendOTP($siswa->no_wa, $otp);
 
-        $setting = \App\Models\NoboxSetting::getSingle();
+        $setting = WhatsappSetting::getSingle();
         $otpViaLog = $setting->otp_via_log;
 
         return response()->json([

@@ -28,9 +28,9 @@
     box-shadow: 0 0 0 3px rgba(99,102,241,0.25);
   }
   .input-label { color: rgba(255,255,255,0.7); font-size: 0.75rem; font-weight: 600; }
-  input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(1) opacity(0.6);
-    cursor: pointer;
+  select.input-field option {
+    background-color: #1e1b4b;
+    color: #fff;
   }
 </style>
 @endsection
@@ -124,21 +124,36 @@
 
         {{-- Tanggal Lahir --}}
         <div>
-          <label for="tanggal_lahir" class="input-label block mb-2">
+          <label class="input-label block mb-2">
             <i class="fas fa-calendar-alt mr-1.5"></i>Tanggal Lahir <span class="text-red-400">*</span>
           </label>
-          <input
-            type="date"
-            id="tanggal_lahir"
-            name="tanggal_lahir"
-            required
-            value="{{ old('tanggal_lahir') }}"
-            class="input-field w-full px-4 py-3 rounded-xl text-sm"
-            max="{{ date('Y-m-d') }}"
-          >
-          @error('tanggal_lahir')
-            <p class="text-red-400 text-xs mt-1.5 flex items-center gap-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</p>
-          @enderror
+          <div class="grid grid-cols-3 gap-2">
+            <select name="tgl" id="tgl" required class="input-field w-full px-3 py-3 rounded-xl text-sm">
+              <option value="">Tgl</option>
+              @for($i = 1; $i <= 31; $i++)
+                @php $tglVal = str_pad($i, 2, '0', STR_PAD_LEFT); @endphp
+                <option value="{{ $tglVal }}" {{ str_pad((string) old('tgl', ''), 2, '0', STR_PAD_LEFT) === $tglVal ? 'selected' : '' }}>{{ $tglVal }}</option>
+              @endfor
+            </select>
+            <select name="bulan" id="bulan" required class="input-field w-full px-3 py-3 rounded-xl text-sm">
+              <option value="">Bulan</option>
+              @foreach(['01'=>'Januari','02'=>'Februari','03'=>'Maret','04'=>'April','05'=>'Mei','06'=>'Juni','07'=>'Juli','08'=>'Agustus','09'=>'September','10'=>'Oktober','11'=>'November','12'=>'Desember'] as $k => $v)
+                <option value="{{ $k }}" {{ str_pad((string) old('bulan', ''), 2, '0', STR_PAD_LEFT) === $k ? 'selected' : '' }}>{{ $v }}</option>
+              @endforeach
+            </select>
+            <select name="tahun" id="tahun" required class="input-field w-full px-3 py-3 rounded-xl text-sm">
+              <option value="">Tahun</option>
+              @for($y = (int) date('Y'); $y >= 1995; $y--)
+                <option value="{{ $y }}" {{ (string) old('tahun') === (string) $y ? 'selected' : '' }}>{{ $y }}</option>
+              @endfor
+            </select>
+          </div>
+          @if($errors->has('tanggal_lahir') || $errors->has('tgl') || $errors->has('bulan') || $errors->has('tahun'))
+            <p class="text-red-400 text-xs mt-1.5 flex items-center gap-1">
+              <i class="fas fa-exclamation-circle"></i>
+              {{ $errors->first('tanggal_lahir') ?: ($errors->first('tgl') ?: ($errors->first('bulan') ?: $errors->first('tahun'))) }}
+            </p>
+          @endif
         </div>
 
         {{-- Submit --}}

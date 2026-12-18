@@ -82,7 +82,7 @@ class PendaftaranController extends Controller
         $formData = session('spmb_form_data', []);
 
         // Format tanggal lahir
-        $tanggalLahir = $formData['tahun'] . '-' . $formData['bulan'] . '-' . str_pad($formData['tgl'], 2, '0', STR_PAD_LEFT);
+        $tanggalLahir = $formData['tahun'] . '-' . str_pad($formData['bulan'], 2, '0', STR_PAD_LEFT) . '-' . str_pad($formData['tgl'], 2, '0', STR_PAD_LEFT);
 
         // Generate No Daftar: gunakan gelombang aktif saat ini
         $activeWave = \App\Models\SpmbGelombang::getActive();
@@ -255,14 +255,40 @@ class PendaftaranController extends Controller
 
     public function loginTes(\Illuminate\Http\Request $request)
     {
-        $request->validate([
-            'no_daftar'     => 'required|string|max:30',
-            'tanggal_lahir' => 'required|date',
-        ], [
-            'no_daftar.required'     => 'Nomor pendaftaran wajib diisi.',
-            'tanggal_lahir.required' => 'Tanggal lahir wajib diisi.',
-            'tanggal_lahir.date'     => 'Format tanggal lahir tidak valid.',
-        ]);
+        $usingDropdown = $request->filled('tgl') || $request->filled('bulan') || $request->filled('tahun') || !$request->has('tanggal_lahir');
+
+        if ($usingDropdown) {
+            $request->validate([
+                'no_daftar' => 'required|string|max:30',
+                'tgl'       => ['required', 'regex:/^(0?[1-9]|[12][0-9]|3[01])$/'],
+                'bulan'     => ['required', 'regex:/^(0?[1-9]|1[0-2])$/'],
+                'tahun'     => ['required', 'integer', 'between:1990,' . date('Y')],
+            ], [
+                'no_daftar.required' => 'Nomor pendaftaran wajib diisi.',
+                'tgl.required'       => 'Tanggal lahir wajib dipilih.',
+                'bulan.required'     => 'Bulan lahir wajib dipilih.',
+                'tahun.required'     => 'Tahun lahir wajib dipilih.',
+            ]);
+
+            if (!checkdate((int) $request->bulan, (int) $request->tgl, (int) $request->tahun)) {
+                return back()->withInput()->withErrors([
+                    'tanggal_lahir' => 'Format tanggal lahir tidak valid.',
+                ]);
+            }
+
+            $tglInput = sprintf('%04d-%02d-%02d', (int) $request->tahun, (int) $request->bulan, (int) $request->tgl);
+        } else {
+            $request->validate([
+                'no_daftar'     => 'required|string|max:30',
+                'tanggal_lahir' => 'required|date',
+            ], [
+                'no_daftar.required'     => 'Nomor pendaftaran wajib diisi.',
+                'tanggal_lahir.required' => 'Tanggal lahir wajib diisi.',
+                'tanggal_lahir.date'     => 'Format tanggal lahir tidak valid.',
+            ]);
+
+            $tglInput = \Carbon\Carbon::parse($request->tanggal_lahir)->format('Y-m-d');
+        }
 
         $pendaftaran = Pendaftaran::whereRaw('UPPER(no_daftar) = ?', [strtoupper(trim($request->no_daftar))])->first();
 
@@ -272,9 +298,14 @@ class PendaftaranController extends Controller
             ]);
         }
 
+        if (!$pendaftaran->tanggal_lahir) {
+            return back()->withInput()->withErrors([
+                'tanggal_lahir' => 'Data tanggal lahir pada pendaftaran belum tersedia. Hubungi panitia.',
+            ]);
+        }
+
         // Cocokkan tanggal lahir
-        $tglInput = \Carbon\Carbon::parse($request->tanggal_lahir)->format('Y-m-d');
-        $tglDb    = $pendaftaran->tanggal_lahir->format('Y-m-d');
+        $tglDb = $pendaftaran->tanggal_lahir->format('Y-m-d');
 
         if ($tglInput !== $tglDb) {
             return back()->withInput()->withErrors([

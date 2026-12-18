@@ -305,15 +305,26 @@
         <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
           <i class="fas fa-comments text-purple-500 text-xs"></i> Wawancara, Minat Bakat &amp; Gaya Belajar
         </h3>
-        @if($pendaftaran->wawancara_verified_at || $pendaftaran->gaya_belajar_verified_at)
+        @if($pendaftaran->wawancara_verified_at || $pendaftaran->gaya_belajar_verified_at || $pendaftaran->matematika_verified_at)
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 bg-slate-50/50 p-5 rounded-2xl border border-slate-100">
             <div>
               <p class="text-xxs font-bold text-slate-400 uppercase">Tipe Gaya Belajar</p>
               <p class="text-sm font-bold text-purple-800 mt-0.5 capitalize">{{ $pendaftaran->gaya_belajar_tipe ?? '-' }}</p>
             </div>
-            <div class="md:col-span-2">
+            <div>
               <p class="text-xxs font-bold text-slate-400 uppercase">Minat Bakat / Hobi</p>
               <p class="text-sm font-semibold text-slate-800 mt-0.5">{{ $pendaftaran->gaya_belajar_minat_bakat ?? '-' }}</p>
+            </div>
+            <div>
+              <p class="text-xxs font-bold text-slate-400 uppercase">Nilai Tes Matematika Dasar</p>
+              @if($pendaftaran->matematika_verified_at)
+                <p class="text-sm font-bold text-indigo-700 mt-0.5">
+                  {{ $pendaftaran->matematika_skor }} / 100
+                  <span class="text-xs font-normal text-slate-500">({{ $pendaftaran->matematika_benar }}/{{ $pendaftaran->matematika_total }} benar)</span>
+                </p>
+              @else
+                <p class="text-sm text-slate-400 mt-0.5 italic">Belum mengerjakan</p>
+              @endif
             </div>
             <div>
               <p class="text-xxs font-bold text-slate-400 uppercase">Baca Tulis Al-Qur'an</p>

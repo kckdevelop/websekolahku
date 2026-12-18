@@ -291,6 +291,10 @@ class PendaftaranController extends Controller
         // Simpan ke session
         session(['gaya_belajar_pendaftaran_id' => $pendaftaran->id]);
 
+        if ($pendaftaran->gaya_belajar_verified_at && !$pendaftaran->matematika_verified_at) {
+            return redirect()->route('spmb.tes-matematika');
+        }
+
         return redirect()->route('spmb.tes-gaya-belajar');
     }
 
@@ -334,6 +338,10 @@ class PendaftaranController extends Controller
         if (!$pendaftaran->verified_at) {
             return redirect()->route('spmb.tes-gaya-belajar.login')
                 ->with('warning', 'Tes Gaya Belajar hanya dapat diakses setelah berkas pendaftaran Anda diverifikasi oleh petugas.');
+        }
+
+        if ($pendaftaran->gaya_belajar_verified_at && !$pendaftaran->matematika_verified_at) {
+            return redirect()->route('spmb.tes-matematika');
         }
 
         return view('pages.spmb.tes_gaya_belajar', compact('pendaftaran'));
@@ -400,9 +408,7 @@ class PendaftaranController extends Controller
             'gaya_belajar_verified_at' => now(),
         ]);
 
-        // Clear public test session
-        session()->forget('gaya_belajar_pendaftaran_id');
-
+        // Pertahankan session gaya_belajar_pendaftaran_id agar siswa langsung lanjut ke Tes Matematika Dasar
         return response()->json([
             'status'     => 'success',
             'nama'       => $pendaftaran->nama_lengkap,
@@ -412,10 +418,125 @@ class PendaftaranController extends Controller
             'dominan'    => $dominan,
             'deskripsi'  => $deskripsi,
             'potensi'    => $potensi,
+            'next_url'   => route('spmb.tes-matematika'),
         ]);
     }
 
     public function hasilTesGayaBelajar(Pendaftaran $pendaftaran)
+    {
+        return view('pages.spmb.hasil_tes', compact('pendaftaran'));
+    }
+
+    // ──────────────────────────────────────────────
+    // TES MATEMATIKA DASAR — Show, Simpan & Hasil
+    // ──────────────────────────────────────────────
+
+    public function showTesMatematika()
+    {
+        $pendaftaran = $this->getTesPendaftaran();
+
+        if (!$pendaftaran) {
+            return redirect()->route('spmb.tes-gaya-belajar.login')
+                ->with('error', 'Silakan login terlebih dahulu untuk mengakses Tes Matematika Dasar.');
+        }
+
+        if (!$pendaftaran->verified_at) {
+            return redirect()->route('spmb.tes-gaya-belajar.login')
+                ->with('warning', 'Tes hanya dapat diakses setelah berkas pendaftaran Anda diverifikasi oleh petugas.');
+        }
+
+        if (!$pendaftaran->gaya_belajar_verified_at) {
+            return redirect()->route('spmb.tes-gaya-belajar')
+                ->with('warning', 'Silakan selesaikan Tes Gaya Belajar terlebih dahulu sebelum mengerjakan Tes Matematika Dasar.');
+        }
+
+        $soalList = collect(config('tes_matematika.soal'))->map(function ($item) {
+            return [
+                'id'         => $item['id'],
+                'pertanyaan' => $item['pertanyaan'],
+                'opsi'       => $item['opsi'],
+            ];
+        })->values()->all();
+
+        return view('pages.spmb.tes_matematika', compact('pendaftaran', 'soalList'));
+    }
+
+    public function simpanTesMatematika(\Illuminate\Http\Request $request)
+    {
+        $pendaftaran = $this->getTesPendaftaran();
+
+        if (!$pendaftaran || !$pendaftaran->verified_at) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Sesi telah berakhir atau pendaftaran belum terverifikasi. Silakan login kembali.',
+            ], 403);
+        }
+
+        if (!$pendaftaran->gaya_belajar_verified_at) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Silakan selesaikan Tes Gaya Belajar terlebih dahulu.',
+            ], 422);
+        }
+
+        $soalList = config('tes_matematika.soal');
+        $rules = [];
+        foreach ($soalList as $soal) {
+            $rules['q' . $soal['id']] = 'required|in:A,B,C,D';
+        }
+
+        $request->validate($rules);
+
+        $benar = 0;
+        $total = count($soalList);
+        $jawabanSiswa = [];
+
+        foreach ($soalList as $soal) {
+            $key = 'q' . $soal['id'];
+            $jawaban = strtoupper((string) $request->input($key));
+            $jawabanSiswa[$soal['id']] = $jawaban;
+
+            if ($jawaban === $soal['kunci']) {
+                $benar++;
+            }
+        }
+
+        $salah = $total - $benar;
+        $skor  = $total > 0 ? (int) round(($benar / $total) * 100) : 0;
+
+        if ($skor >= 85) {
+            $kategori = 'Sangat Baik';
+        } elseif ($skor >= 70) {
+            $kategori = 'Baik';
+        } elseif ($skor >= 55) {
+            $kategori = 'Cukup';
+        } else {
+            $kategori = 'Perlu Bimbingan';
+        }
+
+        $pendaftaran->update([
+            'matematika_skor'        => $skor,
+            'matematika_benar'       => $benar,
+            'matematika_total'       => $total,
+            'matematika_jawaban'     => $jawabanSiswa,
+            'matematika_verified_at' => now(),
+        ]);
+
+        // Akhiri sesi tes publik setelah kedua tes selesai
+        session()->forget('gaya_belajar_pendaftaran_id');
+
+        return response()->json([
+            'status'   => 'success',
+            'nama'     => $pendaftaran->nama_lengkap,
+            'benar'    => $benar,
+            'salah'    => $salah,
+            'total'    => $total,
+            'skor'     => $skor,
+            'kategori' => $kategori,
+        ]);
+    }
+
+    public function hasilTesMatematika(Pendaftaran $pendaftaran)
     {
         return view('pages.spmb.hasil_tes', compact('pendaftaran'));
     }

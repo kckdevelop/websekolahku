@@ -218,6 +218,11 @@ Route::prefix('spmb')->name('spmb.')->group(function () {
     // Halaman Hasil Tes (setelah submit tanpa siswa session)
     Route::get('/tes-gaya-belajar/hasil/{pendaftaran}', [PendaftaranController::class, 'hasilTesGayaBelajar'])->name('tes-gaya-belajar.hasil');
 
+    // Tes Matematika Dasar — halaman tes (setelah menyelesaikan tes gaya belajar)
+    Route::get('/tes-matematika',  [PendaftaranController::class, 'showTesMatematika'])->name('tes-matematika');
+    Route::post('/tes-matematika', [PendaftaranController::class, 'simpanTesMatematika'])->name('tes-matematika.simpan');
+    Route::get('/tes-matematika/hasil/{pendaftaran}', [PendaftaranController::class, 'hasilTesMatematika'])->name('tes-matematika.hasil');
+
     // Public (Sukses & Cetak — tanpa login)
     Route::get('/sukses/{id}', [PendaftaranController::class, 'sukses'])->name('sukses');
     Route::get('/cetak/{pendaftaran}', [PendaftaranController::class, 'cetak'])->name('cetak');

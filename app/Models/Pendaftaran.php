@@ -85,6 +85,13 @@ class Pendaftaran extends Model
         'gaya_belajar_petugas',
         'gaya_belajar_verified_at',
 
+        // Tes Matematika Dasar
+        'matematika_skor',
+        'matematika_benar',
+        'matematika_total',
+        'matematika_jawaban',
+        'matematika_verified_at',
+
         // Wawancara
         'wawancara_baca_tulis_alquran',
         'wawancara_solat_fardhu',
@@ -123,6 +130,8 @@ class Pendaftaran extends Model
         'verified_at'              => 'datetime',
         'kesehatan_verified_at'    => 'datetime',
         'gaya_belajar_verified_at' => 'datetime',
+        'matematika_jawaban'       => 'array',
+        'matematika_verified_at'   => 'datetime',
         'wawancara_verified_at'    => 'datetime',
         'biaya_verified_at'        => 'datetime',
         'pembayaran_verified_at'   => 'datetime',

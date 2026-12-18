@@ -141,6 +141,17 @@
             <textarea disabled rows="2"
                       class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-not-allowed outline-none text-sm text-slate-800 resize-none">{{ old('gaya_belajar_catatan', $pendaftaran->gaya_belajar_catatan) }}</textarea>
           </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Hasil Tes Matematika Dasar <span class="text-slate-400">(Diisi mandiri oleh siswa)</span></label>
+            <div class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 font-semibold">
+              @if($pendaftaran->matematika_verified_at)
+                Skor: <span class="text-indigo-700 font-bold">{{ $pendaftaran->matematika_skor }} / 100</span>
+                <span class="text-xs font-normal text-slate-500 ml-2">(Benar {{ $pendaftaran->matematika_benar }} dari {{ $pendaftaran->matematika_total }} soal)</span>
+              @else
+                <span class="text-slate-400 italic font-normal">Belum mengerjakan Tes Matematika Dasar</span>
+              @endif
+            </div>
+          </div>
         </div>
 
         {{-- Section II: Wawancara --}}

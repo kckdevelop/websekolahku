@@ -263,27 +263,26 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
                     </svg>
                     <div class="text-sm text-amber-800">
-                        <p class="font-semibold">Perhatian:</p>
+                        <p class="font-semibold">Langkah Selanjutnya:</p>
                         <p class="mt-1">
-                            Klik tombol <strong>"Tutup & Keluar"</strong> di bawah untuk mengakhiri sesi Anda. 
-                            Setelah itu, Anda akan diarahkan ke halaman login.
+                            Setelah melihat hasil gaya belajar, klik tombol <strong>"Lanjut ke Tes Matematika Dasar"</strong> di bawah untuk melanjutkan ke tahap tes berikutnya.
                         </p>
                     </div>
                 </div>
             </div>
 
-            <!-- Tombol Tutup & Keluar -->
-            <button onclick="closeModal()" 
-                    class="w-full py-4 bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-semibold rounded-xl transition shadow-md flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-gray-300">
+            <!-- Tombol Lanjut ke Tes Matematika Dasar -->
+            <button id="btn-next-math" onclick="goToMathTest()" 
+                    class="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-xl transition shadow-md flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-indigo-300">
+                <span>Lanjut ke Tes Matematika Dasar</span>
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
                 </svg>
-                Tutup & Keluar dari Sistem
             </button>
             
             <!-- Secondary info -->
             <p class="text-xs text-gray-400 text-center mt-4">
-                Atau <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="text-indigo-500 hover:underline font-medium">klik di sini</a> untuk keluar sekarang
+                Atau <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="text-indigo-500 hover:underline font-medium">keluar sementara</a> dan lanjutkan nanti
             </p>
         </div>
     </div>
@@ -382,17 +381,22 @@
             document.body.style.overflow = 'hidden'; // Prevent scroll behind modal
         }
 
-        // 🚪 Modal: Tutup + Redirect ke logout
-        function closeModal() {
-            // Efek fade out halus sebelum redirect
+        let nextMathUrl = "{{ route('spmb.tes-matematika') }}";
+
+        // 🚪 Lanjut ke Tes Matematika Dasar
+        function goToMathTest() {
             const modal = document.getElementById('result-modal');
             modal.style.opacity = '0';
             modal.style.pointerEvents = 'none';
-            
-            // Redirect setelah animasi selesai (300ms)
+
             setTimeout(() => {
-                document.getElementById('logout-form').submit();
-            }, 300);
+                window.location.href = nextMathUrl;
+            }, 250);
+        }
+
+        // 🚪 Modal: Tutup (hanya jika klik X / backdrop) -> tetap arahkan ke tes matematika
+        function closeModal() {
+            goToMathTest();
         }
 
         // 📤 Handle Form Submit
@@ -447,6 +451,9 @@
             })
             .then(data => {
                 if (data.status === 'success') {
+                    if (data.next_url) {
+                        nextMathUrl = data.next_url;
+                    }
                     // Update modal dengan hasil
                     document.getElementById('result-name').textContent = data.nama;
                     document.getElementById('res-visual').textContent = data.visual;

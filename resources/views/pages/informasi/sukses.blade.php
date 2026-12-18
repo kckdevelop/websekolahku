@@ -78,6 +78,18 @@
               <span class="text-slate-400 uppercase font-bold">Minat, Bakat &amp; Hobi:</span>
               <span class="font-semibold text-slate-700 dark:text-slate-300 mt-0.5">{{ $pendaftaran->gaya_belajar_minat_bakat }}</span>
             </div>
+            <div class="flex items-center justify-between border-t border-purple-100 dark:border-purple-900/40 pt-2">
+              <span class="text-xs text-slate-600 dark:text-slate-400">Tes Matematika Dasar:</span>
+              @if($pendaftaran->matematika_verified_at)
+                <span class="px-3 py-1 bg-indigo-600 text-white rounded-full text-xxs font-extrabold tracking-wide shadow-sm">
+                  Skor {{ $pendaftaran->matematika_skor }} ({{ $pendaftaran->matematika_benar }}/{{ $pendaftaran->matematika_total }})
+                </span>
+              @else
+                <a href="{{ route('spmb.tes-gaya-belajar.login') }}" class="text-xs font-bold text-indigo-600 hover:underline">
+                  Kerjakan Sekarang &rarr;
+                </a>
+              @endif
+            </div>
           </div>
         @else
           {{-- Terverifikasi tapi belum tes --}}

@@ -35,6 +35,7 @@
           <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">No</th>
           <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Pengirim</th>
           <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Subjek</th>
+          <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
           <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Tanggal Masuk</th>
           <th class="px-6 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Aksi</th>
         </tr>
@@ -52,6 +53,17 @@
           <td class="px-6 py-4">
             <span class="text-sm text-slate-700 font-medium line-clamp-1" title="{{ $item->subjek }}">{{ $item->subjek }}</span>
             <p class="text-xs text-slate-400 line-clamp-1">{{ Str::limit($item->pesan, 60) }}</p>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            @if($item->balasans_count > 0)
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <i class="fas fa-check-circle"></i> Sudah Dibalas ({{ $item->balasans_count }})
+              </span>
+            @else
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                <i class="fas fa-clock"></i> Belum Dibalas
+              </span>
+            @endif
           </td>
           <td class="px-6 py-4 text-sm text-slate-500">
             {{ $item->created_at->translatedFormat('d M Y, H:i') }}
@@ -77,7 +89,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="5" class="px-6 py-12 text-center text-slate-400">
+          <td colspan="6" class="px-6 py-12 text-center text-slate-400">
             <i class="fas fa-envelope-open text-4xl mb-3 block"></i>
             <p class="font-medium">Kotak Masuk Kosong</p>
             <p class="text-xs text-slate-400 mt-1">Belum ada pesan yang masuk dari pengunjung website.</p>

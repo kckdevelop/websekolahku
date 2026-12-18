@@ -312,6 +312,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
 
         Route::resource('pesan', AdminPesanController::class)->only(['index', 'show', 'destroy']);
+        Route::post('/pesan/{pesan}/reply', [AdminPesanController::class, 'reply'])->name('pesan.reply');
 
         // Bursa Kerja Khusus (BKK)
         Route::get('/bkk/setting', [AdminBkkController::class, 'editSetting'])->name('bkk.setting');

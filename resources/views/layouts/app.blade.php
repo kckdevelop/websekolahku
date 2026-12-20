@@ -296,6 +296,9 @@
             <a href="/bkk" class="block px-4 py-2 text-slate-800 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-slate-700 transition-colors duration-200">
               <i class="fas fa-user-tie mr-2 text-primary"></i> BKK
             </a>
+            <a href="{{ route('informasi.download.index') }}" class="block px-4 py-2 text-slate-800 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-slate-700 transition-colors duration-200">
+              <i class="fas fa-download mr-2 text-primary"></i> Download
+            </a>
             <a href="/informasi/kontak" class="block px-4 py-2 text-slate-800 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-slate-700 transition-colors duration-200">
               <i class="fas fa-phone-alt mr-2 text-primary"></i> Hubungi Kami
             </a>
@@ -444,6 +447,9 @@
           <a href="/bkk" class="block py-2 text-white/90 hover:text-white transition-colors duration-200">
             <i class="fas fa-user-tie mr-2"></i> BKK
           </a>
+          <a href="{{ route('informasi.download.index') }}" class="block py-2 text-white/90 hover:text-white transition-colors duration-200">
+            <i class="fas fa-download mr-2"></i> Download
+          </a>
           <a href="/informasi/kontak" class="block py-2 text-white/90 hover:text-white transition-colors duration-200">
             <i class="fas fa-phone-alt mr-2"></i> Hubungi Kami
           </a>
@@ -479,6 +485,7 @@
             <li><a href="/informasi/spmb" class="hover:text-primary">Info SPMB</a></li>
             <li><a href="/informasi/berita" class="hover:text-primary">Berita Sekolah</a></li>
             <li><a href="/informasi/prestasi" class="hover:text-primary">Prestasi</a></li>
+            <li><a href="{{ route('informasi.download.index') }}" class="hover:text-primary">Download</a></li>
             <li><a href="/informasi/kontak" class="hover:text-primary">Hubungi Kami</a></li>
           </ul>
         </div>

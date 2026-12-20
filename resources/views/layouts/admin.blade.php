@@ -154,12 +154,12 @@
 
       {{-- Dropdown 1: Informasi --}}
       <div class="dropdown-container">
-        <button type="button" class="nav-link w-full text-left dropdown-toggle {{ request()->routeIs('admin.berita.*', 'admin.prestasi.*') ? 'active' : '' }}" onclick="toggleDropdown(this)">
+        <button type="button" class="nav-link w-full text-left dropdown-toggle {{ request()->routeIs('admin.berita.*', 'admin.prestasi.*', 'admin.download-file.*') ? 'active' : '' }}" onclick="toggleDropdown(this)">
           <i class="fas fa-newspaper nav-icon"></i>
           <span class="nav-label">Informasi Sekolah</span>
-          <i class="fas fa-chevron-right dropdown-chevron text-xs transition-transform duration-200 ml-auto {{ request()->routeIs('admin.berita.*', 'admin.prestasi.*') ? 'rotate-90' : '' }}"></i>
+          <i class="fas fa-chevron-right dropdown-chevron text-xs transition-transform duration-200 ml-auto {{ request()->routeIs('admin.berita.*', 'admin.prestasi.*', 'admin.download-file.*') ? 'rotate-90' : '' }}"></i>
         </button>
-        <div class="dropdown-menu pl-4 space-y-1 mt-1 transition-all duration-300 {{ request()->routeIs('admin.berita.*', 'admin.prestasi.*') ? '' : 'hidden' }}">
+        <div class="dropdown-menu pl-4 space-y-1 mt-1 transition-all duration-300 {{ request()->routeIs('admin.berita.*', 'admin.prestasi.*', 'admin.download-file.*') ? '' : 'hidden' }}">
           <a href="{{ route('admin.berita.index') }}" class="nav-link py-2 {{ request()->routeIs('admin.berita.*') ? 'active' : '' }}">
             <i class="far fa-circle nav-icon text-xxs scale-75"></i>
             <span class="nav-label text-xs">Berita</span>
@@ -167,6 +167,10 @@
           <a href="{{ route('admin.prestasi.index') }}" class="nav-link py-2 {{ request()->routeIs('admin.prestasi.*') ? 'active' : '' }}">
             <i class="far fa-circle nav-icon text-xxs scale-75"></i>
             <span class="nav-label text-xs">Prestasi</span>
+          </a>
+          <a href="{{ route('admin.download-file.index') }}" class="nav-link py-2 {{ request()->routeIs('admin.download-file.*') ? 'active' : '' }}">
+            <i class="far fa-circle nav-icon text-xxs scale-75"></i>
+            <span class="nav-label text-xs">Download File</span>
           </a>
         </div>
       </div>

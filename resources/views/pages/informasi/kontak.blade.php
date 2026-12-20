@@ -173,6 +173,95 @@
 
       </div>
 
+      <!-- Daftar Pesan Terkirim & Balasan -->
+      <div id="daftar-pesan" class="mt-16 pt-12 border-t border-slate-200 dark:border-slate-800 fade-in-scroll">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-850 dark:text-white flex items-center gap-2.5">
+              <i class="fas fa-comments text-primary"></i> Pesan &amp; Tanggapan Terbaru
+            </h2>
+            <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
+              Menampilkan maksimal 40 pesan terbaru beserta balasan dari tim humas sekolah.
+            </p>
+          </div>
+          @if($pesans->total() > 0)
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-50 dark:bg-slate-800 border border-orange-100 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 self-start sm:self-auto">
+              <i class="fas fa-envelope-open-text text-primary"></i>
+              {{ $pesans->total() }} Pesan Terbaru
+            </span>
+          @endif
+        </div>
+
+        <div class="space-y-5">
+          @forelse($pesans as $item)
+            <div class="bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 transition hover:shadow-md">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-orange-100 dark:bg-orange-950/60 text-primary font-bold flex items-center justify-center flex-shrink-0 uppercase">
+                    {{ mb_substr($item->nama, 0, 1) }}
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-slate-800 dark:text-white text-sm">{{ $item->nama }}</h4>
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium">
+                        {{ $item->subjek }}
+                      </span>
+                      <span>&bull;</span>
+                      <span><i class="far fa-clock mr-1"></i>{{ $item->created_at->translatedFormat('d M Y, H:i') }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                @if($item->balasans->isNotEmpty())
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 self-start sm:self-center">
+                    <i class="fas fa-check-circle"></i> Sudah Dibalas
+                  </span>
+                @else
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 self-start sm:self-center">
+                    <i class="fas fa-hourglass-half"></i> Menunggu Balasan
+                  </span>
+                @endif
+              </div>
+
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line pl-0 sm:pl-13">
+                {{ $item->pesan }}
+              </p>
+
+              @if($item->balasans->isNotEmpty())
+                <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700 space-y-3 pl-4 sm:pl-8">
+                  @foreach($item->balasans as $balasan)
+                    <div class="bg-orange-50/70 dark:bg-slate-900/70 border-l-4 border-primary rounded-r-xl p-4">
+                      <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <span class="text-xs font-bold text-primary flex items-center gap-1.5">
+                          <i class="fas fa-reply"></i> Balasan {{ $balasan->user->name ?? 'Admin Sekolah' }}
+                        </span>
+                        <span class="text-xs text-slate-400">
+                          {{ $balasan->created_at->translatedFormat('d M Y, H:i') }}
+                        </span>
+                      </div>
+                      <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                        {{ $balasan->balasan }}
+                      </p>
+                    </div>
+                  @endforeach
+                </div>
+              @endif
+            </div>
+          @empty
+            <div class="text-center py-12 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 text-slate-400">
+              <i class="far fa-comment-dots text-3xl mb-2 block"></i>
+              <p class="text-sm">Belum ada pesan yang dikirim.</p>
+            </div>
+          @endforelse
+        </div>
+
+        @if($pesans->hasPages())
+          <div class="mt-8">
+            {{ $pesans->links() }}
+          </div>
+        @endif
+      </div>
+
     </div>
   </section>
 @endsection

@@ -28,6 +28,7 @@ use App\Http\Controllers\AdminPetugasWawancaraController;
 use App\Http\Controllers\AdminSoalMatematikaController;
 use App\Http\Controllers\AdminResetController;
 use App\Http\Controllers\AdminDownloadPendaftaranController;
+use App\Http\Controllers\AdminDownloadFileController;
 use App\Http\Controllers\AdminBkkController;
 use App\Http\Controllers\TefaController;
 use App\Http\Controllers\AdminTefaController;
@@ -142,8 +143,56 @@ Route::get('/informasi/prestasi/{id}', function ($id) {
     $lainnya = \App\Models\Prestasi::where('id', '!=', $prestasi->id)->orderBy('tanggal', 'desc')->take(5)->get();
     return view('pages.informasi.prestasi.show', compact('prestasi', 'lainnya'));
 });
+Route::get('/informasi/download', function (\Illuminate\Http\Request $request) {
+    $search = $request->query('search');
+    $kategori = $request->query('kategori');
+
+    $query = \App\Models\DownloadFile::where('aktif', true)->orderByDesc('created_at');
+
+    if ($search) {
+        $query->where(function ($q) use ($search) {
+            $q->where('judul', 'like', "%{$search}%")
+              ->orWhere('deskripsi', 'like', "%{$search}%")
+              ->orWhere('file_name', 'like', "%{$search}%");
+        });
+    }
+
+    if ($kategori) {
+        $query->where('kategori', $kategori);
+    }
+
+    $files = $query->paginate(12)->withQueryString();
+    $kategoriList = \App\Models\DownloadFile::where('aktif', true)
+        ->whereNotNull('kategori')
+        ->where('kategori', '!=', '')
+        ->distinct()
+        ->orderBy('kategori')
+        ->pluck('kategori');
+
+    return view('pages.informasi.download', compact('files', 'kategoriList', 'search', 'kategori'));
+})->name('informasi.download.index');
+
+Route::get('/informasi/download/{downloadFile}', function (\App\Models\DownloadFile $downloadFile) {
+    if (!$downloadFile->aktif || !\Illuminate\Support\Facades\Storage::disk('public')->exists($downloadFile->file_path)) {
+        abort(404);
+    }
+    $downloadFile->increment('jumlah_download');
+    return \Illuminate\Support\Facades\Storage::disk('public')->download($downloadFile->file_path, $downloadFile->file_name);
+})->name('informasi.download.file');
+
 Route::get('/informasi/kontak', function () {
-    return view('pages.informasi.kontak');
+    $latestIds = \App\Models\Pesan::orderBy('created_at', 'desc')
+        ->limit(40)
+        ->pluck('id');
+
+    $pesans = \App\Models\Pesan::with(['balasans.user'])
+        ->whereIn('id', $latestIds)
+        ->orderBy('created_at', 'desc')
+        ->paginate(10)
+        ->withQueryString()
+        ->fragment('daftar-pesan');
+
+    return view('pages.informasi.kontak', compact('pesans'));
 });
 Route::post('/informasi/kontak', function (\Illuminate\Http\Request $request) {
     $validated = $request->validate([
@@ -297,6 +346,11 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::middleware('admin.role:admin')->group(function() {
         Route::resource('berita', AdminBeritaController::class)->parameters(['berita' => 'berita']);
         Route::resource('prestasi', AdminPrestasiController::class);
+        Route::get('/download-file', [AdminDownloadFileController::class, 'index'])->name('download-file.index');
+        Route::post('/download-file', [AdminDownloadFileController::class, 'store'])->name('download-file.store');
+        Route::put('/download-file/{downloadFile}', [AdminDownloadFileController::class, 'update'])->name('download-file.update');
+        Route::post('/download-file/{downloadFile}/toggle-aktif', [AdminDownloadFileController::class, 'toggleAktif'])->name('download-file.toggle-aktif');
+        Route::delete('/download-file/{downloadFile}', [AdminDownloadFileController::class, 'destroy'])->name('download-file.destroy');
         Route::resource('galeri_foto', AdminGaleriFotoController::class);
         Route::resource('galeri_video', AdminGaleriVideoController::class);
         Route::resource('testimoni', AdminTestimoniController::class);

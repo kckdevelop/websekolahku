@@ -105,6 +105,7 @@
             <th class="py-3 px-4 border-b">Nama Calon Siswa</th>
             <th class="py-3 px-4 border-b">Asal Sekolah</th>
             <th class="py-3 px-4 border-b text-center">Gaya Belajar</th>
+            <th class="py-3 px-4 border-b text-center">Uji Dasar (MTK)</th>
             <th class="py-3 px-4 border-b text-center">Baca Quran</th>
             <th class="py-3 px-4 border-b text-center">Sholat Fardhu</th>
             <th class="py-3 px-4 border-b text-center">Seragam</th>
@@ -126,6 +127,14 @@
                 <span class="inline-flex items-center px-2 py-0.5 rounded text-xxs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 capitalize">
                   {{ $p->gaya_belajar_tipe }}
                 </span>
+              @else
+                <span class="text-slate-400 italic">Belum Tes</span>
+              @endif
+            </td>
+            <td class="py-4 px-4 border-b text-center font-medium">
+              @if($p->matematika_verified_at)
+                <span class="font-bold text-indigo-700">{{ $p->matematika_skor }}</span>
+                <span class="text-xxs text-slate-500 block">({{ $p->matematika_benar }}/{{ $p->matematika_total }})</span>
               @else
                 <span class="text-slate-400 italic">Belum Tes</span>
               @endif
@@ -171,7 +180,7 @@
           </tr>
           @empty
           <tr>
-            <td colspan="9" class="py-8 text-center text-slate-400">Tidak ada data pendaftaran ditemukan.</td>
+            <td colspan="10" class="py-8 text-center text-slate-400">Tidak ada data pendaftaran ditemukan.</td>
           </tr>
           @endforelse
         </tbody>

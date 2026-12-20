@@ -57,6 +57,17 @@
           <span class="text-slate-400 block font-semibold uppercase text-xxs">Pilihan Jurusan I</span>
           <span class="text-blue-700 font-bold mt-0.5 block">{{ $pendaftaran->pil1 }}</span>
         </div>
+        <div>
+          <span class="text-slate-400 block font-semibold uppercase text-xxs">Hasil Uji Matematika Dasar</span>
+          @if($pendaftaran->matematika_verified_at)
+            <span class="text-indigo-700 font-bold mt-0.5 block">
+              Skor {{ $pendaftaran->matematika_skor }} / 100
+              <span class="text-xxs font-normal text-slate-500">({{ $pendaftaran->matematika_benar }}/{{ $pendaftaran->matematika_total }} benar)</span>
+            </span>
+          @else
+            <span class="text-slate-400 italic mt-0.5 block">Belum mengerjakan</span>
+          @endif
+        </div>
         @if($pendaftaran->diterima_di_jurusan)
         <div>
           <span class="text-purple-500 block font-semibold uppercase text-xxs">Diterima di Jurusan</span>
@@ -143,10 +154,29 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Hasil Tes Matematika Dasar <span class="text-slate-400">(Diisi mandiri oleh siswa)</span></label>
-            <div class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 font-semibold">
+            <div class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 font-semibold flex flex-wrap items-center justify-between gap-2">
               @if($pendaftaran->matematika_verified_at)
-                Skor: <span class="text-indigo-700 font-bold">{{ $pendaftaran->matematika_skor }} / 100</span>
-                <span class="text-xs font-normal text-slate-500 ml-2">(Benar {{ $pendaftaran->matematika_benar }} dari {{ $pendaftaran->matematika_total }} soal)</span>
+                @php
+                  $mtkSkor = (int) $pendaftaran->matematika_skor;
+                  if ($mtkSkor >= 85) {
+                      $mtkKategori = 'Sangat Baik';
+                      $mtkClass = 'bg-emerald-100 text-emerald-700';
+                  } elseif ($mtkSkor >= 70) {
+                      $mtkKategori = 'Baik';
+                      $mtkClass = 'bg-blue-100 text-blue-700';
+                  } elseif ($mtkSkor >= 55) {
+                      $mtkKategori = 'Cukup';
+                      $mtkClass = 'bg-amber-100 text-amber-700';
+                  } else {
+                      $mtkKategori = 'Perlu Bimbingan';
+                      $mtkClass = 'bg-rose-100 text-rose-700';
+                  }
+                @endphp
+                <div>
+                  Skor: <span class="text-indigo-700 font-bold">{{ $mtkSkor }} / 100</span>
+                  <span class="text-xs font-normal text-slate-500 ml-2">(Benar {{ $pendaftaran->matematika_benar }} dari {{ $pendaftaran->matematika_total }} soal)</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {{ $mtkClass }}">{{ $mtkKategori }}</span>
               @else
                 <span class="text-slate-400 italic font-normal">Belum mengerjakan Tes Matematika Dasar</span>
               @endif

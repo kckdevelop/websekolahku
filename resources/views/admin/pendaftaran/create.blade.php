@@ -209,7 +209,7 @@
         </div>
 
         <div class="flex items-center bg-slate-50 p-4 rounded-xl border border-slate-100">
-          <input type="checkbox" id="copy_address" onclick="copyAddressFields()" class="h-4 w-4 text-primary border-slate-300 rounded focus:ring-primary">
+          <input type="checkbox" id="copy_address" onchange="copyAddressFields()" class="h-4 w-4 text-primary border-slate-300 rounded focus:ring-primary">
           <label for="copy_address" class="ml-3 text-sm font-semibold text-slate-700 cursor-pointer">
             Centang jika Alamat Tinggal Sekarang sama dengan Alamat Asal
           </label>
@@ -406,15 +406,20 @@
 
 @section('scripts')
 <script>
+  const addressFields = ['jalan', 'dusun', 'rt', 'rw', 'desa', 'kecamatan', 'kabupaten', 'provinsi'];
+
   function copyAddressFields() {
-    const isChecked = document.getElementById('copy_address').checked;
-    const fields = ['jalan', 'dusun', 'rt', 'rw', 'desa', 'kecamatan', 'kabupaten', 'provinsi'];
-    
-    fields.forEach(field => {
-      const sourceVal = document.getElementById(field + '_asal').value;
+    const checkbox = document.getElementById('copy_address');
+    if (!checkbox) return;
+    const isChecked = checkbox.checked;
+
+    addressFields.forEach(field => {
+      const sourceInput = document.getElementById(field + '_asal');
       const targetInput = document.getElementById(field + '_tinggal');
+      if (!sourceInput || !targetInput) return;
+
       if (isChecked) {
-        targetInput.value = sourceVal;
+        targetInput.value = sourceInput.value;
         targetInput.setAttribute('readonly', 'readonly');
         targetInput.classList.add('bg-slate-50', 'cursor-not-allowed');
       } else {
@@ -423,6 +428,21 @@
       }
     });
   }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    addressFields.forEach(field => {
+      const sourceInput = document.getElementById(field + '_asal');
+      const targetInput = document.getElementById(field + '_tinggal');
+      if (sourceInput && targetInput) {
+        sourceInput.addEventListener('input', function () {
+          const checkbox = document.getElementById('copy_address');
+          if (checkbox && checkbox.checked) {
+            targetInput.value = sourceInput.value;
+          }
+        });
+      }
+    });
+  });
 
   const disabledClass = ['bg-slate-100', 'text-slate-400', 'cursor-not-allowed'];
   const enabledClass  = ['bg-white', 'text-slate-800'];

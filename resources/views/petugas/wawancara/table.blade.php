@@ -9,6 +9,7 @@
           <th class="py-3 px-5">Asal Sekolah</th>
           <th class="py-3 px-5">Gaya Belajar</th>
           <th class="py-3 px-5">Minat Bakat</th>
+          <th class="py-3 px-5 text-center">Hasil Uji Dasar</th>
           <th class="py-3 px-5">Status Uji</th>
           <th class="py-3 px-5 text-center">Aksi</th>
         </tr>
@@ -39,6 +40,19 @@
               <span class="text-slate-400 italic">Belum diuji</span>
             @endif
           </td>
+          <td class="py-4 px-5 text-center">
+            @if($p->matematika_verified_at)
+              @php
+                $skor = (int) $p->matematika_skor;
+                $badgeClass = $skor >= 70 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : ($skor >= 55 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200');
+              @endphp
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-bold border {{ $badgeClass }}">
+                {{ $skor }} <span class="font-normal text-xxs opacity-75">({{ $p->matematika_benar }}/{{ $p->matematika_total }})</span>
+              </span>
+            @else
+              <span class="text-slate-400 italic">Belum uji</span>
+            @endif
+          </td>
           <td class="py-4 px-5">
             @if($p->gaya_belajar_verified_at && $p->wawancara_verified_at)
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xxs font-bold bg-emerald-100 text-emerald-700">
@@ -59,7 +73,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="8" class="py-12 text-center text-slate-400">
+          <td colspan="9" class="py-12 text-center text-slate-400">
             <i class="fas fa-inbox text-3xl mb-2 block"></i>
             Tidak ada data pendaftar ditemukan.
           </td>

@@ -25,6 +25,7 @@ use App\Http\Controllers\PetugasKesehatanController;
 use App\Http\Controllers\PetugasWawancaraController;
 use App\Http\Controllers\PetugasPembayaranController;
 use App\Http\Controllers\AdminPetugasWawancaraController;
+use App\Http\Controllers\AdminSoalMatematikaController;
 use App\Http\Controllers\AdminResetController;
 use App\Http\Controllers\AdminDownloadPendaftaranController;
 use App\Http\Controllers\AdminBkkController;
@@ -275,6 +276,13 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         Route::post('/petugas-wawancara', [AdminPetugasWawancaraController::class, 'store'])->name('petugas-wawancara.store');
         Route::put('/petugas-wawancara/{petugasWawancara}', [AdminPetugasWawancaraController::class, 'update'])->name('petugas-wawancara.update');
         Route::delete('/petugas-wawancara/{petugasWawancara}', [AdminPetugasWawancaraController::class, 'destroy'])->name('petugas-wawancara.destroy');
+
+        // Soal Tes Matematika Dasar
+        Route::get('/soal-matematika', [AdminSoalMatematikaController::class, 'index'])->name('soal-matematika.index');
+        Route::post('/soal-matematika', [AdminSoalMatematikaController::class, 'store'])->name('soal-matematika.store');
+        Route::put('/soal-matematika/{soalMatematika}', [AdminSoalMatematikaController::class, 'update'])->name('soal-matematika.update');
+        Route::post('/soal-matematika/{soalMatematika}/toggle-aktif', [AdminSoalMatematikaController::class, 'toggleAktif'])->name('soal-matematika.toggle-aktif');
+        Route::delete('/soal-matematika/{soalMatematika}', [AdminSoalMatematikaController::class, 'destroy'])->name('soal-matematika.destroy');
 
         // Reset Pendaftaran
         Route::get('/reset-pendaftaran', [AdminResetController::class, 'index'])->name('reset.index');

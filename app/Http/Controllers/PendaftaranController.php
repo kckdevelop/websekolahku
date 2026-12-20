@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pendaftaran;
+use App\Models\SoalMatematika;
 use App\Models\SiswaAkun;
 use Illuminate\Http\Request;
 
@@ -481,13 +482,30 @@ class PendaftaranController extends Controller
                 ->with('warning', 'Silakan selesaikan Tes Gaya Belajar terlebih dahulu sebelum mengerjakan Tes Matematika Dasar.');
         }
 
-        $soalList = collect(config('tes_matematika.soal'))->map(function ($item) {
-            return [
-                'id'         => $item['id'],
-                'pertanyaan' => $item['pertanyaan'],
-                'opsi'       => $item['opsi'],
-            ];
-        })->values()->all();
+        if (SoalMatematika::count() > 0) {
+            $soalList = SoalMatematika::aktif()->get()->map(function ($item, $index) {
+                return [
+                    'id'         => $item->id,
+                    'nomor'      => $index + 1,
+                    'pertanyaan' => $item->pertanyaan,
+                    'opsi'       => [
+                        'A' => $item->opsi_a,
+                        'B' => $item->opsi_b,
+                        'C' => $item->opsi_c,
+                        'D' => $item->opsi_d,
+                    ],
+                ];
+            })->values()->all();
+        } else {
+            $soalList = collect(config('tes_matematika.soal'))->map(function ($item, $index) {
+                return [
+                    'id'         => $item['id'],
+                    'nomor'      => $index + 1,
+                    'pertanyaan' => $item['pertanyaan'],
+                    'opsi'       => $item['opsi'],
+                ];
+            })->values()->all();
+        }
 
         return view('pages.spmb.tes_matematika', compact('pendaftaran', 'soalList'));
     }
@@ -510,7 +528,16 @@ class PendaftaranController extends Controller
             ], 422);
         }
 
-        $soalList = config('tes_matematika.soal');
+        if (SoalMatematika::count() > 0) {
+            $soalList = SoalMatematika::aktif()->get()->map(function ($item) {
+                return [
+                    'id'    => $item->id,
+                    'kunci' => strtoupper($item->kunci),
+                ];
+            })->values()->all();
+        } else {
+            $soalList = config('tes_matematika.soal');
+        }
         $rules = [];
         foreach ($soalList as $soal) {
             $rules['q' . $soal['id']] = 'required|in:A,B,C,D';

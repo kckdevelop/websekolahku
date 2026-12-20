@@ -112,7 +112,7 @@
                     @foreach($soalList as $soal)
                         <div class="pt-6 first:pt-0 transition-all rounded-xl" id="q-card-{{ $soal['id'] }}">
                             <p class="font-medium text-gray-800 mb-3 leading-relaxed">
-                                <span class="inline-flex items-center justify-center w-7 h-7 bg-indigo-100 text-indigo-700 font-bold rounded-full text-xs mr-2">{{ $soal['id'] }}</span>
+                                <span class="inline-flex items-center justify-center w-7 h-7 bg-indigo-100 text-indigo-700 font-bold rounded-full text-xs mr-2">{{ $soal['nomor'] ?? $loop->iteration }}</span>
                                 {{ $soal['pertanyaan'] }}
                             </p>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -234,6 +234,7 @@
 
     <script>
         const totalQuestions = {{ count($soalList) }};
+        const questionIds = @json(collect($soalList)->pluck('id')->values());
 
         function updateProgress() {
             const answered = document.querySelectorAll('.math-radio:checked').length;
@@ -274,10 +275,10 @@
             if (answeredCount < totalQuestions) {
                 alert(`Mohon jawab semua ${totalQuestions} soal sebelum mengirim. (${totalQuestions - answeredCount} soal belum dijawab)`);
 
-                for (let i = 1; i <= totalQuestions; i++) {
-                    const checked = document.querySelector(`input[name="q${i}"]:checked`);
+                for (const qId of questionIds) {
+                    const checked = document.querySelector(`input[name="q${qId}"]:checked`);
                     if (!checked) {
-                        const card = document.getElementById(`q-card-${i}`);
+                        const card = document.getElementById(`q-card-${qId}`);
                         if (card) {
                             card.classList.add('ring-2', 'ring-red-400', 'p-3', 'bg-red-50/40');
                             card.scrollIntoView({ behavior: 'smooth', block: 'center' });

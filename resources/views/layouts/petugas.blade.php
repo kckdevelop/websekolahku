@@ -93,7 +93,7 @@
       display: none;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 1024px) {
       #sidebar-petugas {
         transform: translateX(-100%);
       }
@@ -106,6 +106,9 @@
       #hamburger-btn-petugas {
         display: flex;
       }
+    }
+
+    @media (max-width: 640px) {
       #topbar-date-petugas {
         display: none;
       }
@@ -385,7 +388,7 @@
   </aside>
 
   {{-- MAIN CONTENT --}}
-  <div id="main-content-petugas" style="flex:1; margin-left:240px; display:flex; flex-direction:column; min-height:100vh;">
+  <div id="main-content-petugas" style="flex:1; min-width:0; margin-left:240px; display:flex; flex-direction:column; min-height:100vh;">
 
     <header style="
       position:sticky; top:0; z-index:30;
@@ -394,10 +397,10 @@
       padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px;
     ">
       <div style="display:flex; align-items:center; gap:12px; min-width:0;">
-        <!-- Hamburger button (mobile only) -->
-        <button id="hamburger-btn-petugas" onclick="toggleSidebarPetugas()"
+        <!-- Hamburger button (non-desktop / narrow view) -->
+        <button id="hamburger-btn-petugas" type="button" onclick="toggleSidebarPetugas()"
           style="width:36px; height:36px; border:none; background:#f1f5f9; border-radius:8px; cursor:pointer; align-items:center; justify-content:center; flex-shrink:0; color:#1e293b;"
-          aria-label="Buka menu">
+          aria-label="Buka menu" aria-controls="sidebar-petugas" aria-expanded="false">
           <i class="fas fa-bars" style="font-size:15px;"></i>
         </button>
         <div style="min-width:0;">
@@ -446,23 +449,39 @@
   }
 
   function toggleSidebarPetugas() {
-    document.getElementById('sidebar-petugas').classList.toggle('open');
-    document.getElementById('sidebar-overlay-petugas').classList.toggle('active');
+    const sidebar = document.getElementById('sidebar-petugas');
+    const overlay = document.getElementById('sidebar-overlay-petugas');
+    const btn = document.getElementById('hamburger-btn-petugas');
+    const isOpen = sidebar.classList.toggle('open');
+    overlay.classList.toggle('active', isOpen);
+    if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   }
 
   function closeSidebarPetugas() {
-    document.getElementById('sidebar-petugas').classList.remove('open');
-    document.getElementById('sidebar-overlay-petugas').classList.remove('active');
+    const sidebar = document.getElementById('sidebar-petugas');
+    const overlay = document.getElementById('sidebar-overlay-petugas');
+    const btn = document.getElementById('hamburger-btn-petugas');
+    sidebar.classList.remove('open');
+    overlay.classList.remove('active');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
   }
 
-  // Auto-close sidebar on nav link click (mobile)
+  // Auto-close sidebar on nav link click (non-desktop / narrow view)
   document.addEventListener('DOMContentLoaded', function() {
     const sidebar = document.getElementById('sidebar-petugas');
     if (!sidebar) return;
     sidebar.querySelectorAll('a.nav-link, a.sub-nav-link').forEach(function(link) {
       link.addEventListener('click', function() {
-        if (window.innerWidth <= 768) closeSidebarPetugas();
+        if (window.innerWidth <= 1024) closeSidebarPetugas();
       });
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeSidebarPetugas();
+    });
+
+    window.addEventListener('resize', function() {
+      if (window.innerWidth > 1024) closeSidebarPetugas();
     });
   });
 </script>

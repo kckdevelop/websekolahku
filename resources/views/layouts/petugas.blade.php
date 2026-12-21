@@ -138,6 +138,7 @@
             @if(auth()->user()->role === 'petugas_kesehatan') UKS &amp; Kesehatan
             @elseif(auth()->user()->role === 'petugas_wawancara') Wawancara &amp; Minat
             @elseif(auth()->user()->role === 'petugas_pembayaran') Pembayaran PPDB
+            @elseif(auth()->user()->role === 'petugas_seragam') Pemesanan Seragam
             @else Panel Petugas
             @endif
           </p>
@@ -158,6 +159,8 @@
             $dashboardRoute = 'petugas.wawancara.dashboard';
         } elseif (auth()->user()->role === 'petugas_pembayaran') {
             $dashboardRoute = 'petugas.pembayaran.dashboard';
+        } elseif (auth()->user()->role === 'petugas_seragam') {
+            $dashboardRoute = 'petugas.seragam.dashboard';
         }
       @endphp
 
@@ -253,6 +256,32 @@
         </div>
       </div>
 
+      {{-- Loket 5: Pemesanan Seragam --}}
+      @php $isLoket5 = request()->is('petugas/seragam*'); @endphp
+      <div class="dropdown-container-petugas">
+        <button type="button" onclick="toggleDropdownPetugas(this)"
+          class="nav-link {{ $isLoket5 ? 'active' : '' }}"
+          style="border:none; cursor:pointer;">
+          <i class="fas fa-tshirt nav-icon"></i>
+          <span style="flex:1; text-align:left;">5. Loket Seragam</span>
+          <i class="fas fa-chevron-right dropdown-chevron-petugas {{ $isLoket5 ? 'rotated' : '' }}"></i>
+        </button>
+        <div class="dropdown-menu-petugas {{ $isLoket5 ? 'open' : '' }}">
+          <a href="{{ route('petugas.seragam.dashboard') }}" class="sub-nav-link {{ request()->routeIs('petugas.seragam.dashboard') ? 'active' : '' }}">
+            <span class="dot"></span> Dashboard Loket
+          </a>
+          <a href="{{ route('petugas.seragam.manual') }}" class="sub-nav-link {{ request()->routeIs('petugas.seragam.manual') ? 'active' : '' }}">
+            <span class="dot"></span> Pemesanan Manual
+          </a>
+          <a href="{{ route('petugas.seragam.items') }}" class="sub-nav-link {{ request()->routeIs('petugas.seragam.items*') ? 'active' : '' }}">
+            <span class="dot"></span> Pengaturan Item
+          </a>
+          <a href="{{ route('petugas.seragam.laporan') }}" class="sub-nav-link {{ request()->routeIs('petugas.seragam.laporan') ? 'active' : '' }}">
+            <span class="dot"></span> Laporan Seragam
+          </a>
+        </div>
+      </div>
+
       @else
         @if(auth()->user()->role === 'petugas')
         <a href="{{ route('petugas.pendaftar') }}"
@@ -294,6 +323,21 @@
           <span>Laporan Pembayaran</span>
         </a>
         @endif
+
+        @if(auth()->user()->role === 'petugas_seragam')
+        <a href="{{ route('petugas.seragam.manual') }}" class="nav-link {{ request()->routeIs('petugas.seragam.manual') ? 'active' : '' }}">
+          <i class="fas fa-plus-circle nav-icon"></i>
+          <span>Pemesanan Manual</span>
+        </a>
+        <a href="{{ route('petugas.seragam.items') }}" class="nav-link {{ request()->routeIs('petugas.seragam.items*') ? 'active' : '' }}">
+          <i class="fas fa-sliders-h nav-icon"></i>
+          <span>Pengaturan Item &amp; Ukuran</span>
+        </a>
+        <a href="{{ route('petugas.seragam.laporan') }}" class="nav-link {{ request()->routeIs('petugas.seragam.laporan') ? 'active' : '' }}">
+          <i class="fas fa-chart-line nav-icon"></i>
+          <span>Laporan Seragam</span>
+        </a>
+        @endif
       @endif
 
       <p class="nav-section">Sistem</p>
@@ -321,6 +365,7 @@
             @elseif(auth()->user()->role === 'petugas_kesehatan') Bagian Kesehatan
             @elseif(auth()->user()->role === 'petugas_wawancara') Bagian Wawancara/Tes
             @elseif(auth()->user()->role === 'petugas_pembayaran') Bagian Keuangan/Kasir
+            @elseif(auth()->user()->role === 'petugas_seragam') Bagian Pemesanan Seragam
             @else Bagian Pendaftaran
             @endif
           </p>

@@ -24,6 +24,7 @@ use App\Http\Controllers\PetugasController;
 use App\Http\Controllers\PetugasKesehatanController;
 use App\Http\Controllers\PetugasWawancaraController;
 use App\Http\Controllers\PetugasPembayaranController;
+use App\Http\Controllers\PetugasSeragamController;
 use App\Http\Controllers\AdminPetugasWawancaraController;
 use App\Http\Controllers\AdminSoalMatematikaController;
 use App\Http\Controllers\AdminResetController;
@@ -455,4 +456,24 @@ Route::middleware('petugas.pembayaran.auth')->prefix('petugas/pembayaran')->name
     Route::put('/pendaftaran/{pendaftaran}', [PetugasPembayaranController::class, 'update'])->name('update');
     Route::get('/pendaftaran/{pendaftaran}/kartu', [PetugasPembayaranController::class, 'kartu'])->name('kartu');
     Route::get('/riwayat/{riwayat}/bukti', [PetugasPembayaranController::class, 'bukti'])->name('riwayat.bukti');
+});
+
+// Petugas Pemesanan Seragam (Loket 5)
+Route::middleware('petugas.seragam.auth')->prefix('petugas/seragam')->name('petugas.seragam.')->group(function () {
+    Route::get('/dashboard', [PetugasSeragamController::class, 'index'])->name('dashboard');
+    Route::get('/laporan', [PetugasSeragamController::class, 'laporan'])->name('laporan');
+    Route::get('/manual', [PetugasSeragamController::class, 'createManual'])->name('manual');
+    Route::post('/manual', [PetugasSeragamController::class, 'store'])->name('manual.store');
+    Route::get('/pendaftaran/{pendaftaran}', [PetugasSeragamController::class, 'show'])->name('show');
+    Route::post('/pendaftaran/{pendaftaran}', [PetugasSeragamController::class, 'store'])->name('store');
+    Route::patch('/pesanan/{pesanan}/status', [PetugasSeragamController::class, 'updateStatus'])->name('pesanan.status');
+    Route::delete('/pesanan/{pesanan}', [PetugasSeragamController::class, 'destroy'])->name('pesanan.destroy');
+    Route::get('/pesanan/{pesanan}/bukti', [PetugasSeragamController::class, 'bukti'])->name('bukti');
+
+    // Pengaturan Point Item & Ukuran Seragam
+    Route::get('/items', [PetugasSeragamController::class, 'items'])->name('items');
+    Route::post('/items', [PetugasSeragamController::class, 'storeItem'])->name('items.store');
+    Route::put('/items/{item}', [PetugasSeragamController::class, 'updateItem'])->name('items.update');
+    Route::post('/items/{item}/toggle', [PetugasSeragamController::class, 'toggleItem'])->name('items.toggle');
+    Route::delete('/items/{item}', [PetugasSeragamController::class, 'destroyItem'])->name('items.destroy');
 });

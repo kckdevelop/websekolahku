@@ -66,6 +66,12 @@ class AdminUserSeeder extends Seeder
                 'password' => Hash::make('pembayaran123'),
                 'role'     => 'petugas_pembayaran',
             ],
+            [
+                'name'     => 'Petugas Pemesanan Seragam',
+                'email'    => 'seragam@smkmuh1bantul.sch.id',
+                'password' => Hash::make('seragam123'),
+                'role'     => 'petugas_seragam',
+            ],
         ];
 
         foreach ($users as $user) {
@@ -86,6 +92,7 @@ class AdminUserSeeder extends Seeder
                 ['Petugas Kesehatan',    'kesehatan@smkmuh1bantul.sch.id',  'kesehatan123'],
                 ['Petugas Wawancara',    'wawancara@smkmuh1bantul.sch.id',  'wawancara123'],
                 ['Petugas Pembayaran',   'pembayaran@smkmuh1bantul.sch.id', 'pembayaran123'],
+                ['Petugas Seragam',      'seragam@smkmuh1bantul.sch.id',    'seragam123'],
             ]
         );
         $this->command->warn('⚠️  Segera ganti semua password default setelah login pertama!');

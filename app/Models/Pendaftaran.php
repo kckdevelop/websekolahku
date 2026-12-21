@@ -169,6 +169,14 @@ class Pendaftaran extends Model
     }
 
     /**
+     * Relasi ke PemesananSeragam.
+     */
+    public function pemesananSeragams()
+    {
+        return $this->hasMany(PemesananSeragam::class)->orderByDesc('created_at');
+    }
+
+    /**
      * Total uang yang sudah dibayarkan (sum semua riwayat).
      */
     public function getTotalTerbayarAttribute(): float

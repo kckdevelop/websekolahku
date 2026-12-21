@@ -21,7 +21,7 @@
     </span>
   </div>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
     {{-- Loket 1: Pendaftaran & Berkas --}}
     <a href="{{ route('petugas.pendaftar') }}" class="flex items-center gap-3.5 p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition group">
       <div class="w-10 h-10 rounded-lg bg-orange-500/20 text-orange-400 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition">
@@ -63,6 +63,17 @@
       <div class="min-w-0">
         <p class="text-sm font-semibold text-white group-hover:text-rose-400 transition truncate">Kasir &amp; Pembayaran</p>
         <p class="text-xs text-slate-400 truncate">Tagihan, cicilan &amp; lunas</p>
+      </div>
+    </a>
+
+    {{-- Loket 5: Pemesanan Seragam --}}
+    <a href="{{ route('petugas.seragam.dashboard') }}" class="flex items-center gap-3.5 p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition group">
+      <div class="w-10 h-10 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition">
+        <i class="fas fa-tshirt text-lg"></i>
+      </div>
+      <div class="min-w-0">
+        <p class="text-sm font-semibold text-white group-hover:text-teal-400 transition truncate">Pemesanan Seragam</p>
+        <p class="text-xs text-slate-400 truncate">Order item, ukuran &amp; cetak bukti</p>
       </div>
     </a>
   </div>

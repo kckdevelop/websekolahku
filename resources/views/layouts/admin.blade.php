@@ -434,6 +434,10 @@
             <i class="far fa-circle nav-icon text-xxs scale-75"></i>
             <span class="nav-label text-xs">Kasir &amp; Pembayaran</span>
           </a>
+          <a href="{{ route('petugas.seragam.dashboard') }}" class="nav-link py-2 {{ request()->is('petugas/seragam*') ? 'active' : '' }}">
+            <i class="far fa-circle nav-icon text-xxs scale-75"></i>
+            <span class="nav-label text-xs">Pemesanan Seragam</span>
+          </a>
         </div>
       </div>
       @endif

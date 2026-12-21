@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'petugas.kesehatan.auth'  => \App\Http\Middleware\PetugasKesehatanAuth::class,
             'petugas.wawancara.auth'  => \App\Http\Middleware\PetugasWawancaraAuth::class,
             'petugas.pembayaran.auth' => \App\Http\Middleware\PetugasPembayaranAuth::class,
+            'petugas.seragam.auth'    => \App\Http\Middleware\PetugasSeragamAuth::class,
             'admin.role'   => \App\Http\Middleware\AdminRole::class,
         ]);
 

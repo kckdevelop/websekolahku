@@ -19,6 +19,8 @@ class AdminAuthController extends Controller
                 return redirect()->route('petugas.wawancara.dashboard');
             } elseif ($user->role === 'petugas_pembayaran') {
                 return redirect()->route('petugas.pembayaran.dashboard');
+            } elseif ($user->role === 'petugas_seragam') {
+                return redirect()->route('petugas.seragam.dashboard');
             }
             return redirect()->route('petugas.dashboard');
         }
@@ -42,6 +44,7 @@ class AdminAuthController extends Controller
             'kesehatan'   => 'kesehatan@admin.com',
             'wawancara'   => 'wawancara@admin.com',
             'pembayaran'  => 'pembayaran@admin.com',
+            'seragam'     => 'seragam@smkmuh1bantul.sch.id',
             'pendaftaran' => 'pendaftaran@admin.com',
             'admin'       => 'admin@admin.com',
             'superadmin'  => 'superadmin@admin.com',
@@ -65,6 +68,8 @@ class AdminAuthController extends Controller
                     return redirect()->route('petugas.wawancara.dashboard');
                 } elseif ($user->role === 'petugas_pembayaran') {
                     return redirect()->route('petugas.pembayaran.dashboard');
+                } elseif ($user->role === 'petugas_seragam') {
+                    return redirect()->route('petugas.seragam.dashboard');
                 }
                 return redirect()->route('petugas.dashboard');
             }

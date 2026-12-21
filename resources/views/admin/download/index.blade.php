@@ -334,6 +334,10 @@
               @endforeach
             </tbody>
           </table>
+          <div class="preview-empty" id="previewEmptyState" style="display:none;">
+            <i class="fas fa-table" style="color:#1e293b;"></i>
+            Pilih minimal satu grup kolom untuk melihat pratinjau.
+          </div>
         @endif
       </div>
 
@@ -361,8 +365,10 @@
   const colBadge    = document.getElementById('colBadge');
   const statColNum  = document.getElementById('statColNum');
   const selectedInfo= document.getElementById('selectedInfo');
-  const previewHead = document.getElementById('previewHead');
-  const previewBody = document.getElementById('previewBody');
+  const previewTable = document.getElementById('previewTable');
+  const previewEmpty = document.getElementById('previewEmptyState');
+  const previewHead  = document.getElementById('previewHead');
+  const previewBody  = document.getElementById('previewBody');
   const btnDownload = document.getElementById('btnDownload');
 
   // ---------- Helpers ----------
@@ -386,7 +392,16 @@
   }
 
   function updatePreviewTable(checked) {
-    if (!previewHead || !previewBody) return;
+    if (!previewTable || !previewHead || !previewBody) return;
+
+    if (checked.length === 0) {
+      previewTable.style.display = 'none';
+      if (previewEmpty) previewEmpty.style.display = 'block';
+      return;
+    }
+
+    previewTable.style.display = 'table';
+    if (previewEmpty) previewEmpty.style.display = 'none';
 
     // Build headers
     let headHtml = '<tr><th>No</th>';
@@ -420,12 +435,6 @@
       }
       row.innerHTML = html;
     });
-
-    // Empty state
-    const wrap = document.getElementById('previewWrap');
-    if (checked.length === 0) {
-      wrap.innerHTML = '<div class="preview-empty"><i class="fas fa-table" style="color:#1e293b;"></i>Pilih minimal satu grup kolom untuk melihat pratinjau.</div>';
-    }
   }
 
   function escHtml(s) {
@@ -434,9 +443,8 @@
 
   // ---------- Events ----------
   groupItems.forEach(item => {
-    item.addEventListener('click', () => {
-      const cb = item.querySelector('input[type=checkbox]');
-      cb.checked = !cb.checked;
+    const cb = item.querySelector('input[type=checkbox]');
+    cb.addEventListener('change', () => {
       item.classList.toggle('checked', cb.checked);
       updateStats();
     });

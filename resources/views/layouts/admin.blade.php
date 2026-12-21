@@ -302,6 +302,12 @@
         <span class="nav-label">Kelola User</span>
       </a>
 
+      <a href="{{ route('admin.database.index') }}"
+         class="nav-link {{ request()->routeIs('admin.database.*') ? 'active' : '' }}">
+        <i class="fas fa-database nav-icon"></i>
+        <span class="nav-label">Backup &amp; Restore DB</span>
+      </a>
+
       <a href="{{ route('admin.pesan.index') }}"
          class="nav-link {{ request()->routeIs('admin.pesan.*') ? 'active' : '' }}"
          style="position:relative;">

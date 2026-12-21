@@ -36,6 +36,7 @@ use App\Http\Controllers\AdminTefaController;
 use App\Http\Controllers\DojoController;
 use App\Http\Controllers\AdminDojoController;
 use App\Http\Controllers\AdminSchoolSettingController;
+use App\Http\Controllers\AdminDatabaseController;
 use App\Models\RiwayatPembayaran;
 
 /*
@@ -368,6 +369,14 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/school-setting', [AdminSchoolSettingController::class, 'edit'])->name('school-setting.edit');
         Route::put('/school-setting', [AdminSchoolSettingController::class, 'update'])->name('school-setting.update');
+
+        // Backup & Restore Database
+        Route::get('/database', [AdminDatabaseController::class, 'index'])->name('database.index');
+        Route::post('/database/backup', [AdminDatabaseController::class, 'backup'])->name('database.backup');
+        Route::get('/database/download/{filename}', [AdminDatabaseController::class, 'download'])->name('database.download');
+        Route::post('/database/restore', [AdminDatabaseController::class, 'restore'])->name('database.restore');
+        Route::post('/database/restore-file/{filename}', [AdminDatabaseController::class, 'restoreFromFile'])->name('database.restore-file');
+        Route::delete('/database/file/{filename}', [AdminDatabaseController::class, 'destroy'])->name('database.destroy');
 
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');

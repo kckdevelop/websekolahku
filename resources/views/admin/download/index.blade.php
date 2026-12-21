@@ -238,42 +238,20 @@
         <button type="button" class="toggle-btn" id="btnToggleAll">Batal Semua</button>
       </div>
       <div class="group-grid" id="groupGrid">
-        @php
-          $groupMeta = [
-            'pendaftaran' => ['icon'=>'fas fa-id-card',       'color'=>'#f97316', 'count'=>5],
-            'pribadi'     => ['icon'=>'fas fa-user',          'color'=>'#3b82f6', 'count'=>6],
-            'sekolah'     => ['icon'=>'fas fa-school',        'color'=>'#8b5cf6', 'count'=>3],
-            'ortu'        => ['icon'=>'fas fa-users',         'color'=>'#ec4899', 'count'=>3],
-            'alamat'      => ['icon'=>'fas fa-map-marker-alt','color'=>'#14b8a6', 'count'=>14],
-            'jurusan'     => ['icon'=>'fas fa-graduation-cap','color'=>'#f59e0b', 'count'=>5],
-            'kesehatan'   => ['icon'=>'fas fa-heartbeat',     'color'=>'#ef4444', 'count'=>10],
-            'gaya_belajar'=> ['icon'=>'fas fa-brain',         'color'=>'#a855f7', 'count'=>5],
-            'wawancara'   => ['icon'=>'fas fa-comments',      'color'=>'#06b6d4', 'count'=>6],
-            'biaya'       => ['icon'=>'fas fa-money-bill-wave','color'=>'#22c55e','count'=>6],
-            'pembayaran'  => ['icon'=>'fas fa-credit-card',   'color'=>'#f43f5e', 'count'=>6],
-          ];
-          $groupLabels = [
-            'pendaftaran'=>'Data Pendaftaran','pribadi'=>'Data Pribadi','sekolah'=>'Asal Sekolah',
-            'ortu'=>'Orang Tua','alamat'=>'Alamat','jurusan'=>'Pilihan Jurusan',
-            'kesehatan'=>'Kesehatan','gaya_belajar'=>'Gaya Belajar','wawancara'=>'Wawancara',
-            'biaya'=>'Biaya','pembayaran'=>'Pembayaran',
-          ];
-        @endphp
-
-        @foreach($groupLabels as $gid => $glabel)
-          @php $meta = $groupMeta[$gid]; $isChecked = in_array($gid, $selectedGroups); @endphp
+        @foreach($groups as $gid => $group)
+          @php $colCount = count($group['cols']); $isChecked = in_array($gid, $selectedGroups); @endphp
           <label class="group-item {{ $isChecked ? 'checked' : '' }}"
-                 data-group="{{ $gid }}" data-count="{{ $meta['count'] }}">
+                 data-group="{{ $gid }}" data-count="{{ $colCount }}">
             <input type="checkbox" name="groups[]" value="{{ $gid }}"
                    {{ $isChecked ? 'checked' : '' }}
                    style="position:absolute;opacity:0;width:0;height:0;">
             <div class="group-check"><i class="fas fa-check"></i></div>
-            <div class="group-icon" style="background:{{ $meta['color'] }}18;">
-              <i class="{{ $meta['icon'] }}" style="color:{{ $meta['color'] }}; font-size:13px;"></i>
+            <div class="group-icon" style="background:{{ $group['color'] }}18;">
+              <i class="{{ $group['icon'] }}" style="color:{{ $group['color'] }}; font-size:13px;"></i>
             </div>
             <div class="group-info">
-              <div class="group-name">{{ $glabel }}</div>
-              <div class="group-count">{{ $meta['count'] }} kolom</div>
+              <div class="group-name">{{ $group['label'] }}</div>
+              <div class="group-count">{{ $colCount }} kolom</div>
             </div>
           </label>
         @endforeach
@@ -336,68 +314,10 @@
             <tbody id="previewBody">
               @foreach($previewRows as $i => $p)
                 @php
-                  $jk = $p->jenis_kelamin === 'L' ? 'Laki-laki' : ($p->jenis_kelamin === 'P' ? 'Perempuan' : ($p->jenis_kelamin ?? ''));
-                  $pewawancara = $p->petugasWawancara ? $p->petugasWawancara->nama : ($p->wawancara_petugas ?? '');
-                  // Pre-compute all cell values as a flat map
-                  $allCells = [
-                    'pendaftaran' => [
-                      $p->no_daftar ?? '', $p->gelombang ?? '', $p->tahun_aktif ?? '',
-                      ucfirst($p->status ?? ''),
-                      $p->created_at ? $p->created_at->format('d/m/Y H:i') : '',
-                    ],
-                    'pribadi' => [
-                      $p->nama_lengkap ?? '', $p->tempat_lahir ?? '',
-                      $p->tanggal_lahir ? $p->tanggal_lahir->format('d/m/Y') : '',
-                      $jk, $p->agama ?? '', $p->no_hp_siswa ?? '',
-                    ],
-                    'sekolah' => [ $p->asal_sekolah ?? '', $p->alamat_sekolah ?? '', $p->prestasi ?? '' ],
-                    'ortu'    => [ $p->nama_ortu ?? '', $p->pekerjaan_ortu ?? '', $p->no_hp_ortu ?? '' ],
-                    'alamat'  => [
-                      $p->jalan_asal ?? '', $p->dusun_asal ?? '',
-                      ($p->rt_asal ?? '') . ($p->rw_asal ? '/'.$p->rw_asal : ''),
-                      $p->desa_asal ?? '', $p->kecamatan_asal ?? '', $p->kabupaten_asal ?? '', $p->provinsi_asal ?? '',
-                      $p->jalan_tinggal ?? '', $p->dusun_tinggal ?? '',
-                      ($p->rt_tinggal ?? '') . ($p->rw_tinggal ? '/'.$p->rw_tinggal : ''),
-                      $p->desa_tinggal ?? '', $p->kecamatan_tinggal ?? '', $p->kabupaten_tinggal ?? '', $p->provinsi_tinggal ?? '',
-                    ],
-                    'jurusan' => [
-                      $p->pil1 ?? '', $p->pil2 ?? '', $p->pil3 ?? '',
-                      $p->diterima_di_jurusan ?? '', $p->ukuran_seragam ?? '',
-                    ],
-                    'kesehatan' => [
-                      $p->kesehatan_tinggi_badan ?? '', $p->kesehatan_berat_badan ?? '',
-                      $p->kesehatan_golongan_darah ?? '', $p->kesehatan_buta_warna ?? '',
-                      $p->kesehatan_mata_minus ?? '', $p->kesehatan_tato_tindik ?? '',
-                      $p->kesehatan_riwayat_penyakit ?? '', $p->kesehatan_catatan ?? '',
-                      $p->kesehatan_petugas ?? '',
-                      $p->kesehatan_verified_at ? $p->kesehatan_verified_at->format('d/m/Y H:i') : '',
-                    ],
-                    'gaya_belajar' => [
-                      $p->gaya_belajar_tipe ?? '', $p->gaya_belajar_minat_bakat ?? '',
-                      $p->gaya_belajar_catatan ?? '', $p->gaya_belajar_petugas ?? '',
-                      $p->gaya_belajar_verified_at ? $p->gaya_belajar_verified_at->format('d/m/Y H:i') : '',
-                    ],
-                    'wawancara' => [
-                      $p->wawancara_baca_tulis_alquran ?? '', $p->wawancara_solat_fardhu ?? '',
-                      $p->wawancara_kepribadian ?? '', $p->wawancara_catatan ?? '', $pewawancara,
-                      $p->wawancara_verified_at ? $p->wawancara_verified_at->format('d/m/Y H:i') : '',
-                    ],
-                    'biaya' => [
-                      $p->biaya_spp ? number_format((float)$p->biaya_spp,0,',','.') : '',
-                      $p->biaya_dana_awal_tahun ? number_format((float)$p->biaya_dana_awal_tahun,0,',','.') : '',
-                      $p->biaya_infaq ? number_format((float)$p->biaya_infaq,0,',','.') : '',
-                      $p->biaya_potongan ? number_format((float)$p->biaya_potongan,0,',','.') : '',
-                      $p->total_tagihan ? number_format((float)$p->total_tagihan,0,',','.') : '',
-                      $p->biaya_petugas ?? '',
-                    ],
-                    'pembayaran' => [
-                      number_format($p->total_terbayar,0,',','.'),
-                      number_format($p->sisa_tagihan,0,',','.'),
-                      ucfirst(str_replace('_',' ',$p->status_bayar ?? '')),
-                      $p->pembayaran_keterangan ?? '', $p->pembayaran_petugas ?? '',
-                      $p->pembayaran_verified_at ? $p->pembayaran_verified_at->format('d/m/Y H:i') : '',
-                    ],
-                  ];
+                  $allCells = [];
+                  foreach ($groups as $gid => $group) {
+                      $allCells[$gid] = array_values(array_map(fn($fn) => (string) $fn($p), $group['cols']));
+                  }
                 @endphp
                 <tr data-row="{{ $i + 1 }}"
                     data-cells="{{ json_encode($allCells) }}"
@@ -433,20 +353,8 @@
 
 <script>
 (function(){
-  // ========== Group definitions (order matters) ==========
-  const GROUPS = {
-    pendaftaran:  { label:'Data Pendaftaran', cols:['No. Daftar','Gelombang','Tahun Aktif','Status','Tgl. Daftar'] },
-    pribadi:      { label:'Data Pribadi',     cols:['Nama Lengkap','Tempat Lahir','Tanggal Lahir','Jenis Kelamin','Agama','No HP Siswa'] },
-    sekolah:      { label:'Asal Sekolah',     cols:['Asal Sekolah','Alamat Sekolah','Prestasi'] },
-    ortu:         { label:'Orang Tua',        cols:['Nama Orang Tua','Pekerjaan Ortu','No HP Orang Tua'] },
-    alamat:       { label:'Alamat',           cols:['Jalan Asal','Dusun Asal','RT/RW Asal','Desa Asal','Kecamatan Asal','Kabupaten Asal','Provinsi Asal','Jalan Tinggal','Dusun Tinggal','RT/RW Tinggal','Desa Tinggal','Kecamatan Tinggal','Kabupaten Tinggal','Provinsi Tinggal'] },
-    jurusan:      { label:'Pilihan Jurusan',  cols:['Pilihan 1','Pilihan 2','Pilihan 3','Diterima di Jurusan','Ukuran Seragam'] },
-    kesehatan:    { label:'Kesehatan',        cols:['Tinggi Badan (cm)','Berat Badan (kg)','Golongan Darah','Buta Warna','Mata Minus','Tato/Tindik','Riwayat Penyakit','Catatan Kesehatan','Petugas Kesehatan','Tgl. Verif. Kesehatan'] },
-    gaya_belajar: { label:'Gaya Belajar',     cols:['Tipe Gaya Belajar','Minat Bakat','Catatan Gaya Belajar','Petugas Gaya Belajar','Tgl. Verif. Gaya Belajar'] },
-    wawancara:    { label:'Wawancara',        cols:['Baca Tulis Al-Quran','Sholat Fardhu','Kepribadian','Catatan Wawancara','Pewawancara','Tgl. Verif. Wawancara'] },
-    biaya:        { label:'Biaya',            cols:['Biaya SPP (Rp)','Dana Awal Tahun (Rp)','Biaya Infaq (Rp)','Potongan (Rp)','Total Tagihan (Rp)','Petugas Biaya'] },
-    pembayaran:   { label:'Pembayaran',       cols:['Total Terbayar (Rp)','Sisa Tagihan (Rp)','Status Bayar','Keterangan Pembayaran','Petugas Pembayaran','Tgl. Verif. Pembayaran'] },
-  };
+  // ========== Group definitions (synced from controller) ==========
+  const GROUPS = @json(collect($groups)->map(fn($g) => ['label' => $g['label'], 'cols' => array_keys($g['cols'])]));
 
   const groupItems  = document.querySelectorAll('.group-item');
   const btnToggle   = document.getElementById('btnToggleAll');

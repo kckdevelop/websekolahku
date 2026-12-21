@@ -77,6 +77,35 @@ class PetugasSeragamController extends Controller
         return view('petugas.seragam.show', compact('pendaftaran', 'pesanans', 'items'));
     }
 
+    public function cariPendaftar(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+        if ($q === '') {
+            return response()->json([]);
+        }
+
+        $results = Pendaftaran::query()
+            ->where(function ($query) use ($q) {
+                $query->where('no_daftar', 'like', "%{$q}%")
+                      ->orWhere('nama_lengkap', 'like', "%{$q}%");
+            })
+            ->orderByDesc('id')
+            ->limit(10)
+            ->get()
+            ->map(function ($p) {
+                return [
+                    'id'           => $p->id,
+                    'no_daftar'    => $p->no_daftar,
+                    'nama_lengkap' => $p->nama_lengkap,
+                    'jurusan'      => $p->diterima_di_jurusan ?? $p->pilihan_jurusan_1 ?? '',
+                    'no_hp'        => $p->no_hp ?? $p->no_hp_ortu ?? '',
+                    'asal_sekolah' => $p->asal_sekolah ?? '',
+                ];
+            });
+
+        return response()->json($results);
+    }
+
     public function store(Request $request, ?Pendaftaran $pendaftaran = null)
     {
         $rules = [
@@ -88,6 +117,10 @@ class PetugasSeragamController extends Controller
             'items.*.ukuran'          => 'nullable|string|max:30',
             'items.*.qty'             => 'required|integer|min:1|max:100',
         ];
+
+        if (!$pendaftaran && $request->filled('pendaftaran_id')) {
+            $pendaftaran = Pendaftaran::find($request->input('pendaftaran_id'));
+        }
 
         if (!$pendaftaran) {
             $rules['nama_pemesan'] = 'required|string|max:150';

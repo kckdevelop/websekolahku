@@ -184,30 +184,67 @@
       <div class="lg:col-span-7 space-y-5">
 
         @if(!$pendaftaran)
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
-          <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-            <i class="fas fa-user text-teal-600"></i> Data Pemesan
-          </h3>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fas fa-user text-teal-600"></i> Data Pemesan
+            </h3>
+            <span class="text-xxs text-slate-400">Cari berdasarkan No. Pendaftaran</span>
+          </div>
+
+          {{-- Pencarian Nomor Pendaftaran --}}
+          <div class="relative">
+            <div class="flex gap-2">
+              <div class="relative flex-1">
+                <input type="text" id="search-no-daftar"
+                       placeholder="Ketik No. Pendaftaran atau Nama Siswa (misal: MSB26-03-359)..."
+                       autocomplete="off"
+                       class="w-full pl-9 pr-3 py-2.5 text-xs border border-teal-200 rounded-xl bg-teal-50/30 focus:outline-none focus:ring-2 focus:ring-teal-400">
+                <i class="fas fa-search absolute left-3 top-3 text-teal-600 text-xs"></i>
+              </div>
+              <button type="button" id="btn-cari-pendaftar"
+                      class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl transition">
+                Cari
+              </button>
+              <button type="button" id="btn-reset-pemesan" onclick="resetPemesan()"
+                      class="hidden px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl transition">
+                Reset
+              </button>
+            </div>
+            <div id="search-pendaftar-results"
+                 class="hidden absolute z-20 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto divide-y divide-slate-100">
+            </div>
+          </div>
+
+          <input type="hidden" name="pendaftaran_id" id="input-pendaftaran-id" value="{{ old('pendaftaran_id') }}">
+
+          <div id="selected-pendaftar-banner" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-emerald-800">
+              <i class="fas fa-check-circle text-emerald-600"></i>
+              <span>Data pendaftar ditemukan &amp; dipilih. Silakan lanjutkan pengisian rincian pesanan di bawah.</span>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
+              <label class="block font-semibold text-slate-600 mb-1">No. Pendaftaran</label>
+              <input type="text" name="no_daftar" id="input-no-daftar" value="{{ old('no_daftar') }}" placeholder="Otomatis terisi / isi manual"
+                     class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-300 bg-slate-50/50">
+            </div>
+            <div>
               <label class="block font-semibold text-slate-600 mb-1">Nama Pemesan <span class="text-red-500">*</span></label>
-              <input type="text" name="nama_pemesan" required value="{{ old('nama_pemesan') }}" placeholder="Nama lengkap siswa / pemesan"
-                     class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-300">
+              <input type="text" name="nama_pemesan" id="input-nama-pemesan" required value="{{ old('nama_pemesan') }}" placeholder="Otomatis terisi / isi manual"
+                     class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-300 bg-slate-50/50">
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">No. Daftar (opsional)</label>
-              <input type="text" name="no_daftar" value="{{ old('no_daftar') }}" placeholder="Contoh: PPDB-2026-001"
-                     class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-300">
+              <label class="block font-semibold text-slate-600 mb-1">Jurusan / Kelas</label>
+              <input type="text" name="jurusan" id="input-jurusan" value="{{ old('jurusan') }}" placeholder="Otomatis terisi / isi manual"
+                     class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-300 bg-slate-50/50">
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Jurusan / Kelas (opsional)</label>
-              <input type="text" name="jurusan" value="{{ old('jurusan') }}" placeholder="Contoh: TKJ / TKR / RPL"
-                     class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-300">
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">No. HP (opsional)</label>
-              <input type="text" name="no_hp" value="{{ old('no_hp') }}" placeholder="08xxxxxxxxxx"
-                     class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-300">
+              <label class="block font-semibold text-slate-600 mb-1">No. HP</label>
+              <input type="text" name="no_hp" id="input-no-hp" value="{{ old('no_hp') }}" placeholder="Otomatis terisi / isi manual"
+                     class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-300 bg-slate-50/50">
             </div>
           </div>
         </div>
@@ -412,6 +449,97 @@ document.addEventListener('DOMContentLoaded', function() {
   document.querySelectorAll('.catalog-add-btn[data-wajib="1"]').forEach(btn => {
     addOrderItemFromBtn(btn);
   });
+
+  // Pencarian pendaftar berdasarkan Nomor Pendaftaran
+  const searchPendaftarInput = document.getElementById('search-no-daftar');
+  const btnCariPendaftar = document.getElementById('btn-cari-pendaftar');
+  const resultsBox = document.getElementById('search-pendaftar-results');
+  let pendaftarTimer;
+
+  function cariPendaftar() {
+    if (!searchPendaftarInput || !resultsBox) return;
+    const q = searchPendaftarInput.value.trim();
+    if (!q) {
+      resultsBox.classList.add('hidden');
+      return;
+    }
+
+    fetch(`{{ route('petugas.seragam.cari-pendaftar') }}?q=${encodeURIComponent(q)}`, {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+      .then(res => res.json())
+      .then(rows => {
+        if (!rows.length) {
+          resultsBox.innerHTML = '<div class="p-3 text-xs text-slate-400 text-center">Nomor pendaftaran / nama tidak ditemukan. Anda dapat mengisi data pemesan secara manual di bawah.</div>';
+          resultsBox.classList.remove('hidden');
+          return;
+        }
+
+        resultsBox.innerHTML = '';
+        rows.forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-4 py-2.5 hover:bg-teal-50 transition flex items-center justify-between gap-2 text-xs';
+          btn.innerHTML = `
+            <div>
+              <span class="font-mono font-bold text-teal-700">${p.no_daftar || '-'}</span>
+              <span class="font-bold text-slate-800 ml-2">${p.nama_lengkap}</span>
+              <span class="block text-xxs text-slate-400">${p.asal_sekolah || ''}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-purple-50 text-purple-700 font-bold text-xxs uppercase">${p.jurusan || '-'}</span>
+          `;
+          btn.addEventListener('click', () => pilihPendaftar(p));
+          resultsBox.appendChild(btn);
+        });
+        resultsBox.classList.remove('hidden');
+      });
+  }
+
+  function pilihPendaftar(p) {
+    document.getElementById('input-pendaftaran-id').value = p.id;
+    document.getElementById('input-no-daftar').value = p.no_daftar || '';
+    document.getElementById('input-nama-pemesan').value = p.nama_lengkap || '';
+    document.getElementById('input-jurusan').value = p.jurusan || '';
+    document.getElementById('input-no-hp').value = p.no_hp || '';
+    document.getElementById('selected-pendaftar-banner').classList.remove('hidden');
+    document.getElementById('btn-reset-pemesan').classList.remove('hidden');
+    resultsBox.classList.add('hidden');
+
+    const cartEl = document.getElementById('cart-tbody');
+    if (cartEl) {
+      cartEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  window.resetPemesan = function() {
+    document.getElementById('input-pendaftaran-id').value = '';
+    document.getElementById('input-no-daftar').value = '';
+    document.getElementById('input-nama-pemesan').value = '';
+    document.getElementById('input-jurusan').value = '';
+    document.getElementById('input-no-hp').value = '';
+    document.getElementById('selected-pendaftar-banner').classList.add('hidden');
+    document.getElementById('btn-reset-pemesan').classList.add('hidden');
+    if (searchPendaftarInput) {
+      searchPendaftarInput.value = '';
+      searchPendaftarInput.focus();
+    }
+  };
+
+  if (searchPendaftarInput) {
+    searchPendaftarInput.addEventListener('input', () => {
+      clearTimeout(pendaftarTimer);
+      pendaftarTimer = setTimeout(cariPendaftar, 300);
+    });
+    searchPendaftarInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        cariPendaftar();
+      }
+    });
+  }
+  if (btnCariPendaftar) {
+    btnCariPendaftar.addEventListener('click', cariPendaftar);
+  }
 });
 </script>
 @endsection

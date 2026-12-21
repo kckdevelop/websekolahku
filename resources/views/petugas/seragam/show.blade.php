@@ -93,6 +93,11 @@
             <i class="fas fa-print"></i> Cetak Bukti
           </a>
 
+          <a href="{{ route('petugas.seragam.pesanan.edit', $order->id) }}"
+             class="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg text-xs font-bold transition">
+            <i class="fas fa-edit"></i> Edit
+          </a>
+
           <form method="POST" action="{{ route('petugas.seragam.pesanan.destroy', $order->id) }}"
                 onsubmit="return confirm('Hapus pemesanan {{ $order->kode_pemesanan }}?')">
             @csrf @method('DELETE')

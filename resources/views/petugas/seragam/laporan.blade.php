@@ -63,14 +63,37 @@
       @endif
     </form>
 
-    <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition">
-      <i class="fas fa-print"></i> Cetak Laporan
-    </button>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" onclick="cetakLaporan('kebutuhan')"
+              class="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl transition">
+        <i class="fas fa-boxes"></i> Cetak Kebutuhan
+      </button>
+      <button type="button" onclick="cetakLaporan('transaksi')"
+              class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition">
+        <i class="fas fa-file-invoice"></i> Cetak Transaksi
+      </button>
+    </div>
+  </div>
+
+  {{-- Header khusus saat Print --}}
+  <div id="print-header" class="hidden print-only mb-4 border-b-2 border-slate-800 pb-3">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-base font-bold text-slate-900 uppercase">{{ $schoolSetting->nama_sekolah ?? 'SMK Muhammadiyah 1 Bantul' }}</h2>
+        <p id="print-report-title" class="text-sm font-bold text-slate-700 mt-0.5"></p>
+      </div>
+      <div class="text-right text-xs text-slate-600">
+        <p>Dicetak: {{ now()->format('d/m/Y H:i') }}</p>
+        @if(request('tanggal_mulai') || request('tanggal_selesai'))
+          <p>Periode: {{ request('tanggal_mulai') ?: '...' }} s/d {{ request('tanggal_selesai') ?: '...' }}</p>
+        @endif
+      </div>
+    </div>
   </div>
 
   {{-- Rekapitulasi per Item & Ukuran --}}
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-    <div class="px-6 py-4 border-b border-slate-100 bg-slate-50">
+  <div id="section-kebutuhan" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
       <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
         <i class="fas fa-boxes text-teal-600"></i> Rekapitulasi Kebutuhan per Item &amp; Ukuran
       </h3>
@@ -109,12 +132,21 @@
           </tr>
           @endforelse
         </tbody>
+        @if($rekapItems->isNotEmpty())
+        <tfoot>
+          <tr class="bg-slate-50 border-t-2 border-slate-200 font-bold text-slate-800">
+            <td colspan="4" class="py-3 px-4 text-right">TOTAL KESELURUHAN</td>
+            <td class="py-3 px-4 text-center text-indigo-700">{{ $totalItemQty }}</td>
+            <td class="py-3 px-4 text-right text-emerald-700">Rp {{ number_format($totalNominal, 0, ',', '.') }}</td>
+          </tr>
+        </tfoot>
+        @endif
       </table>
     </div>
   </div>
 
   {{-- Daftar Transaksi Pemesanan --}}
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+  <div id="section-transaksi" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
     <div class="px-6 py-4 border-b border-slate-100 bg-slate-50">
       <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
         <i class="fas fa-list text-teal-600"></i> Daftar Transaksi Pemesanan Seragam
@@ -161,10 +193,24 @@
               </span>
             </td>
             <td class="py-3 px-4 text-center no-print">
-              <a href="{{ route('petugas.seragam.bukti', $order->id) }}" target="_blank"
-                 class="inline-flex items-center gap-1 px-2.5 py-1 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-lg font-bold">
-                <i class="fas fa-print"></i> Bukti
-              </a>
+              <div class="inline-flex items-center gap-1">
+                <a href="{{ route('petugas.seragam.bukti', $order->id) }}" target="_blank"
+                   class="inline-flex items-center gap-1 px-2.5 py-1 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-lg font-bold transition">
+                  <i class="fas fa-print"></i> Bukti
+                </a>
+                <a href="{{ route('petugas.seragam.pesanan.edit', $order->id) }}"
+                   class="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg font-bold transition">
+                  <i class="fas fa-edit"></i> Edit
+                </a>
+                <form method="POST" action="{{ route('petugas.seragam.pesanan.destroy', $order->id) }}"
+                      onsubmit="return confirm('Hapus transaksi pemesanan {{ $order->kode_pemesanan }}?')">
+                  @csrf @method('DELETE')
+                  <button type="submit"
+                          class="inline-flex items-center gap-1 px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg font-bold transition">
+                    <i class="fas fa-trash"></i> Hapus
+                  </button>
+                </form>
+              </div>
             </td>
           </tr>
           @empty
@@ -173,17 +219,50 @@
           </tr>
           @endforelse
         </tbody>
+        @if($pesanans->isNotEmpty())
+        <tfoot>
+          <tr class="bg-slate-50 border-t-2 border-slate-200 font-bold text-slate-800">
+            <td colspan="4" class="py-3 px-4 text-right">TOTAL ({{ $totalTransaksi }} TRANSAKSI)</td>
+            <td class="py-3 px-4 text-right text-emerald-700">Rp {{ number_format($totalNominal, 0, ',', '.') }}</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+        @endif
       </table>
     </div>
   </div>
 
 </div>
 
+<script>
+function cetakLaporan(jenis) {
+  document.body.classList.remove('print-kebutuhan', 'print-transaksi');
+  const titleEl = document.getElementById('print-report-title');
+
+  if (jenis === 'kebutuhan') {
+    document.body.classList.add('print-kebutuhan');
+    if (titleEl) titleEl.textContent = 'Laporan Rekapitulasi Kebutuhan Seragam per Item & Ukuran';
+  } else {
+    document.body.classList.add('print-transaksi');
+    if (titleEl) titleEl.textContent = 'Laporan Daftar Transaksi Pemesanan Seragam';
+  }
+
+  window.print();
+}
+
+window.addEventListener('afterprint', function () {
+  document.body.classList.remove('print-kebutuhan', 'print-transaksi');
+});
+</script>
+
 <style>
 @media print {
   .no-print { display: none !important; }
+  .print-only { display: block !important; }
   aside, header { display: none !important; }
   #main-content-petugas { margin-left: 0 !important; }
+  body.print-kebutuhan #section-transaksi { display: none !important; }
+  body.print-transaksi #section-kebutuhan { display: none !important; }
 }
 </style>
 @endsection

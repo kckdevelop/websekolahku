@@ -466,6 +466,8 @@ Route::middleware('petugas.seragam.auth')->prefix('petugas/seragam')->name('petu
     Route::post('/manual', [PetugasSeragamController::class, 'store'])->name('manual.store');
     Route::get('/pendaftaran/{pendaftaran}', [PetugasSeragamController::class, 'show'])->name('show');
     Route::post('/pendaftaran/{pendaftaran}', [PetugasSeragamController::class, 'store'])->name('store');
+    Route::get('/pesanan/{pesanan}/edit', [PetugasSeragamController::class, 'edit'])->name('pesanan.edit');
+    Route::put('/pesanan/{pesanan}', [PetugasSeragamController::class, 'update'])->name('pesanan.update');
     Route::patch('/pesanan/{pesanan}/status', [PetugasSeragamController::class, 'updateStatus'])->name('pesanan.status');
     Route::delete('/pesanan/{pesanan}', [PetugasSeragamController::class, 'destroy'])->name('pesanan.destroy');
     Route::get('/pesanan/{pesanan}/bukti', [PetugasSeragamController::class, 'bukti'])->name('bukti');

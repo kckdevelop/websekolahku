@@ -163,6 +163,101 @@ class PetugasSeragamController extends Controller
             ->with('success', 'Pemesanan seragam ' . $pesanan->kode_pemesanan . ' berhasil dicatat!');
     }
 
+    public function edit(PemesananSeragam $pesanan)
+    {
+        $pesanan->load('items', 'pendaftaran');
+        $items = SeragamItem::where('aktif', true)->orderBy('urutan')->orderBy('id')->get();
+
+        return view('petugas.seragam.edit', compact('pesanan', 'items'));
+    }
+
+    public function update(Request $request, PemesananSeragam $pesanan)
+    {
+        $rules = [
+            'tanggal_pesan'           => 'required|date',
+            'status'                  => 'required|in:dipesan,diproses,selesai',
+            'catatan'                 => 'nullable|string|max:500',
+            'items'                   => 'required|array|min:1',
+            'items.*.seragam_item_id' => 'required|exists:seragam_items,id',
+            'items.*.varian'          => 'nullable|in:standar,jumbo',
+            'items.*.ukuran'          => 'nullable|string|max:30',
+            'items.*.qty'             => 'required|integer|min:1|max:100',
+        ];
+
+        if (!$pesanan->pendaftaran_id) {
+            $rules['nama_pemesan'] = 'required|string|max:150';
+            $rules['no_daftar']    = 'nullable|string|max:50';
+            $rules['jurusan']      = 'nullable|string|max:100';
+            $rules['no_hp']        = 'nullable|string|max:30';
+        }
+
+        $validated = $request->validate($rules, [
+            'items.required' => 'Pilih minimal 1 item seragam.',
+            'items.min'      => 'Pilih minimal 1 item seragam.',
+        ]);
+
+        DB::transaction(function () use ($validated, $pesanan) {
+            $totalHarga = 0;
+            $detailRows = [];
+
+            $itemModels = SeragamItem::whereIn(
+                'id',
+                collect($validated['items'])->pluck('seragam_item_id')->unique()
+            )->get()->keyBy('id');
+
+            foreach ($validated['items'] as $row) {
+                $itemModel = $itemModels->get($row['seragam_item_id']);
+                if (!$itemModel) {
+                    continue;
+                }
+
+                $varian = null;
+                $hargaSatuan = $itemModel->harga_standar;
+
+                if ($itemModel->punya_varian_jumbo) {
+                    $varian = ($row['varian'] ?? 'standar') === 'jumbo' ? 'jumbo' : 'standar';
+                    $hargaSatuan = $varian === 'jumbo' ? $itemModel->harga_jumbo : $itemModel->harga_standar;
+                }
+
+                $ukuran = $itemModel->punya_ukuran ? ($row['ukuran'] ?? null) : null;
+                $qty = (int) $row['qty'];
+                $subtotal = $hargaSatuan * $qty;
+                $totalHarga += $subtotal;
+
+                $detailRows[] = [
+                    'seragam_item_id' => $itemModel->id,
+                    'nama_item'       => $itemModel->nama,
+                    'varian'          => $varian,
+                    'ukuran'          => $ukuran,
+                    'harga_satuan'    => $hargaSatuan,
+                    'qty'             => $qty,
+                    'subtotal'        => $subtotal,
+                ];
+            }
+
+            $updateData = [
+                'tanggal_pesan' => $validated['tanggal_pesan'],
+                'status'        => $validated['status'],
+                'catatan'       => $validated['catatan'] ?? null,
+                'total_harga'   => $totalHarga,
+            ];
+
+            if (!$pesanan->pendaftaran_id) {
+                $updateData['nama_pemesan'] = $validated['nama_pemesan'];
+                $updateData['no_daftar']    = $validated['no_daftar'] ?? null;
+                $updateData['jurusan']      = $validated['jurusan'] ?? null;
+                $updateData['no_hp']        = $validated['no_hp'] ?? null;
+            }
+
+            $pesanan->update($updateData);
+            $pesanan->items()->delete();
+            $pesanan->items()->createMany($detailRows);
+        });
+
+        return redirect()->route('petugas.seragam.laporan')
+            ->with('success', 'Pemesanan ' . $pesanan->kode_pemesanan . ' berhasil diperbarui.');
+    }
+
     public function updateStatus(Request $request, PemesananSeragam $pesanan)
     {
         $request->validate([
@@ -177,16 +272,9 @@ class PetugasSeragamController extends Controller
     public function destroy(PemesananSeragam $pesanan)
     {
         $kode = $pesanan->kode_pemesanan;
-        $pendaftaranId = $pesanan->pendaftaran_id;
         $pesanan->delete();
 
-        if ($pendaftaranId) {
-            return redirect()->route('petugas.seragam.show', $pendaftaranId)
-                ->with('success', "Pemesanan {$kode} berhasil dihapus.");
-        }
-
-        return redirect()->route('petugas.seragam.laporan')
-            ->with('success', "Pemesanan {$kode} berhasil dihapus.");
+        return back()->with('success', "Pemesanan {$kode} berhasil dihapus.");
     }
 
     public function bukti(PemesananSeragam $pesanan)

@@ -147,11 +147,27 @@
                 @if($item->punya_ukuran)
                   <span class="px-1.5 py-0.2 bg-teal-100 text-teal-700 rounded font-semibold">Ukuran Baju</span>
                 @endif
+                @if($item->wajib)
+                  <span class="px-1.5 py-0.2 bg-rose-100 text-rose-700 rounded font-bold">Wajib</span>
+                @endif
               </div>
             </div>
+            @php
+              $itemPayload = [
+                'id'            => $item->id,
+                'nama'          => $item->nama,
+                'harga_standar' => $item->harga_standar,
+                'harga_jumbo'   => $item->harga_jumbo,
+                'punya_ukuran'  => $item->punya_ukuran,
+                'wajib'         => $item->wajib,
+              ];
+            @endphp
             <button type="button"
-                    onclick='addOrderItem(@json($item->only(["id", "nama", "harga_standar", "harga_jumbo", "punya_ukuran"])), @json($item->daftar_ukuran))'
-                    class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-bold transition flex-shrink-0">
+                    data-item="{{ json_encode($itemPayload) }}"
+                    data-ukuran="{{ json_encode($item->daftar_ukuran) }}"
+                    data-wajib="{{ $item->wajib ? '1' : '0' }}"
+                    onclick="addOrderItemFromBtn(this)"
+                    class="catalog-add-btn px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-bold transition flex-shrink-0">
               <i class="fas fa-plus"></i> Tambah
             </button>
           </div>
@@ -262,6 +278,12 @@ function formatRupiah(num) {
   return 'Rp ' + Number(num).toLocaleString('id-ID');
 }
 
+function addOrderItemFromBtn(btn) {
+  const item = JSON.parse(btn.dataset.item);
+  const ukuranList = JSON.parse(btn.dataset.ukuran);
+  addOrderItem(item, ukuranList);
+}
+
 function addOrderItem(item, ukuranList) {
   const tbody = document.getElementById('cart-tbody');
   const emptyRow = document.getElementById('cart-empty-row');
@@ -296,10 +318,11 @@ function addOrderItem(item, ukuranList) {
   const tr = document.createElement('tr');
   tr.className = 'order-row';
   tr.dataset.hargaStandar = item.harga_standar;
+  const wajibBadge = item.wajib ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-xxs font-bold">Wajib</span>' : '';
   tr.innerHTML = `
     <td class="py-2.5 px-3">
       <input type="hidden" name="items[${idx}][seragam_item_id]" value="${item.id}">
-      <span class="font-bold text-slate-800 block">${item.nama}</span>
+      <span class="font-bold text-slate-800 block">${item.nama}${wajibBadge}</span>
       <span class="text-xxs text-slate-400 unit-price-label">${formatRupiah(item.harga_standar)}</span>
     </td>
     <td class="py-2.5 px-2">${varianHtml}</td>
@@ -379,6 +402,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
   searchEl.addEventListener('input', filterCatalog);
   katEl.addEventListener('change', filterCatalog);
+
+  // Otomatis pilih item yang bersifat wajib dibeli
+  document.querySelectorAll('.catalog-add-btn[data-wajib="1"]').forEach(btn => {
+    addOrderItemFromBtn(btn);
+  });
 });
 </script>
 @endsection

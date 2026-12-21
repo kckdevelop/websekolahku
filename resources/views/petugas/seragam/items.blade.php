@@ -67,6 +67,13 @@
           <input type="text" name="pilihan_ukuran" value="S,M,L,XL,XXL,XXXL"
                  class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-300">
         </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Sifat Pembelian</label>
+          <select name="wajib" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white">
+            <option value="0">Tidak Wajib (Opsional)</option>
+            <option value="1">Wajib Dibeli (Otomatis Terpilih)</option>
+          </select>
+        </div>
       </div>
 
       <div>
@@ -96,6 +103,7 @@
             <th class="py-3 px-4 text-right">Harga Standar</th>
             <th class="py-3 px-4 text-right">Harga Jumbo</th>
             <th class="py-3 px-4">Ukuran (Item Baju)</th>
+            <th class="py-3 px-4 text-center">Pembelian</th>
             <th class="py-3 px-4 text-center">Status</th>
             <th class="py-3 px-4 text-center">Aksi</th>
           </tr>
@@ -119,6 +127,13 @@
                 </span>
               @else
                 <span class="text-slate-300">-</span>
+              @endif
+            </td>
+            <td class="py-3 px-4 text-center">
+              @if($item->wajib)
+                <span class="px-2.5 py-1 rounded-full text-xxs font-bold bg-rose-100 text-rose-700">Wajib</span>
+              @else
+                <span class="px-2.5 py-1 rounded-full text-xxs font-bold bg-slate-100 text-slate-500">Opsional</span>
               @endif
             </td>
             <td class="py-3 px-4 text-center">
@@ -148,7 +163,7 @@
           </tr>
           {{-- Inline Edit Row --}}
           <tr id="edit-item-{{ $item->id }}" class="hidden bg-slate-50">
-            <td colspan="8" class="p-4">
+            <td colspan="9" class="p-4">
               <form method="POST" action="{{ route('petugas.seragam.items.update', $item->id) }}" class="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
                 @csrf @method('PUT')
                 <div class="md:col-span-2">
@@ -189,7 +204,14 @@
                   <input type="text" name="pilihan_ukuran" value="{{ $item->pilihan_ukuran ?? 'S,M,L,XL,XXL,XXXL' }}"
                          class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-white">
                 </div>
-                <div class="md:col-span-2 flex gap-2 justify-end">
+                <div>
+                  <label class="block text-xxs font-bold text-slate-500 mb-1">Sifat Pembelian</label>
+                  <select name="wajib" class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-white">
+                    <option value="0" {{ !$item->wajib ? 'selected' : '' }}>Tidak Wajib</option>
+                    <option value="1" {{ $item->wajib ? 'selected' : '' }}>Wajib Dibeli</option>
+                  </select>
+                </div>
+                <div class="flex gap-2 justify-end">
                   <button type="submit" class="px-4 py-1.5 bg-teal-600 text-white text-xs font-bold rounded-lg hover:bg-teal-700">
                     <i class="fas fa-save mr-1"></i> Simpan
                   </button>
@@ -202,7 +224,7 @@
           </tr>
           @empty
           <tr>
-            <td colspan="8" class="py-10 text-center text-slate-400">Belum ada point item seragam.</td>
+            <td colspan="9" class="py-10 text-center text-slate-400">Belum ada point item seragam.</td>
           </tr>
           @endforelse
         </tbody>

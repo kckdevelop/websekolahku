@@ -18,6 +18,7 @@ class SeragamItem extends Model
         'pilihan_ukuran',
         'urutan',
         'aktif',
+        'wajib',
     ];
 
     protected $casts = [
@@ -26,6 +27,7 @@ class SeragamItem extends Model
         'punya_ukuran'  => 'boolean',
         'urutan'        => 'integer',
         'aktif'         => 'boolean',
+        'wajib'         => 'boolean',
     ];
 
     public function getDaftarUkuranAttribute(): array

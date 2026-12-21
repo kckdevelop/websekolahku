@@ -266,6 +266,7 @@ class PetugasSeragamController extends Controller
             'punya_ukuran'   => 'nullable|boolean',
             'pilihan_ukuran' => 'nullable|string|max:150',
             'urutan'         => 'nullable|integer|min:0',
+            'wajib'          => 'nullable|boolean',
         ]);
 
         $punyaUkuran = $request->boolean('punya_ukuran');
@@ -279,6 +280,7 @@ class PetugasSeragamController extends Controller
             'pilihan_ukuran' => $punyaUkuran ? ($validated['pilihan_ukuran'] ?: 'S,M,L,XL,XXL,XXXL') : null,
             'urutan'         => $validated['urutan'] ?? (SeragamItem::max('urutan') + 1),
             'aktif'          => true,
+            'wajib'          => $request->boolean('wajib'),
         ]);
 
         return redirect()->route('petugas.seragam.items')
@@ -295,6 +297,7 @@ class PetugasSeragamController extends Controller
             'punya_ukuran'   => 'nullable|boolean',
             'pilihan_ukuran' => 'nullable|string|max:150',
             'urutan'         => 'nullable|integer|min:0',
+            'wajib'          => 'nullable|boolean',
         ]);
 
         $punyaUkuran = $request->boolean('punya_ukuran');
@@ -307,6 +310,7 @@ class PetugasSeragamController extends Controller
             'punya_ukuran'   => $punyaUkuran,
             'pilihan_ukuran' => $punyaUkuran ? ($validated['pilihan_ukuran'] ?: 'S,M,L,XL,XXL,XXXL') : null,
             'urutan'         => $validated['urutan'] ?? $item->urutan,
+            'wajib'          => $request->boolean('wajib'),
         ]);
 
         return redirect()->route('petugas.seragam.items')

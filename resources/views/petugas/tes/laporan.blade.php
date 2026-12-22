@@ -118,7 +118,7 @@
             <th class="py-3 px-4">Gaya Belajar</th>
             <th class="py-3 px-4">Minat / Cita-Cita</th>
             <th class="py-3 px-4 text-center">Skor MTK</th>
-            <th class="py-3 px-4">Petugas</th>
+            <th class="py-3 px-4">Keterangan Hasil Tes</th>
             <th class="py-3 px-4">Status</th>
           </tr>
         </thead>
@@ -147,7 +147,29 @@
                 <span class="text-slate-400 italic">-</span>
               @endif
             </td>
-            <td class="py-3 px-4 text-slate-500">{{ $p->gaya_belajar_petugas ?? '-' }}</td>
+            <td class="py-3 px-4">
+              @if($p->matematika_verified_at)
+                @php
+                  $mtkSkor = (int) $p->matematika_skor;
+                  if ($mtkSkor >= 85) {
+                      $mtkKategori = 'Sangat Baik';
+                      $mtkClass = 'bg-emerald-100 text-emerald-700';
+                  } elseif ($mtkSkor >= 70) {
+                      $mtkKategori = 'Baik';
+                      $mtkClass = 'bg-blue-100 text-blue-700';
+                  } elseif ($mtkSkor >= 55) {
+                      $mtkKategori = 'Cukup';
+                      $mtkClass = 'bg-amber-100 text-amber-700';
+                  } else {
+                      $mtkKategori = 'Perlu Bimbingan';
+                      $mtkClass = 'bg-rose-100 text-rose-700';
+                  }
+                @endphp
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-xxs font-bold {{ $mtkClass }}">{{ $mtkKategori }}</span>
+              @else
+                <span class="text-slate-400 italic">-</span>
+              @endif
+            </td>
             <td class="py-3 px-4">
               @if($p->gaya_belajar_verified_at && $p->matematika_verified_at)
                 <span class="text-emerald-700 font-bold">Selesai</span>

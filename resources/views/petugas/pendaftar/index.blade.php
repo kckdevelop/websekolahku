@@ -3,6 +3,9 @@
 @section('subtitle', 'Kelola data calon siswa baru, berkas, dan verifikasi')
 
 @section('content')
+{{-- Widget Pemanggilan Antrian Simpel --}}
+@include('petugas.antrian.widget')
+
 {{-- Filter + Search --}}
 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 mb-6">
   <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

@@ -10,9 +10,9 @@ use Illuminate\Http\Request;
 class PetugasAntrianController extends Controller
 {
     /**
-     * Halaman pemanggilan & proses antrian untuk petugas pendaftaran.
+     * Ambil konteks loket & status antrian aktif (dipakai di halaman antrian & widget daftar pendaftar).
      */
-    public function index(Request $request)
+    public static function getLoketContext(Request $request): array
     {
         $lokets = AntrianLoket::with('unit')
             ->where('status', 'aktif')
@@ -70,14 +70,22 @@ class PetugasAntrianController extends Controller
                 ->get();
         }
 
-        return view('petugas.antrian.index', compact(
+        return compact(
             'lokets',
             'loket',
             'antrianSekarang',
             'antrianProses',
             'antrianMenunggu',
             'antrianDilewati'
-        ));
+        );
+    }
+
+    /**
+     * Halaman pemanggilan & proses antrian untuk petugas pendaftaran.
+     */
+    public function index(Request $request)
+    {
+        return view('petugas.antrian.index', self::getLoketContext($request));
     }
 
     /**

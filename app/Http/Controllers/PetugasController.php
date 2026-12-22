@@ -154,7 +154,12 @@ class PetugasController extends Controller
             return view('petugas.pendaftar.table', compact('pendaftarans'))->render();
         }
 
-        return view('petugas.pendaftar.index', compact('pendaftarans'));
+        $antrianContext = PetugasAntrianController::getLoketContext($request);
+
+        return view('petugas.pendaftar.index', array_merge(
+            compact('pendaftarans'),
+            $antrianContext
+        ));
     }
 
     /**

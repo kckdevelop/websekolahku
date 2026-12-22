@@ -343,40 +343,112 @@
       </form>
     </div>
 
-    {{-- Video Display --}}
+    {{-- Video Display (Playlist Multi-Video) --}}
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
       <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
-        <i class="fas fa-video text-orange-500"></i> Pengaturan Video Layar Display
+        <i class="fas fa-video text-orange-500"></i> Tambah Video ke Playlist Display
       </h3>
-      <form action="{{ route('admin.antrian.video.update') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+      <form action="{{ route('admin.antrian.video.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
         @csrf
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Video</label>
-          <input type="text" name="title" value="{{ old('title', $video->title) }}" placeholder="Video Profil Sekolah"
+          <input type="text" name="title" placeholder="Contoh: Video Profil Sekolah"
+            class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400">
+        </div>
+        @if($galeriVideos->isNotEmpty())
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih dari Galeri Video Sekolah (Opsional)</label>
+          <select name="galeri_video_id" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400">
+            <option value="">-- Tidak memilih dari galeri --</option>
+            @foreach($galeriVideos as $gv)
+              <option value="{{ $gv->id }}">{{ $gv->judul }} ({{ $gv->kategori }})</option>
+            @endforeach
+          </select>
+        </div>
+        @endif
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Atau Link YouTube / Embed URL</label>
+          <input type="url" name="embed_url" placeholder="https://www.youtube.com/watch?v=..."
             class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Link Embed / YouTube URL (Opsional)</label>
-          <input type="url" name="embed_url" value="{{ old('embed_url', $video->embed_url) }}" placeholder="https://www.youtube.com/watch?v=..."
-            class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Atau Upload File Video (MP4/MOV)</label>
-          <input type="file" name="video_file" accept="video/mp4,video/mov,video/avi,video/wmv"
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Atau Upload File Video (MP4/MOV/WEBM)</label>
+          <input type="file" name="video_file" accept="video/mp4,video/mov,video/avi,video/wmv,video/webm"
             class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-slate-100 file:text-slate-700 file:font-semibold hover:file:bg-slate-200">
-          @if($video->video_path)
-            <p class="text-xs text-emerald-600 mt-1"><i class="fas fa-check-circle mr-1"></i> Video tersimpan: {{ basename($video->video_path) }}</p>
-          @endif
         </div>
         <label class="flex items-center gap-2.5 cursor-pointer">
-          <input type="checkbox" name="is_active" value="1" {{ $video->is_active ? 'checked' : '' }}
+          <input type="checkbox" name="is_active" value="1" checked
             class="w-4 h-4 text-orange-500 rounded border-slate-300 focus:ring-orange-400">
           <span class="text-sm text-slate-700 font-medium">Aktifkan Video di Layar Display</span>
         </label>
         <button type="submit" class="px-5 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold rounded-xl transition">
-          <i class="fas fa-save mr-1"></i> Simpan Pengaturan Video
+          <i class="fas fa-plus mr-1"></i> Tambah ke Playlist
         </button>
       </form>
+    </div>
+  </div>
+
+  {{-- Daftar Video Playlist --}}
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mt-6">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div>
+        <h3 class="text-sm font-bold text-slate-800">Daftar Playlist Video Display ({{ $videos->count() }})</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Semua video berstatus <strong>Aktif</strong> akan diputar berurutan secara otomatis di Layar Display TV.</p>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+          <tr>
+            <th class="px-5 py-3">Urutan</th>
+            <th class="px-5 py-3">Judul Video</th>
+            <th class="px-5 py-3">Sumber</th>
+            <th class="px-5 py-3">Status</th>
+            <th class="px-5 py-3 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @forelse($videos as $v)
+            <tr class="hover:bg-slate-50">
+              <td class="px-5 py-3 font-semibold text-slate-500">#{{ $loop->iteration }}</td>
+              <td class="px-5 py-3 font-semibold text-slate-800">{{ $v->title ?: 'Video Display' }}</td>
+              <td class="px-5 py-3 text-xs text-slate-600">
+                @if($v->video_path)
+                  <span class="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-lg font-medium">
+                    <i class="fas fa-file-video mr-1"></i> {{ basename($v->video_path) }}
+                  </span>
+                @elseif($v->embed_url)
+                  <span class="px-2.5 py-1 bg-rose-50 text-rose-700 rounded-lg font-medium">
+                    <i class="fab fa-youtube mr-1"></i> {{ \Illuminate\Support\Str::limit($v->embed_url, 45) }}
+                  </span>
+                @endif
+              </td>
+              <td class="px-5 py-3">
+                <form action="{{ route('admin.antrian.video.toggle', $v->id) }}" method="POST" class="inline">
+                  @csrf
+                  @method('PATCH')
+                  <button type="submit" class="px-3 py-1 text-xs font-semibold rounded-full transition {{ $v->is_active ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-slate-100 text-slate-500 hover:bg-slate-200' }}">
+                    {{ $v->is_active ? 'Aktif' : 'Non-Aktif' }}
+                  </button>
+                </form>
+              </td>
+              <td class="px-5 py-3 text-right">
+                <form action="{{ route('admin.antrian.video.destroy', $v->id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus video ini dari playlist display?')">
+                  @csrf
+                  @method('DELETE')
+                  <button type="submit" class="px-2.5 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-lg text-xs font-semibold">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          @empty
+            <tr>
+              <td colspan="5" class="px-5 py-8 text-center text-slate-400">Belum ada video di playlist display.</td>
+            </tr>
+          @endforelse
+        </tbody>
+      </table>
     </div>
   </div>
 </div>

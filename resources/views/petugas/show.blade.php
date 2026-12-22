@@ -100,11 +100,25 @@
           @endforeach
         </table>
 
+        @if(!$pendaftaran->verified_at)
+        <div class="mt-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-3 py-2.5 text-xs flex items-start gap-2">
+          <i class="fas fa-exclamation-triangle text-amber-500 mt-0.5 flex-shrink-0"></i>
+          <span><strong>Berkas belum diverifikasi.</strong> Silakan verifikasi kelengkapan berkas terlebih dahulu untuk mengaktifkan tombol cetak kartu.</span>
+        </div>
+        @endif
+
         <div class="mt-4 flex gap-2">
+          @if($pendaftaran->verified_at)
           <a href="{{ route('petugas.kartu', $pendaftaran) }}" target="_blank"
              class="flex-1 text-center py-2.5 bg-slate-800 text-white text-xs rounded-xl hover:bg-slate-900 transition font-semibold">
             <i class="fas fa-print mr-1"></i> Cetak Kartu
           </a>
+          @else
+          <button type="button" disabled title="Berkas belum diverifikasi"
+             class="flex-1 text-center py-2.5 bg-slate-200 text-slate-400 text-xs rounded-xl cursor-not-allowed font-semibold">
+            <i class="fas fa-print mr-1"></i> Cetak Kartu
+          </button>
+          @endif
           <button type="button" id="btn-show-detail" data-id="{{ $pendaftaran->id }}"
              class="flex-1 text-center py-2.5 bg-slate-100 text-slate-600 text-xs rounded-xl hover:bg-slate-200 transition font-semibold">
             <i class="fas fa-eye mr-1"></i> Detail
@@ -284,6 +298,9 @@
               <a id="detail-link-cetak" href="#" target="_blank" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 border border-slate-200 shadow-sm">
                 <i class="fas fa-print"></i> Cetak Kartu Pendaftaran
               </a>
+              <p id="detail-cetak-warning" class="hidden text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-left">
+                <i class="fas fa-exclamation-triangle mr-1"></i> Berkas belum diverifikasi.
+              </p>
             </div>
           </div>
           
@@ -934,7 +951,21 @@
     statusBadge.textContent = data.status;
     
     // Cetak Link
-    document.getElementById('detail-link-cetak').href = `/petugas/pendaftaran/${data.id}/kartu`;
+    const linkCetak = document.getElementById('detail-link-cetak');
+    const cetakWarning = document.getElementById('detail-cetak-warning');
+    if (data.verified_at) {
+      linkCetak.href = `/petugas/pendaftaran/${data.id}/kartu`;
+      linkCetak.removeAttribute('aria-disabled');
+      linkCetak.onclick = null;
+      linkCetak.className = 'w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 border border-slate-200 shadow-sm';
+      if (cetakWarning) cetakWarning.classList.add('hidden');
+    } else {
+      linkCetak.href = '#';
+      linkCetak.setAttribute('aria-disabled', 'true');
+      linkCetak.onclick = (e) => e.preventDefault();
+      linkCetak.className = 'w-full bg-slate-200 text-slate-400 text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 border border-slate-200 cursor-not-allowed opacity-70';
+      if (cetakWarning) cetakWarning.classList.remove('hidden');
+    }
     
     // Data Diri
     document.getElementById('d-nama').textContent = data.nama_lengkap || '-';

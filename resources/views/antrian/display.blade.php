@@ -60,16 +60,49 @@
 
   {{-- Main Content --}}
   <main class="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-5 p-5">
-    {{-- Kiri: Video --}}
-    <div class="lg:col-span-2 flex justify-center items-center bg-slate-900 rounded-2xl overflow-hidden shadow-lg min-h-[340px]">
-      @if($video && $video->is_active && ($video->embed_url || $video->video_path))
-        @if($video->embed_url)
-          <iframe src="{{ $video->embed_url }}" class="w-full h-full min-h-[380px]" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-        @elseif($video->video_path)
-          <video controls class="w-full h-full max-h-[540px]" controlsList="nodownload" autoplay muted loop>
-            <source src="{{ asset('storage/' . $video->video_path) }}" type="video/{{ pathinfo($video->video_path, PATHINFO_EXTENSION) }}">
-          </video>
-        @endif
+    {{-- Kiri: Video Playlist --}}
+    @php
+      $playlist = $videos->map(function ($v) {
+        if ($v->video_path) {
+          return [
+            'type' => 'file',
+            'title' => $v->title ?: 'Video Display',
+            'src' => asset('storage/' . $v->video_path),
+          ];
+        }
+        $url = $v->embed_url ?? '';
+        if (preg_match('~(?:youtube\.com/embed/|youtube\.com/watch\?v=|youtu\.be/|youtube\.com/shorts/)([A-Za-z0-9_-]{6,})~', $url, $m)) {
+          return [
+            'type' => 'youtube',
+            'title' => $v->title ?: 'Video YouTube',
+            'youtubeId' => $m[1],
+          ];
+        }
+        return [
+          'type' => 'embed',
+          'title' => $v->title ?: 'Video Embed',
+          'src' => $url,
+        ];
+      })->values();
+    @endphp
+    <div class="lg:col-span-2 flex justify-center items-center bg-slate-900 rounded-2xl overflow-hidden shadow-lg min-h-[340px] relative">
+      @if($playlist->isNotEmpty())
+        <div id="video-playlist-container" class="w-full h-full min-h-[380px] flex items-center justify-center bg-black relative">
+          <video id="local-video-player" class="w-full h-full max-h-[580px] hidden" controls controlsList="nodownload" autoplay muted playsinline></video>
+          <div id="yt-video-player" class="w-full h-full min-h-[380px] hidden"></div>
+          <iframe id="generic-embed-player" class="w-full h-full min-h-[380px] hidden" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+
+          {{-- Badge Info Video --}}
+          <div class="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 z-10">
+            <i class="fas fa-film text-amber-400"></i>
+            <span id="video-playlist-label">Memuat video...</span>
+            @if($playlist->count() > 1)
+              <button type="button" onclick="playNextVideo()" class="ml-2 px-2 py-0.5 bg-white/20 hover:bg-white/30 rounded text-[11px] font-semibold transition">
+                Berikutnya <i class="fas fa-step-forward ml-0.5"></i>
+              </button>
+            @endif
+          </div>
+        </div>
       @else
         <div class="text-center text-slate-400 p-8">
           <i class="fas fa-school text-6xl mb-3 opacity-40"></i>
@@ -210,6 +243,130 @@
       cekAntrian();
     });
   </script>
+
+  @if($playlist->isNotEmpty())
+  <script>
+    const videoPlaylist = @json($playlist);
+    let currentVideoIndex = 0;
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let embedFallbackTimer = null;
+
+    const localPlayer = document.getElementById('local-video-player');
+    const ytContainer = document.getElementById('yt-video-player');
+    const genericEmbed = document.getElementById('generic-embed-player');
+    const labelEl = document.getElementById('video-playlist-label');
+
+    function hideAllPlayers() {
+      if (embedFallbackTimer) {
+        clearTimeout(embedFallbackTimer);
+        embedFallbackTimer = null;
+      }
+      if (localPlayer) {
+        localPlayer.pause();
+        localPlayer.classList.add('hidden');
+      }
+      if (ytContainer) {
+        ytContainer.classList.add('hidden');
+      }
+      if (genericEmbed) {
+        genericEmbed.src = '';
+        genericEmbed.classList.add('hidden');
+      }
+    }
+
+    window.playNextVideo = function() {
+      if (!videoPlaylist.length) return;
+      currentVideoIndex = (currentVideoIndex + 1) % videoPlaylist.length;
+      playVideoAt(currentVideoIndex);
+    };
+
+    function playVideoAt(index) {
+      if (!videoPlaylist.length) return;
+      const item = videoPlaylist[index];
+      hideAllPlayers();
+
+      if (labelEl) {
+        labelEl.textContent = `${index + 1} / ${videoPlaylist.length} • ${item.title}`;
+      }
+
+      if (item.type === 'file') {
+        localPlayer.classList.remove('hidden');
+        localPlayer.src = item.src;
+        localPlayer.muted = true;
+        localPlayer.play().catch(() => {});
+      } else if (item.type === 'youtube') {
+        ytContainer.classList.remove('hidden');
+        if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+          ytPlayer.loadVideoById(item.youtubeId);
+        } else if (ytApiReady) {
+          createYtPlayer(item.youtubeId);
+        }
+      } else {
+        genericEmbed.classList.remove('hidden');
+        genericEmbed.src = item.src;
+        if (videoPlaylist.length > 1) {
+          embedFallbackTimer = setTimeout(playNextVideo, 60000);
+        }
+      }
+    }
+
+    function createYtPlayer(youtubeId) {
+      ytPlayer = new YT.Player('yt-video-player', {
+        width: '100%',
+        height: '100%',
+        videoId: youtubeId,
+        playerVars: {
+          autoplay: 1,
+          mute: 1,
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1
+        },
+        events: {
+          onReady: (e) => e.target.playVideo(),
+          onStateChange: (e) => {
+            if (e.data === YT.PlayerState.ENDED) {
+              playNextVideo();
+            }
+          },
+          onError: () => {
+            if (videoPlaylist.length > 1) {
+              setTimeout(playNextVideo, 2000);
+            }
+          }
+        }
+      });
+    }
+
+    if (localPlayer) {
+      localPlayer.addEventListener('ended', playNextVideo);
+      localPlayer.addEventListener('error', () => {
+        if (videoPlaylist.length > 1) {
+          setTimeout(playNextVideo, 2000);
+        }
+      });
+    }
+
+    const hasYoutube = videoPlaylist.some(v => v.type === 'youtube');
+    if (hasYoutube) {
+      window.onYouTubeIframeAPIReady = function() {
+        ytApiReady = true;
+        const current = videoPlaylist[currentVideoIndex];
+        if (current && current.type === 'youtube') {
+          createYtPlayer(current.youtubeId);
+        }
+      };
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+
+    window.addEventListener('load', () => {
+      playVideoAt(0);
+    });
+  </script>
+  @endif
 </body>
 </html>
 

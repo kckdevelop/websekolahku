@@ -423,6 +423,10 @@ class AdminPendaftaranController extends Controller
 
     public function cetak(Pendaftaran $pendaftaran)
     {
+        if (!$pendaftaran->verified_at) {
+            return redirect()->back()->with('error', 'Berkas belum diverifikasi. Tidak dapat mencetak kartu pendaftaran.');
+        }
+
         return view('admin.pendaftaran.cetak', compact('pendaftaran'));
     }
 

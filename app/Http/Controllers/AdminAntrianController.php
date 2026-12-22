@@ -8,6 +8,7 @@ use App\Models\AntrianPanggilan;
 use App\Models\AntrianRunningText;
 use App\Models\AntrianUnit;
 use App\Models\AntrianVideoSetting;
+use App\Models\GaleriVideo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -29,7 +30,8 @@ class AdminAntrianController extends Controller
         $lokets = AntrianLoket::with('unit')->orderBy('unit_id')->orderBy('id')->get();
 
         $runningText = AntrianRunningText::first() ?? new AntrianRunningText(['text' => '', 'is_active' => false]);
-        $video = AntrianVideoSetting::first() ?? new AntrianVideoSetting(['title' => '', 'is_active' => false]);
+        $videos = AntrianVideoSetting::orderBy('id')->get();
+        $galeriVideos = GaleriVideo::orderBy('tanggal', 'desc')->get();
 
         $stats = [
             'waiting' => AntrianPanggilan::where('status', 'waiting')->whereDate('created_at', today())->count(),
@@ -42,7 +44,8 @@ class AdminAntrianController extends Controller
             'units',
             'lokets',
             'runningText',
-            'video',
+            'videos',
+            'galeriVideos',
             'stats'
         ));
     }
@@ -172,41 +175,66 @@ class AdminAntrianController extends Controller
             ->with('success', 'Running text display berhasil diperbarui.');
     }
 
-    public function updateVideo(Request $request)
+    public function storeVideo(Request $request)
     {
         $request->validate([
-            'title'      => 'nullable|string|max:255',
-            'video_file' => 'nullable|file|mimes:mp4,mov,avi,wmv|max:122400',
-            'embed_url'  => 'nullable|url|max:500',
+            'title'           => 'nullable|string|max:255',
+            'video_file'      => 'nullable|file|mimes:mp4,mov,avi,wmv,webm|max:122400',
+            'embed_url'       => 'nullable|url|max:500',
+            'galeri_video_id' => 'nullable|exists:galeri_videos,id',
         ]);
 
-        $video = AntrianVideoSetting::first();
-        $fileName = $video?->video_path;
+        $fileName = null;
+        $embedUrl = $this->normalizeEmbedUrl($request->embed_url);
+        $title = $request->title;
+
+        if ($request->filled('galeri_video_id')) {
+            $galeri = GaleriVideo::findOrFail($request->galeri_video_id);
+            $embedUrl = 'https://www.youtube.com/embed/' . $galeri->youtube_id;
+            if (!$title) {
+                $title = $galeri->judul;
+            }
+        }
 
         if ($request->hasFile('video_file')) {
-            if ($fileName && Storage::disk('public')->exists($fileName)) {
-                Storage::disk('public')->delete($fileName);
-            }
             $fileName = $request->file('video_file')->store('antrian-videos', 'public');
         }
 
-        $embedUrl = $this->normalizeEmbedUrl($request->embed_url);
-
-        $data = [
-            'title'      => $request->title,
-            'video_path' => $fileName,
-            'embed_url'  => $embedUrl,
-            'is_active'  => $request->boolean('is_active'),
-        ];
-
-        if (!$video) {
-            AntrianVideoSetting::create($data);
-        } else {
-            $video->update($data);
+        if (!$fileName && !$embedUrl) {
+            return redirect()->route('admin.antrian.index', ['tab' => 'display'])
+                ->with('error', 'Harap isi Link YouTube/Embed, pilih dari Galeri Video, atau upload file video.');
         }
 
+        AntrianVideoSetting::create([
+            'title'      => $title ?: 'Video Display',
+            'video_path' => $fileName,
+            'embed_url'  => $embedUrl,
+            'is_active'  => $request->boolean('is_active', true),
+        ]);
+
         return redirect()->route('admin.antrian.index', ['tab' => 'display'])
-            ->with('success', 'Pengaturan video display berhasil diperbarui.');
+            ->with('success', 'Video berhasil ditambahkan ke playlist display.');
+    }
+
+    public function toggleVideo($id)
+    {
+        $video = AntrianVideoSetting::findOrFail($id);
+        $video->update(['is_active' => !$video->is_active]);
+
+        return redirect()->route('admin.antrian.index', ['tab' => 'display'])
+            ->with('success', 'Status video berhasil diperbarui.');
+    }
+
+    public function destroyVideo($id)
+    {
+        $video = AntrianVideoSetting::findOrFail($id);
+        if ($video->video_path && Storage::disk('public')->exists($video->video_path)) {
+            Storage::disk('public')->delete($video->video_path);
+        }
+        $video->delete();
+
+        return redirect()->route('admin.antrian.index', ['tab' => 'display'])
+            ->with('success', 'Video berhasil dihapus dari playlist display.');
     }
 
     public function laporan(Request $request)
@@ -297,8 +325,8 @@ class AdminAntrianController extends Controller
             return null;
         }
 
-        if (preg_match('~(?:youtube\.com/watch\?v=|youtu\.be/)([A-Za-z0-9_-]{6,})~', $url, $matches)) {
-            return 'https://www.youtube.com/embed/' . $matches[1] . '?autoplay=1&mute=1&loop=1&playlist=' . $matches[1];
+        if (preg_match('~(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/|youtube\.com/shorts/)([A-Za-z0-9_-]{6,})~', $url, $matches)) {
+            return 'https://www.youtube.com/embed/' . $matches[1];
         }
 
         return $url;

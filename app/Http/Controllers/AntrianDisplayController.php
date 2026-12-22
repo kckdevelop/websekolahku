@@ -77,7 +77,7 @@ class AntrianDisplayController extends Controller
      */
     public function display()
     {
-        $video = AntrianVideoSetting::where('is_active', true)->first();
+        $videos = AntrianVideoSetting::where('is_active', true)->orderBy('id')->get();
         $runningText = AntrianRunningText::where('is_active', true)->first();
 
         $antrianPerUnit = AntrianPanggilan::with(['unit', 'loket'])
@@ -87,7 +87,7 @@ class AntrianDisplayController extends Controller
             ->get()
             ->groupBy('unit_id');
 
-        return view('antrian.display', compact('video', 'runningText', 'antrianPerUnit'));
+        return view('antrian.display', compact('videos', 'runningText', 'antrianPerUnit'));
     }
 
     /**

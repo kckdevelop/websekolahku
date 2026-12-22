@@ -435,6 +435,10 @@ class PetugasController extends Controller
      */
     public function kartu(Pendaftaran $pendaftaran)
     {
+        if (!$pendaftaran->verified_at) {
+            return redirect()->back()->with('error', 'Berkas belum diverifikasi. Tidak dapat mencetak kartu pendaftaran.');
+        }
+
         return view('petugas.kartu', compact('pendaftaran'));
     }
 

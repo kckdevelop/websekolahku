@@ -63,10 +63,17 @@
                  class="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white text-xs rounded-lg hover:bg-blue-700 transition font-medium">
                 <i class="fas fa-edit text-[10px]"></i> Proses
               </a>
+              @if($p->verified_at)
               <a href="{{ route('petugas.kartu', $p) }}" target="_blank"
                  class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-700 text-white text-xs rounded-lg hover:bg-slate-800 transition font-medium">
                 <i class="fas fa-print text-[10px]"></i> Kartu
               </a>
+              @else
+              <button type="button" disabled title="Berkas belum diverifikasi"
+                 class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-200 text-slate-400 text-xs rounded-lg cursor-not-allowed font-medium">
+                <i class="fas fa-print text-[10px]"></i> Kartu
+              </button>
+              @endif
               <button type="button"
                 class="btn-delete inline-flex items-center gap-1 px-3 py-1.5 bg-red-600 text-white text-xs rounded-lg hover:bg-red-700 transition font-medium"
                 data-nama="{{ $p->nama_lengkap }}"

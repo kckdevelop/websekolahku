@@ -502,11 +502,22 @@
       <div class="flex items-center gap-2">
         <a href="{{ route('admin.pendaftaran.index') }}" class="inline-flex items-center gap-1.5 text-sm text-slate-650 hover:text-slate-800"><i class="fas fa-chevron-left text-xs"></i> Kembali ke Daftar</a>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        @if(!$pendaftaran->verified_at)
+          <span class="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5">
+            <i class="fas fa-exclamation-triangle text-amber-500"></i> Berkas belum diverifikasi
+          </span>
+        @endif
         {{-- Cetak --}}
-        <a href="{{ route('admin.pendaftaran.cetak', $pendaftaran) }}" target="_blank" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold px-4 py-2 rounded-xl transition-colors inline-flex items-center gap-1.5">
-          <i class="fas fa-print"></i> Cetak Kartu
-        </a>
+        @if($pendaftaran->verified_at)
+          <a href="{{ route('admin.pendaftaran.cetak', $pendaftaran) }}" target="_blank" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold px-4 py-2 rounded-xl transition-colors inline-flex items-center gap-1.5">
+            <i class="fas fa-print"></i> Cetak Kartu
+          </a>
+        @else
+          <button type="button" disabled title="Berkas belum diverifikasi" class="bg-slate-200 text-slate-400 text-sm font-semibold px-4 py-2 rounded-xl cursor-not-allowed inline-flex items-center gap-1.5">
+            <i class="fas fa-print"></i> Cetak Kartu
+          </button>
+        @endif
         {{-- Edit --}}
         <a href="{{ route('admin.pendaftaran.edit', $pendaftaran) }}" class="bg-yellow-500 hover:bg-yellow-650 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors inline-flex items-center gap-1.5">
           <i class="fas fa-edit"></i> Edit Data

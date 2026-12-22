@@ -80,6 +80,33 @@
 </div>
 @endif
 
+{{-- Pintasan Pengelolaan Antrian PPDB (Admin Utama) --}}
+<div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+  <div class="flex items-center gap-3.5">
+    <div class="w-11 h-11 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center flex-shrink-0">
+      <i class="fas fa-ticket-alt text-lg"></i>
+    </div>
+    <div>
+      <h3 class="text-sm font-bold text-slate-800">Pengelolaan Sistem Antrian PPDB</h3>
+      <p class="text-xs text-slate-500">Kelola Unit Layanan, Loket, Reset Antrian, Running Text, Video Display, dan Laporan Antrian.</p>
+    </div>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <a href="{{ route('admin.antrian.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold rounded-xl transition">
+      <i class="fas fa-cogs"></i> Kelola Antrian
+    </a>
+    <a href="{{ route('admin.antrian.laporan') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl transition">
+      <i class="fas fa-chart-bar"></i> Laporan
+    </a>
+    <a href="{{ route('antrian.display') }}" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition">
+      <i class="fas fa-tv"></i> Layar Display
+    </a>
+    <a href="{{ route('antrian.ambil') }}" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl transition">
+      <i class="fas fa-print"></i> Kiosk Ambil Antrian
+    </a>
+  </div>
+</div>
+
 @if(in_array(auth()->user()->role, ['admin', 'super_admin']))
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
   {{-- Card Berita --}}

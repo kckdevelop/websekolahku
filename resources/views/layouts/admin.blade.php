@@ -419,6 +419,40 @@
       </div>
       @endif
 
+      @if(in_array(auth()->user()->role, ['admin', 'admin_pendaftaran', 'super_admin']))
+      <p class="nav-section">Antrian PPDB</p>
+
+      <div class="dropdown-container">
+        <button type="button"
+          class="nav-link w-full text-left dropdown-toggle {{ request()->routeIs('admin.antrian.*') ? 'active' : '' }}"
+          onclick="toggleDropdown(this)">
+          <i class="fas fa-ticket-alt nav-icon"></i>
+          <span class="nav-label">Kelola Antrian</span>
+          <i class="fas fa-chevron-right dropdown-chevron text-xs transition-transform duration-200 ml-auto {{ request()->routeIs('admin.antrian.*') ? 'rotate-90' : '' }}"></i>
+        </button>
+        <div class="dropdown-menu pl-4 space-y-1 mt-1 transition-all duration-300 {{ request()->routeIs('admin.antrian.*') ? '' : 'hidden' }}">
+          <a href="{{ route('admin.antrian.index') }}"
+             class="nav-link py-2 {{ request()->routeIs('admin.antrian.index') ? 'active' : '' }}">
+            <i class="far fa-circle nav-icon text-xxs scale-75"></i>
+            <span class="nav-label text-xs">Unit, Loket &amp; Display</span>
+          </a>
+          <a href="{{ route('admin.antrian.laporan') }}"
+             class="nav-link py-2 {{ request()->routeIs('admin.antrian.laporan') ? 'active' : '' }}">
+            <i class="far fa-circle nav-icon text-xxs scale-75"></i>
+            <span class="nav-label text-xs">Laporan Antrian</span>
+          </a>
+          <a href="{{ route('antrian.display') }}" target="_blank" class="nav-link py-2">
+            <i class="far fa-circle nav-icon text-xxs scale-75"></i>
+            <span class="nav-label text-xs">Buka Layar Display TV</span>
+          </a>
+          <a href="{{ route('antrian.ambil') }}" target="_blank" class="nav-link py-2">
+            <i class="far fa-circle nav-icon text-xxs scale-75"></i>
+            <span class="nav-label text-xs">Buka Kiosk Antrian</span>
+          </a>
+        </div>
+      </div>
+      @endif
+
       @if(in_array(auth()->user()->role, ['super_admin', 'admin']))
       <p class="nav-section">Ketugasan Petugas PPDB</p>
 

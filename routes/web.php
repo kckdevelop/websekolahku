@@ -39,6 +39,9 @@ use App\Http\Controllers\DojoController;
 use App\Http\Controllers\AdminDojoController;
 use App\Http\Controllers\AdminSchoolSettingController;
 use App\Http\Controllers\AdminDatabaseController;
+use App\Http\Controllers\AdminAntrianController;
+use App\Http\Controllers\PetugasAntrianController;
+use App\Http\Controllers\AntrianDisplayController;
 use App\Models\RiwayatPembayaran;
 
 /*
@@ -344,6 +347,20 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         // Download Pendaftaran (Excel)
         Route::get('/download-pendaftaran', [AdminDownloadPendaftaranController::class, 'index'])->name('download.pendaftaran');
         Route::get('/download-pendaftaran/excel', [AdminDownloadPendaftaranController::class, 'download'])->name('download.pendaftaran.excel');
+
+        // Pengelolaan Antrian PPDB (Terpadu di Admin Utama)
+        Route::get('/antrian', [AdminAntrianController::class, 'index'])->name('antrian.index');
+        Route::post('/antrian/unit', [AdminAntrianController::class, 'storeUnit'])->name('antrian.unit.store');
+        Route::put('/antrian/unit/{id}', [AdminAntrianController::class, 'updateUnit'])->name('antrian.unit.update');
+        Route::delete('/antrian/unit/{id}', [AdminAntrianController::class, 'destroyUnit'])->name('antrian.unit.destroy');
+        Route::post('/antrian/loket', [AdminAntrianController::class, 'storeLoket'])->name('antrian.loket.store');
+        Route::put('/antrian/loket/{id}', [AdminAntrianController::class, 'updateLoket'])->name('antrian.loket.update');
+        Route::delete('/antrian/loket/{id}', [AdminAntrianController::class, 'destroyLoket'])->name('antrian.loket.destroy');
+        Route::post('/antrian/reset/{unitId}', [AdminAntrianController::class, 'resetUnit'])->name('antrian.reset');
+        Route::post('/antrian/running-text', [AdminAntrianController::class, 'updateRunningText'])->name('antrian.running-text.update');
+        Route::post('/antrian/video', [AdminAntrianController::class, 'updateVideo'])->name('antrian.video.update');
+        Route::get('/antrian/laporan', [AdminAntrianController::class, 'laporan'])->name('antrian.laporan');
+        Route::get('/antrian/laporan/export', [AdminAntrianController::class, 'exportLaporan'])->name('antrian.laporan.export');
     });
 
     // Content / System routes (accessible ONLY by admin)
@@ -444,6 +461,25 @@ Route::middleware('petugas.auth')->prefix('petugas')->name('petugas.')->group(fu
     Route::post('/pendaftaran/{pendaftaran}/foto', [PetugasController::class, 'uploadFoto'])->name('upload.foto');
     Route::post('/pendaftaran/{pendaftaran}/berkas', [PetugasController::class, 'updateBerkas'])->name('update.berkas');
     Route::get('/pendaftaran/{pendaftaran}/kartu', [PetugasController::class, 'kartu'])->name('kartu');
+
+    // Nomor Antrian (Fokus Pemanggilan & Proses)
+    Route::get('/antrian', [PetugasAntrianController::class, 'index'])->name('antrian.index');
+    Route::post('/antrian/{loketId}/panggil', [PetugasAntrianController::class, 'panggil'])->name('antrian.panggil');
+    Route::post('/antrian/{loketId}/ulang', [PetugasAntrianController::class, 'ulang'])->name('antrian.ulang');
+    Route::post('/antrian/{loketId}/proses', [PetugasAntrianController::class, 'proses'])->name('antrian.proses');
+    Route::post('/antrian/{loketId}/lewati', [PetugasAntrianController::class, 'lewati'])->name('antrian.lewati');
+    Route::post('/antrian/{loketId}/panggil-ulang', [PetugasAntrianController::class, 'panggilUlang'])->name('antrian.panggil-ulang');
+});
+
+// Public / Kiosk & Layar Display Antrian
+Route::prefix('antrian')->name('antrian.')->group(function () {
+    Route::get('/ambil', [AntrianDisplayController::class, 'ambilIndex'])->name('ambil');
+    Route::post('/ambil', [AntrianDisplayController::class, 'ambilStore'])->name('ambil.store');
+    Route::get('/selesai/{id}', [AntrianDisplayController::class, 'selesai'])->name('selesai');
+    Route::get('/cetak/{id}', [AntrianDisplayController::class, 'cetak'])->name('cetak');
+    Route::get('/display', [AntrianDisplayController::class, 'display'])->name('display');
+    Route::get('/display/list', [AntrianDisplayController::class, 'displayList'])->name('display.list');
+    Route::get('/display/next', [AntrianDisplayController::class, 'nextPanggilan'])->name('display.next');
 });
 
 // Petugas Kesehatan

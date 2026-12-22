@@ -180,7 +180,7 @@
       <p class="nav-section">Akses Semua Ketugasan</p>
 
       {{-- Loket 1: Pendaftaran & Berkas --}}
-      @php $isLoket1 = request()->routeIs('petugas.pendaftar*') || request()->is('petugas/pendaftar*') || request()->is('petugas/pendaftaran*') || request()->routeIs('petugas.laporan') || request()->routeIs('petugas.create'); @endphp
+      @php $isLoket1 = request()->routeIs('petugas.pendaftar*') || request()->is('petugas/pendaftar*') || request()->is('petugas/pendaftaran*') || request()->routeIs('petugas.laporan') || request()->routeIs('petugas.create') || request()->routeIs('petugas.antrian.*'); @endphp
       <div class="dropdown-container-petugas">
         <button type="button" onclick="toggleDropdownPetugas(this)"
           class="nav-link {{ $isLoket1 ? 'active' : '' }}"
@@ -192,6 +192,9 @@
         <div class="dropdown-menu-petugas {{ $isLoket1 ? 'open' : '' }}">
           <a href="{{ route('petugas.pendaftar') }}" class="sub-nav-link {{ request()->routeIs('petugas.pendaftar') && !request()->routeIs('petugas.laporan') && !request()->routeIs('petugas.create') ? 'active' : '' }}">
             <span class="dot"></span> Dashboard Loket
+          </a>
+          <a href="{{ route('petugas.antrian.index') }}" class="sub-nav-link {{ request()->routeIs('petugas.antrian.*') ? 'active' : '' }}">
+            <span class="dot"></span> Nomor Antrian
           </a>
           <a href="{{ route('petugas.create') }}" class="sub-nav-link {{ request()->routeIs('petugas.create') ? 'active' : '' }}">
             <span class="dot"></span> Tambah Pendaftar Baru
@@ -326,6 +329,12 @@
            class="nav-link {{ request()->routeIs('petugas.laporan') ? 'active' : '' }}">
           <i class="fas fa-chart-line nav-icon"></i>
           <span>Laporan Pendaftaran</span>
+        </a>
+
+        <a href="{{ route('petugas.antrian.index') }}"
+           class="nav-link {{ request()->routeIs('petugas.antrian.*') ? 'active' : '' }}">
+          <i class="fas fa-bullhorn nav-icon"></i>
+          <span>Nomor Antrian</span>
         </a>
         @endif
 

@@ -444,8 +444,9 @@
     </form>
   </div>
 </div>
+@endsection
 
-@push('scripts')
+@section('scripts')
 <script>
   function switchAntrianTab(tab) {
     document.querySelectorAll('.antrian-tab-panel').forEach(el => el.classList.add('hidden'));
@@ -490,6 +491,5 @@
     modal.classList.remove('flex');
   }
 </script>
-@endpush
 @endsection
 

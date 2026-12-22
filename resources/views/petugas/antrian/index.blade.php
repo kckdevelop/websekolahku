@@ -44,11 +44,11 @@
       </div>
       <div>
         <p class="text-xs text-blue-100 uppercase tracking-wider font-semibold">Antrian Menunggu Hari Ini</p>
-        <p class="text-2xl font-extrabold">{{ $antrianMenunggu->count() }} <span class="text-sm font-normal text-blue-100">orang</span></p>
+        <p class="text-2xl font-extrabold"><span id="waiting-count">{{ $antrianMenunggu->count() }}</span> <span class="text-sm font-normal text-blue-100">orang</span></p>
       </div>
     </div>
-    @if($antrianMenunggu->isNotEmpty())
-      <div class="flex items-center gap-2 flex-wrap">
+    <div id="waiting-next-list" class="flex items-center gap-2 flex-wrap">
+      @if($antrianMenunggu->isNotEmpty())
         <span class="text-xs text-blue-100">Berikutnya:</span>
         @foreach($antrianMenunggu->take(5) as $waiting)
           <span class="px-2.5 py-1 bg-white/20 rounded-lg text-xs font-bold">{{ $waiting->nomor_antrian }}</span>
@@ -56,10 +56,10 @@
         @if($antrianMenunggu->count() > 5)
           <span class="text-xs text-blue-100">+{{ $antrianMenunggu->count() - 5 }} lagi</span>
         @endif
-      </div>
-    @else
-      <span class="text-xs bg-white/15 px-3 py-1.5 rounded-xl">Belum ada antrian menunggu</span>
-    @endif
+      @else
+        <span class="text-xs bg-white/15 px-3 py-1.5 rounded-xl">Belum ada antrian menunggu</span>
+      @endif
+    </div>
   </div>
 
   {{-- Card Utama: Dipanggil & Diproses --}}
@@ -109,7 +109,7 @@
       {{-- Panggil --}}
       <form action="{{ route('petugas.antrian.panggil', $loket->id) }}" method="POST">
         @csrf
-        <button type="submit"
+        <button type="submit" id="btn-panggil"
           {{ ($antrianSekarang || $antrianMenunggu->isEmpty()) ? 'disabled' : '' }}
           class="flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-sm transition shadow-sm {{ ($antrianSekarang || $antrianMenunggu->isEmpty()) ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 text-white hover:scale-[1.02]' }}">
           <i class="fas fa-bullhorn"></i>
@@ -190,6 +190,62 @@
       @endforelse
     </div>
   </div>
+@endif
+
+@if($loket)
+<script>
+  (function() {
+    const statsUrl = "{{ route('petugas.antrian.waiting-stats', $loket->id) }}";
+    const countEl = document.getElementById('waiting-count');
+    const nextListEl = document.getElementById('waiting-next-list');
+    const btnPanggil = document.getElementById('btn-panggil');
+
+    async function refreshWaitingStats() {
+      try {
+        const res = await fetch(statsUrl, {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (countEl) {
+          countEl.textContent = data.count;
+        }
+
+        if (nextListEl) {
+          if (data.count > 0 && Array.isArray(data.next) && data.next.length > 0) {
+            let html = '<span class="text-xs text-blue-100">Berikutnya:</span>';
+            data.next.forEach(num => {
+              const span = document.createElement('span');
+              span.className = 'px-2.5 py-1 bg-white/20 rounded-lg text-xs font-bold';
+              span.textContent = num;
+              html += span.outerHTML;
+            });
+            if (data.count > 5) {
+              html += `<span class="text-xs text-blue-100">+${data.count - 5} lagi</span>`;
+            }
+            nextListEl.innerHTML = html;
+          } else {
+            nextListEl.innerHTML = '<span class="text-xs bg-white/15 px-3 py-1.5 rounded-xl">Belum ada antrian menunggu</span>';
+          }
+        }
+
+        if (btnPanggil) {
+          const canCall = !data.has_called && data.count > 0;
+          btnPanggil.disabled = !canCall;
+          btnPanggil.className = 'flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-sm transition shadow-sm ' +
+            (canCall
+              ? 'bg-blue-600 hover:bg-blue-700 text-white hover:scale-[1.02]'
+              : 'bg-slate-200 text-slate-400 cursor-not-allowed');
+        }
+      } catch (err) {
+        console.error('Gagal memperbarui antrian menunggu:', err);
+      }
+    }
+
+    setInterval(refreshWaitingStats, 3000);
+  })();
+</script>
 @endif
 @endsection
 

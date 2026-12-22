@@ -464,6 +464,7 @@ Route::middleware('petugas.auth')->prefix('petugas')->name('petugas.')->group(fu
 
     // Nomor Antrian (Fokus Pemanggilan & Proses)
     Route::get('/antrian', [PetugasAntrianController::class, 'index'])->name('antrian.index');
+    Route::get('/antrian/{loketId}/waiting-stats', [PetugasAntrianController::class, 'waitingStats'])->name('antrian.waiting-stats');
     Route::post('/antrian/{loketId}/panggil', [PetugasAntrianController::class, 'panggil'])->name('antrian.panggil');
     Route::post('/antrian/{loketId}/ulang', [PetugasAntrianController::class, 'ulang'])->name('antrian.ulang');
     Route::post('/antrian/{loketId}/proses', [PetugasAntrianController::class, 'proses'])->name('antrian.proses');

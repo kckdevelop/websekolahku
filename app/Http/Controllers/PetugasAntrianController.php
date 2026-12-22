@@ -240,5 +240,30 @@ class PetugasAntrianController extends Controller
 
         return redirect()->back()->with('success', "Antrian {$antrian->nomor_antrian} dipanggil ulang ke {$loket->nama_loket}.");
     }
+
+    /**
+     * Endpoint JSON realtime untuk jumlah & daftar antrian menunggu hari ini.
+     */
+    public function waitingStats($loketId)
+    {
+        $loket = AntrianLoket::findOrFail($loketId);
+
+        $waiting = AntrianPanggilan::where('unit_id', $loket->unit_id)
+            ->where('status', 'waiting')
+            ->whereDate('created_at', today())
+            ->orderBy('created_at', 'asc')
+            ->pluck('nomor_antrian');
+
+        $hasCalled = AntrianPanggilan::where('loket_id', $loket->id)
+            ->where('status', 'called')
+            ->whereDate('created_at', today())
+            ->exists();
+
+        return response()->json([
+            'count'      => $waiting->count(),
+            'next'       => $waiting->take(5)->values(),
+            'has_called' => $hasCalled,
+        ]);
+    }
 }
 

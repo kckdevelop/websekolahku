@@ -56,6 +56,7 @@
             <option value="petugas_wawancara" {{ old('role') === 'petugas_wawancara' ? 'selected' : '' }}>Petugas Wawancara / Gaya Belajar</option>
             <option value="petugas_pembayaran" {{ old('role') === 'petugas_pembayaran' ? 'selected' : '' }}>Petugas Pembayaran (Keuangan)</option>
             <option value="petugas_seragam" {{ old('role') === 'petugas_seragam' ? 'selected' : '' }}>Petugas Pemesanan Seragam</option>
+            <option value="petugas_tes" {{ old('role') === 'petugas_tes' ? 'selected' : '' }}>Petugas Tes Gaya Belajar &amp; Matematika</option>
             <option value="admin"   {{ old('role') === 'admin'   ? 'selected' : '' }}>Admin (Akses Penuh)</option>
             <option value="super_admin" {{ old('role') === 'super_admin' ? 'selected' : '' }}>👑 Super Admin (Akses Semua Ketugasan &amp; Modul)</option>
           </select>
@@ -108,6 +109,7 @@
               @elseif($user->role === 'petugas_wawancara') bg-purple-100 text-purple-700
               @elseif($user->role === 'petugas_pembayaran') bg-rose-100 text-rose-700
               @elseif($user->role === 'petugas_seragam') bg-teal-100 text-teal-700
+              @elseif($user->role === 'petugas_tes') bg-indigo-100 text-indigo-700
               @else bg-blue-100 text-blue-700
               @endif">
               @if($user->role === 'super_admin') 👑 Super Admin
@@ -117,6 +119,7 @@
               @elseif($user->role === 'petugas_wawancara') 🗣️ Wawancara / Gaya Belajar
               @elseif($user->role === 'petugas_pembayaran') 💰 Pembayaran
               @elseif($user->role === 'petugas_seragam') 👕 Pemesanan Seragam
+              @elseif($user->role === 'petugas_tes') 📝 Tes Gaya Belajar &amp; MTK
               @else 📋 Petugas
               @endif
             </span>
@@ -168,6 +171,7 @@
                   <option value="petugas_wawancara" {{ $user->role === 'petugas_wawancara' ? 'selected' : '' }}>Petugas Wawancara / Gaya Belajar</option>
                   <option value="petugas_pembayaran" {{ $user->role === 'petugas_pembayaran' ? 'selected' : '' }}>Petugas Pembayaran (Keuangan)</option>
                   <option value="petugas_seragam" {{ $user->role === 'petugas_seragam' ? 'selected' : '' }}>Petugas Pemesanan Seragam</option>
+                  <option value="petugas_tes" {{ $user->role === 'petugas_tes' ? 'selected' : '' }}>Petugas Tes Gaya Belajar &amp; Matematika</option>
                   <option value="admin"   {{ $user->role === 'admin'   ? 'selected' : '' }}>Admin (Akses Penuh)</option>
                   <option value="super_admin" {{ $user->role === 'super_admin' ? 'selected' : '' }}>👑 Super Admin (Akses Semua Ketugasan &amp; Modul)</option>
                 </select>

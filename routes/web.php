@@ -26,6 +26,7 @@ use App\Http\Controllers\PetugasKesehatanController;
 use App\Http\Controllers\PetugasWawancaraController;
 use App\Http\Controllers\PetugasPembayaranController;
 use App\Http\Controllers\PetugasSeragamController;
+use App\Http\Controllers\PetugasTesController;
 use App\Http\Controllers\AdminPetugasWawancaraController;
 use App\Http\Controllers\AdminSoalMatematikaController;
 use App\Http\Controllers\AdminResetController;
@@ -493,4 +494,13 @@ Route::middleware('petugas.seragam.auth')->prefix('petugas/seragam')->name('petu
     Route::put('/items/{item}', [PetugasSeragamController::class, 'updateItem'])->name('items.update');
     Route::post('/items/{item}/toggle', [PetugasSeragamController::class, 'toggleItem'])->name('items.toggle');
     Route::delete('/items/{item}', [PetugasSeragamController::class, 'destroyItem'])->name('items.destroy');
+});
+
+// Petugas Tes Gaya Belajar & Matematika Dasar (Loket 6)
+Route::middleware('petugas.tes.auth')->prefix('petugas/tes')->name('petugas.tes.')->group(function () {
+    Route::get('/dashboard', [PetugasTesController::class, 'index'])->name('dashboard');
+    Route::get('/laporan', [PetugasTesController::class, 'laporan'])->name('laporan');
+    Route::get('/pendaftaran/{pendaftaran}', [PetugasTesController::class, 'show'])->name('show');
+    Route::put('/pendaftaran/{pendaftaran}', [PetugasTesController::class, 'update'])->name('update');
+    Route::post('/pendaftaran/{pendaftaran}/reset', [PetugasTesController::class, 'reset'])->name('reset');
 });

@@ -142,6 +142,7 @@
             @elseif(auth()->user()->role === 'petugas_wawancara') Wawancara &amp; Minat
             @elseif(auth()->user()->role === 'petugas_pembayaran') Pembayaran PPDB
             @elseif(auth()->user()->role === 'petugas_seragam') Pemesanan Seragam
+            @elseif(auth()->user()->role === 'petugas_tes') Tes Gaya Belajar &amp; MTK
             @else Panel Petugas
             @endif
           </p>
@@ -164,6 +165,8 @@
             $dashboardRoute = 'petugas.pembayaran.dashboard';
         } elseif (auth()->user()->role === 'petugas_seragam') {
             $dashboardRoute = 'petugas.seragam.dashboard';
+        } elseif (auth()->user()->role === 'petugas_tes') {
+            $dashboardRoute = 'petugas.tes.dashboard';
         }
       @endphp
 
@@ -285,6 +288,26 @@
         </div>
       </div>
 
+      {{-- Loket 6: Tes Gaya Belajar & Matematika Dasar --}}
+      @php $isLoket6 = request()->is('petugas/tes*'); @endphp
+      <div class="dropdown-container-petugas">
+        <button type="button" onclick="toggleDropdownPetugas(this)"
+          class="nav-link {{ $isLoket6 ? 'active' : '' }}"
+          style="border:none; cursor:pointer;">
+          <i class="fas fa-brain nav-icon"></i>
+          <span style="flex:1; text-align:left;">6. Loket Tes Gaya Belajar &amp; MTK</span>
+          <i class="fas fa-chevron-right dropdown-chevron-petugas {{ $isLoket6 ? 'rotated' : '' }}"></i>
+        </button>
+        <div class="dropdown-menu-petugas {{ $isLoket6 ? 'open' : '' }}">
+          <a href="{{ route('petugas.tes.dashboard') }}" class="sub-nav-link {{ request()->routeIs('petugas.tes.dashboard') ? 'active' : '' }}">
+            <span class="dot"></span> Dashboard Loket
+          </a>
+          <a href="{{ route('petugas.tes.laporan') }}" class="sub-nav-link {{ request()->routeIs('petugas.tes.laporan') ? 'active' : '' }}">
+            <span class="dot"></span> Laporan Hasil Tes
+          </a>
+        </div>
+      </div>
+
       @else
         @if(auth()->user()->role === 'petugas')
         <a href="{{ route('petugas.pendaftar') }}"
@@ -341,6 +364,13 @@
           <span>Laporan Seragam</span>
         </a>
         @endif
+
+        @if(auth()->user()->role === 'petugas_tes')
+        <a href="{{ route('petugas.tes.laporan') }}" class="nav-link {{ request()->routeIs('petugas.tes.laporan') ? 'active' : '' }}">
+          <i class="fas fa-chart-line nav-icon"></i>
+          <span>Laporan Hasil Tes</span>
+        </a>
+        @endif
       @endif
 
       <p class="nav-section">Sistem</p>
@@ -369,6 +399,7 @@
             @elseif(auth()->user()->role === 'petugas_wawancara') Bagian Wawancara/Tes
             @elseif(auth()->user()->role === 'petugas_pembayaran') Bagian Keuangan/Kasir
             @elseif(auth()->user()->role === 'petugas_seragam') Bagian Pemesanan Seragam
+            @elseif(auth()->user()->role === 'petugas_tes') Bagian Tes Gaya Belajar &amp; MTK
             @else Bagian Pendaftaran
             @endif
           </p>

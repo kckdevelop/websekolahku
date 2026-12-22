@@ -450,6 +450,10 @@
             <i class="far fa-circle nav-icon text-xxs scale-75"></i>
             <span class="nav-label text-xs">Pemesanan Seragam</span>
           </a>
+          <a href="{{ route('petugas.tes.dashboard') }}" class="nav-link py-2 {{ request()->is('petugas/tes*') ? 'active' : '' }}">
+            <i class="far fa-circle nav-icon text-xxs scale-75"></i>
+            <span class="nav-label text-xs">Tes Gaya Belajar &amp; MTK</span>
+          </a>
         </div>
       </div>
       @endif

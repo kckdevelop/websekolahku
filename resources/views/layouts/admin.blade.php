@@ -296,6 +296,12 @@
         <span class="nav-label">Pengaturan WhatsApp</span>
       </a>
 
+      <a href="{{ route('admin.wa-grup.index') }}"
+         class="nav-link {{ request()->routeIs('admin.wa-grup.*') ? 'active' : '' }}">
+        <i class="fas fa-paper-plane nav-icon"></i>
+        <span class="nav-label">Kirim Link Grup WhatsApp</span>
+      </a>
+
       <a href="{{ route('admin.users.index') }}"
          class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
         <i class="fas fa-users-cog nav-icon"></i>

@@ -122,6 +122,7 @@ class Pendaftaran extends Model
         'pembayaran_keterangan',
         'pembayaran_petugas',
         'pembayaran_verified_at',
+        'wa_grup_sent_at',
     ];
 
     protected $casts = [
@@ -135,6 +136,7 @@ class Pendaftaran extends Model
         'wawancara_verified_at'    => 'datetime',
         'biaya_verified_at'        => 'datetime',
         'pembayaran_verified_at'   => 'datetime',
+        'wa_grup_sent_at'          => 'datetime',
         'biaya_spp'                => 'decimal:2',
         'biaya_dana_awal_tahun'    => 'decimal:2',
         'biaya_zakat'              => 'decimal:2',

@@ -16,6 +16,7 @@ use App\Http\Controllers\AdminJurusanController;
 use App\Http\Controllers\AdminSambutanController;
 use App\Http\Controllers\AdminMitraController;
 use App\Http\Controllers\AdminNoboxController;
+use App\Http\Controllers\AdminWaGrupController;
 use App\Http\Controllers\AdminSpmbGelombangController;
 use App\Http\Controllers\AdminSpmbHalamanController;
 use App\Http\Controllers\AdminUserController;
@@ -366,6 +367,10 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/nobox', [AdminNoboxController::class, 'edit'])->name('nobox.edit');
         Route::put('/nobox', [AdminNoboxController::class, 'update'])->name('nobox.update');
         Route::post('/nobox/test', [AdminNoboxController::class, 'testSend'])->name('nobox.test');
+
+        Route::get('/kirim-link-grup-wa', [AdminWaGrupController::class, 'index'])->name('wa-grup.index');
+        Route::put('/kirim-link-grup-wa/template', [AdminWaGrupController::class, 'updateTemplate'])->name('wa-grup.template.update');
+        Route::post('/kirim-link-grup-wa/{pendaftaran}/kirim', [AdminWaGrupController::class, 'kirim'])->name('wa-grup.kirim');
 
         Route::get('/school-setting', [AdminSchoolSettingController::class, 'edit'])->name('school-setting.edit');
         Route::put('/school-setting', [AdminSchoolSettingController::class, 'update'])->name('school-setting.update');

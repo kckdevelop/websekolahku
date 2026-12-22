@@ -20,6 +20,8 @@ class WhatsappSetting extends Model
     protected $fillable = [
         'api_key',
         'otp_via_log',
+        'grup_wa_pesan',
+        'grup_wa_link',
     ];
 
     protected $casts = [

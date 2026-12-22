@@ -85,15 +85,17 @@
         ];
       })->values();
     @endphp
-    <div class="lg:col-span-2 flex justify-center items-center bg-slate-900 rounded-2xl overflow-hidden shadow-lg min-h-[340px] relative">
+    <div class="lg:col-span-2 flex justify-center items-center bg-slate-900 rounded-2xl overflow-hidden shadow-lg min-h-[380px] relative">
       @if($playlist->isNotEmpty())
-        <div id="video-playlist-container" class="w-full h-full min-h-[380px] flex items-center justify-center bg-black relative">
-          <video id="local-video-player" class="w-full h-full max-h-[580px] hidden" controls controlsList="nodownload" autoplay muted playsinline></video>
-          <div id="yt-video-player" class="w-full h-full min-h-[380px] hidden"></div>
-          <iframe id="generic-embed-player" class="w-full h-full min-h-[380px] hidden" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        <div id="video-playlist-container" class="w-full aspect-video max-h-full bg-black relative flex items-center justify-center">
+          <video id="local-video-player" class="w-full h-full object-contain hidden" controls controlsList="nodownload" autoplay muted playsinline></video>
+          <div id="yt-video-wrapper" class="w-full h-full hidden">
+            <div id="yt-video-player" class="w-full h-full"></div>
+          </div>
+          <iframe id="generic-embed-player" class="w-full h-full hidden" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
 
           {{-- Badge Info Video --}}
-          <div class="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 z-10">
+          <div class="absolute top-3 left-3 bg-black/60 backdrop-blur-sm text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 z-10">
             <i class="fas fa-film text-amber-400"></i>
             <span id="video-playlist-label">Memuat video...</span>
             @if($playlist->count() > 1)
@@ -253,7 +255,7 @@
     let embedFallbackTimer = null;
 
     const localPlayer = document.getElementById('local-video-player');
-    const ytContainer = document.getElementById('yt-video-player');
+    const ytWrapper = document.getElementById('yt-video-wrapper');
     const genericEmbed = document.getElementById('generic-embed-player');
     const labelEl = document.getElementById('video-playlist-label');
 
@@ -266,8 +268,8 @@
         localPlayer.pause();
         localPlayer.classList.add('hidden');
       }
-      if (ytContainer) {
-        ytContainer.classList.add('hidden');
+      if (ytWrapper) {
+        ytWrapper.classList.add('hidden');
       }
       if (genericEmbed) {
         genericEmbed.src = '';
@@ -296,11 +298,16 @@
         localPlayer.muted = true;
         localPlayer.play().catch(() => {});
       } else if (item.type === 'youtube') {
-        ytContainer.classList.remove('hidden');
+        ytWrapper.classList.remove('hidden');
         if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
           ytPlayer.loadVideoById(item.youtubeId);
-        } else if (ytApiReady) {
+        } else if (ytApiReady && typeof YT !== 'undefined' && YT.Player) {
           createYtPlayer(item.youtubeId);
+        } else {
+          // Fallback jika YouTube IFrame API belum siap
+          ytWrapper.classList.add('hidden');
+          genericEmbed.classList.remove('hidden');
+          genericEmbed.src = `https://www.youtube.com/embed/${item.youtubeId}?autoplay=1&mute=1&rel=0&playsinline=1`;
         }
       } else {
         genericEmbed.classList.remove('hidden');
@@ -321,7 +328,9 @@
           mute: 1,
           rel: 0,
           modestbranding: 1,
-          playsinline: 1
+          playsinline: 1,
+          enablejsapi: 1,
+          origin: window.location.origin
         },
         events: {
           onReady: (e) => e.target.playVideo(),
@@ -354,6 +363,11 @@
         ytApiReady = true;
         const current = videoPlaylist[currentVideoIndex];
         if (current && current.type === 'youtube') {
+          if (genericEmbed) {
+            genericEmbed.src = '';
+            genericEmbed.classList.add('hidden');
+          }
+          if (ytWrapper) ytWrapper.classList.remove('hidden');
           createYtPlayer(current.youtubeId);
         }
       };

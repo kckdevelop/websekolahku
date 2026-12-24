@@ -257,15 +257,6 @@
                 @endforeach
               </select>
             </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Ukuran Seragam <span class="text-red-500">*</span></label>
-              <select name="ukuran_seragam" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-sm text-slate-800 bg-white">
-                <option value="">-- Pilih Ukuran Seragam --</option>
-                @foreach(['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', 'Jumbo'] as $sz)
-                  <option value="{{ $sz }}" {{ old('ukuran_seragam', $pendaftaran->ukuran_seragam) === $sz ? 'selected' : '' }}>{{ $sz }}</option>
-                @endforeach
-              </select>
-            </div>
           </div>
         </div>
 

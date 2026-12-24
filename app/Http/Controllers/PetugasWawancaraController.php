@@ -101,9 +101,8 @@ class PetugasWawancaraController extends Controller
             'wawancara_kepribadian'        => 'required|string',
             'wawancara_catatan'            => 'nullable|string',
 
-            // Penerimaan Jurusan & Seragam & Status Kelulusan
+            // Penerimaan Jurusan & Status Kelulusan
             'diterima_di_jurusan'          => 'required|string',
-            'ukuran_seragam'               => 'required|string',
             'status'                       => 'required|in:diterima,ditolak',
 
             // Penetapan Biaya
@@ -118,7 +117,6 @@ class PetugasWawancaraController extends Controller
             'biaya_dana_awal_tahun.required' => 'Nominal dana awal tahun wajib diisi.',
             'biaya_infaq.required'           => 'Nominal infaq wajib diisi.',
             'diterima_di_jurusan.required'   => 'Status jurusan yang diterima wajib diisi.',
-            'ukuran_seragam.required'        => 'Ukuran seragam wajib diisi.',
             'status.required'                => 'Status kelulusan siswa wajib dipilih.',
             'status.in'                      => 'Status kelulusan siswa tidak valid.',
             'status_yatim_piatu.required'    => 'Status yatim piatu wajib diisi.',
@@ -157,7 +155,6 @@ class PetugasWawancaraController extends Controller
             'wawancara_verified_at'        => $wawancaraVerifiedAt,
 
             'diterima_di_jurusan'          => $request->diterima_di_jurusan,
-            'ukuran_seragam'               => $request->ukuran_seragam,
             'status'                       => $request->status,
             'status_yatim_piatu'           => $request->status_yatim_piatu,
 

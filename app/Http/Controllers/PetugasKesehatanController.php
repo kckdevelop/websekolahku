@@ -58,6 +58,9 @@ class PetugasKesehatanController extends Controller
             'kesehatan_tato_tindik'     => 'required|in:tato,tindik,tato_tindik,tidak',
             'kesehatan_riwayat_penyakit'=> 'nullable|string',
             'kesehatan_catatan'         => 'nullable|string',
+            'ukuran_seragam'            => 'required|string',
+        ], [
+            'ukuran_seragam.required'   => 'Ukuran seragam wajib diisi.',
         ]);
 
         $pendaftaran->update([
@@ -69,6 +72,7 @@ class PetugasKesehatanController extends Controller
             'kesehatan_tato_tindik'      => $request->kesehatan_tato_tindik,
             'kesehatan_riwayat_penyakit' => $request->kesehatan_riwayat_penyakit,
             'kesehatan_catatan'          => $request->kesehatan_catatan,
+            'ukuran_seragam'             => $request->ukuran_seragam,
             'kesehatan_petugas'          => auth()->user()->name,
             'kesehatan_verified_at'      => now(),
         ]);

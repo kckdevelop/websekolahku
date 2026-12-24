@@ -90,9 +90,7 @@ class PetugasWawancaraController extends Controller
             'sumber_informasi.*'           => 'string|in:Promosi,Teman,Orang Tua,Lainnya',
             'sumber_informasi_lainnya'     => 'nullable|string|max:255',
 
-            'btaq_status'                  => 'required|in:ya,tidak',
             'btaq_kolom'                   => 'nullable|in:1,2,3,4,5,6',
-            'btaq_catatan'                 => 'nullable|string|max:500',
 
             'bacaan_sholat_tarjih'         => 'required|in:ya,tidak',
             'bacaan_sholat_lancar'         => 'required|in:ya,tidak',
@@ -127,7 +125,6 @@ class PetugasWawancaraController extends Controller
         ], [
             'petugas_wawancara_id.required'         => 'Petugas pewawancara wajib dipilih.',
             'petugas_wawancara_id.exists'           => 'Petugas pewawancara tidak valid.',
-            'btaq_status.required'                    => 'Hasil Tes BTAQ-IQRO\' wajib dipilih (Ya/Tidak).',
             'bacaan_sholat_tarjih.required'           => 'Kesesuaian Tarjih Bacaan Sholat wajib dipilih (Ya/Tidak).',
             'bacaan_sholat_lancar.required'           => 'Kelancaran Bacaan Sholat wajib dipilih (Ya/Tidak).',
             'prestasi_non_akademik_seni.required'     => 'Prestasi Non Akademik (Seni) wajib dipilih (Ya/Tidak).',
@@ -171,9 +168,7 @@ class PetugasWawancaraController extends Controller
             'sumber_informasi' => $request->input('sumber_informasi', []),
             'sumber_informasi_lainnya' => $request->input('sumber_informasi_lainnya'),
             'btaq_iqro' => [
-                'status'  => $request->btaq_status,
                 'kolom'   => $request->btaq_kolom,
-                'catatan' => $request->btaq_catatan,
             ],
             'bacaan_sholat' => [
                 'sesuai_tarjih' => $request->bacaan_sholat_tarjih,
@@ -202,13 +197,9 @@ class PetugasWawancaraController extends Controller
         ];
 
         // Ringkasan teks agar kompatibel dengan tabel dashboard, laporan, dan ekspor
-        $btaqSummary = $request->btaq_status === 'ya' ? 'Ya' : 'Tidak';
-        if ($request->filled('btaq_kolom')) {
-            $btaqSummary .= ' (Kolom ' . $request->btaq_kolom . ')';
-        }
-        if ($request->filled('btaq_catatan')) {
-            $btaqSummary .= ' - ' . $request->btaq_catatan;
-        }
+        $btaqSummary = $request->filled('btaq_kolom')
+            ? 'Kolom ' . $request->btaq_kolom
+            : '-';
 
         $sholatSummary = 'Tarjih: ' . ucfirst($request->bacaan_sholat_tarjih)
             . ', Lancar: ' . ucfirst($request->bacaan_sholat_lancar);

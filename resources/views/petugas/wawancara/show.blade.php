@@ -203,9 +203,7 @@
           $sumberInfo = old('sumber_informasi', $wd['sumber_informasi'] ?? []);
           $sumberLainnya = old('sumber_informasi_lainnya', $wd['sumber_informasi_lainnya'] ?? '');
 
-          $btaqStatus = old('btaq_status', $wd['btaq_iqro']['status'] ?? '');
           $btaqKolom = old('btaq_kolom', $wd['btaq_iqro']['kolom'] ?? '');
-          $btaqCatatan = old('btaq_catatan', $wd['btaq_iqro']['catatan'] ?? '');
 
           $sholatTarjih = old('bacaan_sholat_tarjih', $wd['bacaan_sholat']['sesuai_tarjih'] ?? '');
           $sholatLancar = old('bacaan_sholat_lancar', $wd['bacaan_sholat']['lancar'] ?? '');
@@ -271,35 +269,22 @@
                 <tr class="hover:bg-slate-50/40">
                   <td class="py-3 px-3 text-center font-bold text-slate-500 border-r border-slate-200">2</td>
                   <td class="py-3 px-4 border-r border-slate-200">
-                    <span class="font-semibold block">Tes BTAQ-IQRO' <span class="text-red-500">*</span></span>
-                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
-                      <span class="text-xxs font-bold text-slate-500 mr-1">Kolom:</span>
+                    <span class="font-semibold block">Tes BTAQ-IQRO'</span>
+                  </td>
+                  <td colspan="3" class="py-3 px-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-bold text-slate-600 mr-1">Kolom:</span>
                       @for($k = 1; $k <= 6; $k++)
                         <label class="inline-flex items-center justify-center cursor-pointer">
                           <input type="radio" name="btaq_kolom" value="{{ $k }}"
                                  {{ (string) $btaqKolom === (string) $k ? 'checked' : '' }}
                                  class="peer sr-only">
-                          <span class="w-6 h-6 rounded-full border border-slate-300 text-xxs font-bold flex items-center justify-center text-slate-600 peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600 transition">
+                          <span class="w-7 h-7 rounded-full border border-slate-300 text-xs font-bold flex items-center justify-center text-slate-600 peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600 transition">
                             {{ $k }}
                           </span>
                         </label>
                       @endfor
                     </div>
-                  </td>
-                  <td class="py-3 px-3 text-center border-r border-slate-200">
-                    <input type="radio" name="btaq_status" value="ya" required
-                           {{ $btaqStatus === 'ya' ? 'checked' : '' }}
-                           class="w-4 h-4 text-purple-600 border-slate-300 focus:ring-purple-500 cursor-pointer">
-                  </td>
-                  <td class="py-3 px-3 text-center border-r border-slate-200">
-                    <input type="radio" name="btaq_status" value="tidak" required
-                           {{ $btaqStatus === 'tidak' ? 'checked' : '' }}
-                           class="w-4 h-4 text-purple-600 border-slate-300 focus:ring-purple-500 cursor-pointer">
-                  </td>
-                  <td class="py-3 px-4">
-                    <input type="text" name="btaq_catatan" value="{{ $btaqCatatan }}"
-                           placeholder="Catatan Tes BTAQ-IQRO'..."
-                           class="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-xs">
                   </td>
                 </tr>
 

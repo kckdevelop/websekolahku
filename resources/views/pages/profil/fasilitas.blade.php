@@ -61,14 +61,14 @@
         <div class="card-gradient rounded-2xl overflow-hidden shadow-lg flex flex-col">
           <div class="h-64 relative overflow-hidden">
             <img src="https://picsum.photos/seed/bengkel-oto/800/600" alt="Bengkel Otomotif Musaba" class="w-full h-full object-cover hover:scale-105 transition duration-500">
-            <div class="absolute bottom-4 left-4 bg-orange-600 text-white font-bold text-xs px-3 py-1 rounded-md">TKR & TBSM</div>
+            <div class="absolute bottom-4 left-4 bg-orange-600 text-white font-bold text-xs px-3 py-1 rounded-md">TKR & TSM (Otomotif)</div>
           </div>
           <div class="p-6 flex-grow">
             <h3 class="font-bold text-xl text-slate-800 dark:text-white mb-3 flex items-center">
               <i class="fas fa-car-wrench mr-3 text-primary"></i> Bengkel Otomotif Terpadu
             </h3>
             <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed text-justify">
-              Didesain dengan tata ruang dan sistem keselamatan standar industri bengkel modern (Astra dan Honda). Dilengkapi dengan car lift, engine scanner, simulator sistem kelistrikan mobil, serta peralatan servis sepeda motor injeksi terkini untuk menunjang kompetensi siswa TKR dan TBSM.
+              Didesain dengan tata ruang dan sistem keselamatan standar industri bengkel modern (Astra dan Honda). Dilengkapi dengan car lift, engine scanner, simulator sistem kelistrikan mobil, serta peralatan servis sepeda motor injeksi terkini untuk menunjang kompetensi siswa TKR dan TSM (Otomotif).
             </p>
           </div>
         </div>
@@ -93,11 +93,11 @@
         <div class="card-gradient rounded-2xl overflow-hidden shadow-lg flex flex-col">
           <div class="h-64 relative overflow-hidden">
             <img src="https://picsum.photos/seed/bengkel-mesin/800/600" alt="Workshop Pemesinan Musaba" class="w-full h-full object-cover hover:scale-105 transition duration-500">
-            <div class="absolute bottom-4 left-4 bg-slate-700 text-white font-bold text-xs px-3 py-1 rounded-md">TPM</div>
+            <div class="absolute bottom-4 left-4 bg-slate-700 text-white font-bold text-xs px-3 py-1 rounded-md">Teknik Pemesinan (Mesin)</div>
           </div>
           <div class="p-6 flex-grow">
             <h3 class="font-bold text-xl text-slate-800 dark:text-white mb-3 flex items-center">
-              <i class="fas fa-cogs mr-3 text-primary"></i> Workshop Teknik Pemesinan
+              <i class="fas fa-cogs mr-3 text-primary"></i> Workshop Teknik Pemesinan (Mesin)
             </h3>
             <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed text-justify">
               Ruang praktik manufaktur yang dilengkapi dengan deretan mesin bubut konvensional, mesin frais (milling), mesin gerinda, alat pengelasan industri, hingga mesin CNC (Computer Numerical Control) canggih guna melatih siswa mengoperasikan alat produksi manufaktur berstandar tinggi.

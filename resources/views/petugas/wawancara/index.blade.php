@@ -40,10 +40,14 @@
   <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
     {{-- Filter & Search Bar --}}
     <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
         <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-          <i class="fas fa-comments text-purple-650"></i> Data Wawancara & Gaya Belajar
+          <i class="fas fa-comments text-purple-600"></i> Data Wawancara &amp; Gaya Belajar
         </h2>
+        <button type="button" onclick="openTambahWawancaraModal()"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+          <i class="fas fa-plus"></i> Tambah Data Wawancara
+        </button>
       </div>
       <div class="flex gap-2 flex-wrap items-center">
         {{-- Filter Status --}}
@@ -77,6 +81,64 @@
     </div>
   </div>
 
+</div>
+
+{{-- Modal Tambah Data Wawancara --}}
+<div id="tambah-wawancara-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+  <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden border border-slate-100">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+      <div>
+        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+          <i class="fas fa-comments text-purple-600"></i> Tambah Data Wawancara
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5">Pilih calon siswa yang akan diwawancarai</p>
+      </div>
+      <button type="button" onclick="closeTambahWawancaraModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-400 hover:text-slate-600 flex items-center justify-center transition">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="p-4 border-b border-slate-100">
+      <div class="relative">
+        <input type="text" id="modal-search-calon" placeholder="Cari No Daftar, Nama Siswa, atau Asal Sekolah..."
+               class="w-full pl-9 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-300">
+        <i class="fas fa-search absolute left-3 top-3 text-slate-400 text-xs"></i>
+      </div>
+    </div>
+
+    <div class="max-h-96 overflow-y-auto divide-y divide-slate-100" id="modal-calon-list">
+      @forelse($calonBelumWawancara as $calon)
+        <div class="modal-calon-item px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50 transition"
+             data-search="{{ strtolower($calon->no_daftar . ' ' . $calon->nama_lengkap . ' ' . ($calon->asal_sekolah ?? '')) }}">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono font-bold text-xs text-blue-600">{{ $calon->no_daftar }}</span>
+              @if($calon->kesehatan_verified_at)
+                <span class="px-2 py-0.5 rounded-full text-xxs font-bold bg-emerald-100 text-emerald-700">Siap Wawancara</span>
+              @else
+                <span class="px-2 py-0.5 rounded-full text-xxs font-bold bg-amber-100 text-amber-700">Belum Cek Kesehatan</span>
+              @endif
+            </div>
+            <p class="font-bold text-sm text-slate-800 truncate mt-0.5">{{ $calon->nama_lengkap }}</p>
+            <p class="text-xs text-slate-400 truncate">{{ $calon->asal_sekolah ?? '-' }}</p>
+          </div>
+          <a href="{{ route('petugas.wawancara.show', $calon->id) }}"
+             class="flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl transition">
+            <i class="fas fa-arrow-right"></i> Input Wawancara
+          </a>
+        </div>
+      @empty
+        <div class="py-12 text-center text-slate-400">
+          <i class="fas fa-check-circle text-3xl text-emerald-400 mb-2 block"></i>
+          <p class="text-sm font-semibold text-slate-600">Semua pendaftar terverifikasi sudah selesai wawancara.</p>
+        </div>
+      @endforelse
+      <div id="modal-calon-empty" class="hidden py-10 text-center text-slate-400">
+        <i class="fas fa-search text-2xl mb-2 block"></i>
+        <p class="text-xs">Calon siswa tidak ditemukan.</p>
+      </div>
+    </div>
+  </div>
 </div>
 @endsection
 
@@ -151,6 +213,59 @@
     // Init
     bindPagination();
     checkResetBtn();
+
+    // Modal search filter
+    const modalSearch = document.getElementById('modal-search-calon');
+    if (modalSearch) {
+      modalSearch.addEventListener('input', function () {
+        const keyword = this.value.trim().toLowerCase();
+        const items = document.querySelectorAll('#modal-calon-list .modal-calon-item');
+        let visibleCount = 0;
+
+        items.forEach(item => {
+          const text = item.getAttribute('data-search') || '';
+          const match = text.includes(keyword);
+          item.classList.toggle('hidden', !match);
+          if (match) visibleCount++;
+        });
+
+        const emptyEl = document.getElementById('modal-calon-empty');
+        if (emptyEl) {
+          emptyEl.classList.toggle('hidden', visibleCount > 0 || items.length === 0);
+        }
+      });
+    }
+
+    const modalEl = document.getElementById('tambah-wawancara-modal');
+    if (modalEl) {
+      modalEl.addEventListener('click', function (e) {
+        if (e.target === modalEl) {
+          closeTambahWawancaraModal();
+        }
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeTambahWawancaraModal();
+      }
+    });
   });
+
+  function openTambahWawancaraModal() {
+    const modal = document.getElementById('tambah-wawancara-modal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    const search = document.getElementById('modal-search-calon');
+    if (search) setTimeout(() => search.focus(), 50);
+  }
+
+  function closeTambahWawancaraModal() {
+    const modal = document.getElementById('tambah-wawancara-modal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
 </script>
 @endpush

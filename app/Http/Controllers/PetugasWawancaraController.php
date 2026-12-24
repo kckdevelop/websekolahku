@@ -60,7 +60,16 @@ class PetugasWawancaraController extends Controller
             return view('petugas.wawancara.table', compact('pendaftarans'))->render();
         }
 
-        return view('petugas.wawancara.index', compact('pendaftarans', 'totalAll', 'totalBelum', 'totalSudah'));
+        $calonBelumWawancara = Pendaftaran::query()
+            ->whereNotNull('verified_at')
+            ->where(function ($q) {
+                $q->whereNull('gaya_belajar_verified_at')
+                  ->orWhereNull('wawancara_verified_at');
+            })
+            ->orderBy('created_at', 'desc')
+            ->get(['id', 'no_daftar', 'nama_lengkap', 'asal_sekolah', 'kesehatan_verified_at', 'gaya_belajar_verified_at', 'wawancara_verified_at']);
+
+        return view('petugas.wawancara.index', compact('pendaftarans', 'totalAll', 'totalBelum', 'totalSudah', 'calonBelumWawancara'));
     }
 
     public function show(Pendaftaran $pendaftaran)

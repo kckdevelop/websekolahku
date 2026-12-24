@@ -127,8 +127,8 @@
           <option value="All">Semua Jurusan</option>
           <option value="RPL">RPL</option>
           <option value="TKR">TKR</option>
-          <option value="TBSM">TBSM</option>
-          <option value="TPM">TPM</option>
+          <option value="TBSM">TSM (Otomotif)</option>
+          <option value="TPM">Teknik Pemesinan (Mesin)</option>
           <option value="TAV">TAV</option>
         </select>
       </div>

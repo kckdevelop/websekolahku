@@ -1105,12 +1105,12 @@ table.std-table tr:nth-child(even) td { background: #f8fafc; }
     <ul style="margin-top:6px;">
         <li><strong>Visual</strong> — Belajar lebih efektif dengan gambar, diagram, dan video. Cocok untuk jurusan TAV, RPL.</li>
         <li><strong>Auditori</strong> — Belajar lebih efektif dengan mendengar penjelasan. Cocok untuk semua jurusan.</li>
-        <li><strong>Kinestetik</strong> — Belajar lebih efektif dengan praktik langsung. Sangat cocok untuk TKR, TBSM, TPM.</li>
+        <li><strong>Kinestetik</strong> — Belajar lebih efektif dengan praktik langsung. Sangat cocok untuk TKR, TSM (Otomotif), Teknik Pemesinan (Mesin).</li>
     </ul>
     Gunakan informasi ini sebagai bahan pertimbangan tambahan saat merekomendasikan jurusan.
 </div>
 
-<div class="field-card"><div class="field-name">Jurusan yang Diterima <span class="field-req field-req-wajib">WAJIB</span></div><div class="field-desc">Pilih jurusan final tempat siswa diterima berdasarkan hasil seleksi keseluruhan. Pilihan: <strong>TKR</strong>, <strong>TBSM</strong>, <strong>TPM</strong>, <strong>TAV</strong>, atau <strong>RPL</strong>. Bandingkan dengan pilihan 1, 2, 3 siswa saat mendaftar.</div></div>
+<div class="field-card"><div class="field-name">Jurusan yang Diterima <span class="field-req field-req-wajib">WAJIB</span></div><div class="field-desc">Pilih jurusan final tempat siswa diterima berdasarkan hasil seleksi keseluruhan. Pilihan: <strong>TKR</strong>, <strong>TSM (Otomotif)</strong>, <strong>Teknik Pemesinan (Mesin)</strong>, <strong>TAV</strong>, atau <strong>RPL</strong>. Bandingkan dengan pilihan 1, 2, 3 siswa saat mendaftar.</div></div>
 <div class="field-card"><div class="field-name">Ukuran Seragam <span class="field-req field-req-wajib">WAJIB</span></div><div class="field-desc">Pilih ukuran seragam: <strong>S</strong>, <strong>M</strong>, <strong>L</strong>, <strong>XL</strong>, <strong>XXL</strong>, atau ukuran custom. Data ini diperlukan bagian kesiswaan.</div></div>
 <div class="field-card"><div class="field-name">Status Yatim Piatu <span class="field-req field-req-wajib">WAJIB</span></div><div class="field-desc">Pilih status: <strong>Tidak</strong>, <strong>Yatim</strong> (ayah meninggal), <strong>Piatu</strong> (ibu meninggal), atau <strong>Yatim Piatu</strong> (keduanya meninggal). Status ini berpengaruh pada penetapan biaya pendidikan (diskon/beasiswa).</div></div>
 
@@ -1279,8 +1279,8 @@ table.std-table tr:nth-child(even) td { background: #f8fafc; }
 <table class="std-table">
     <tr><th style="width:15%;">Pilihan</th><th style="width:20%;">Kode</th><th>Nama Jurusan</th></tr>
     <tr><td>Pilihan 1</td><td>TKR</td><td>Teknik Kendaraan Ringan (Otomotif Mobil)</td></tr>
-    <tr><td>Pilihan 2</td><td>TBSM</td><td>Teknik Bisnis Sepeda Motor</td></tr>
-    <tr><td>Pilihan 3</td><td>TPM / TAV / RPL</td><td>Teknik Permesinan / Teknik Audio Video / Rekayasa Perangkat Lunak</td></tr>
+    <tr><td>Pilihan 2</td><td>TBSM</td><td>TSM (Otomotif)</td></tr>
+    <tr><td>Pilihan 3</td><td>TPM / TAV / RPL</td><td>Teknik Pemesinan (Mesin) / Teknik Audio Video / Rekayasa Perangkat Lunak</td></tr>
 </table>
 <div class="callout callout-info">
     <div class="callout-title">💡 Tips Memilih Jurusan</div>

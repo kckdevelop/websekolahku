@@ -263,9 +263,9 @@
           @php
             $jurusans = [
               'TKR' => 'Teknik Kendaraan Ringan (Otomotif)',
-              'TPM' => 'Teknik Permesinan',
+              'TPM' => 'Teknik Pemesinan (Mesin)',
               'TAV' => 'Teknik Audio Video (Elektronika)',
-              'TBSM' => 'Teknik Bisnis Sepeda Motor',
+              'TBSM' => 'TSM (Otomotif)',
               'RPL' => 'Rekayasa Perangkat Lunak (Komputer)'
             ];
           @endphp

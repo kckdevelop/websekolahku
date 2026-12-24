@@ -50,7 +50,7 @@
           <span class="text-xxs font-bold text-slate-400 uppercase block">Pilihan Jurusan I</span>
           <span class="text-sm font-semibold text-slate-800 dark:text-white">
             @php
-              $jurusans = ['TKR'=>'Teknik Kendaraan Ringan', 'TPM'=>'Teknik Permesinan', 'TAV'=>'Teknik Audio Video', 'TBSM'=>'Teknik Bisnis Sepeda Motor', 'RPL'=>'Rekayasa Perangkat Lunak'];
+              $jurusans = ['TKR'=>'Teknik Kendaraan Ringan', 'TPM'=>'Teknik Pemesinan (Mesin)', 'TAV'=>'Teknik Audio Video', 'TBSM'=>'TSM (Otomotif)', 'RPL'=>'Rekayasa Perangkat Lunak'];
             @endphp
             {{ $jurusans[$pendaftaran->pil1] ?? $pendaftaran->pil1 }}
           </span>

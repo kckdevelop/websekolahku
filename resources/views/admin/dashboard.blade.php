@@ -487,7 +487,7 @@
 
   {{-- Tabel Rekapitulasi Per Jurusan --}}
   @php
-    $jurLabelsPbyr = ['TKR'=>'TKRO','TPM'=>'TPM','TAV'=>'TAV','TBSM'=>'TBSM','RPL'=>'RPL'];
+    $jurLabelsPbyr = ['TKR'=>'TKRO','TPM'=>'Teknik Pemesinan (Mesin)','TAV'=>'TAV','TBSM'=>'TSM (Otomotif)','RPL'=>'RPL'];
     $totalTblBelum = 0; $totalTblCicilan = 0; $totalTblLunas = 0; $totalTblAll = 0;
   @endphp
   <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden mt-6">

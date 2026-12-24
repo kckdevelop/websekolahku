@@ -219,7 +219,7 @@
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           @php
-            $jurusans = ['TKR'=>'Teknik Kendaraan Ringan (Otomotif)', 'TPM'=>'Teknik Permesinan', 'TAV'=>'Teknik Audio Video', 'TBSM'=>'Teknik Bisnis Sepeda Motor', 'RPL'=>'Rekayasa Perangkat Lunak'];
+            $jurusans = ['TKR'=>'Teknik Kendaraan Ringan (Otomotif)', 'TPM'=>'Teknik Pemesinan (Mesin)', 'TAV'=>'Teknik Audio Video', 'TBSM'=>'TSM (Otomotif)', 'RPL'=>'Rekayasa Perangkat Lunak'];
           @endphp
           <div class="bg-blue-50/50 border border-blue-100 rounded-xl p-4">
             <p class="text-xxs font-bold text-blue-500 uppercase">Jurusan Ke-I</p>

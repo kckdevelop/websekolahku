@@ -93,17 +93,17 @@
         <p class="text-2xl font-extrabold mt-2 text-slate-800">{{ $spmbContent->kuota_tkro }}</p>
       </div>
 
-      <!-- TBSM -->
+      <!-- TSM (Otomotif) -->
       <div class="kuota-card rounded-xl p-5 text-center transition-all duration-300 hover:scale-105 hover:shadow-xl"
            style="background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);">
-        <h3 class="font-bold text-primary">TBSM</h3>
+        <h3 class="font-bold text-primary">TSM (Otomotif)</h3>
         <p class="text-2xl font-extrabold mt-2 text-slate-800">{{ $spmbContent->kuota_tbsm }}</p>
       </div>
 
-      <!-- TPM -->
+      <!-- Teknik Pemesinan (Mesin) -->
       <div class="kuota-card rounded-xl p-5 text-center transition-all duration-300 hover:scale-105 hover:shadow-xl"
            style="background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);">
-        <h3 class="font-bold text-primary">TPM</h3>
+        <h3 class="font-bold text-primary">Teknik Pemesinan (Mesin)</h3>
         <p class="text-2xl font-extrabold mt-2 text-slate-800">{{ $spmbContent->kuota_tpm }}</p>
       </div>
 

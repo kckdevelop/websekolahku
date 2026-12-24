@@ -62,13 +62,13 @@
             @error('kuota_tkro') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
           </div>
           <div>
-            <label for="kuota_tbsm" class="block text-xs font-semibold text-slate-600 mb-1">TBSM <span class="text-red-500">*</span></label>
+            <label for="kuota_tbsm" class="block text-xs font-semibold text-slate-600 mb-1">TSM (Otomotif) <span class="text-red-500">*</span></label>
             <input type="text" id="kuota_tbsm" name="kuota_tbsm" value="{{ old('kuota_tbsm', $spmbContent->kuota_tbsm) }}" required
               class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition text-sm">
             @error('kuota_tbsm') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
           </div>
           <div>
-            <label for="kuota_tpm" class="block text-xs font-semibold text-slate-600 mb-1">TPM <span class="text-red-500">*</span></label>
+            <label for="kuota_tpm" class="block text-xs font-semibold text-slate-600 mb-1">Teknik Pemesinan (Mesin) <span class="text-red-500">*</span></label>
             <input type="text" id="kuota_tpm" name="kuota_tpm" value="{{ old('kuota_tpm', $spmbContent->kuota_tpm) }}" required
               class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition text-sm">
             @error('kuota_tpm') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror

@@ -672,9 +672,9 @@
               @php
                 $jurusans = [
                   'TKR' => 'Teknik Kendaraan Ringan (Otomotif)',
-                  'TPM' => 'Teknik Permesinan',
+                  'TPM' => 'Teknik Pemesinan (Mesin)',
                   'TAV' => 'Teknik Audio Video (Elektronika)',
-                  'TBSM' => 'Teknik Bisnis Sepeda Motor',
+                  'TBSM' => 'TSM (Otomotif)',
                   'RPL' => 'Rekayasa Perangkat Lunak (Komputer)'
                 ];
               @endphp
@@ -1016,9 +1016,9 @@
     // Jurusan
     const jurusansMap = {
       'TKR': 'Teknik Kendaraan Ringan (Otomotif)',
-      'TPM': 'Teknik Permesinan',
+      'TPM': 'Teknik Pemesinan (Mesin)',
       'TAV': 'Teknik Audio Video (Elektronika)',
-      'TBSM': 'Teknik Bisnis Sepeda Motor',
+      'TBSM': 'TSM (Otomotif)',
       'RPL': 'Rekayasa Perangkat Lunak (Komputer)'
     };
     document.getElementById('d-pil1').textContent = jurusansMap[data.pil1] || data.pil1 || '-';

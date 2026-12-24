@@ -26,7 +26,7 @@
           <td class="py-4 px-5 text-slate-600">{{ $p->asal_sekolah }}</td>
           <td class="py-4 px-5">
             @if($p->gaya_belajar_verified_at)
-              <span class="font-bold text-purple-750 px-2 py-0.5 bg-purple-50 rounded-lg text-xxs border border-purple-100 uppercase">
+              <span class="font-bold text-purple-700 px-2 py-0.5 bg-purple-50 rounded-lg text-xxs border border-purple-100 uppercase">
                 {{ $p->gaya_belajar_tipe }}
               </span>
             @else
@@ -66,7 +66,7 @@
           </td>
           <td class="py-4 px-5 text-center">
             <a href="{{ route('petugas.wawancara.show', $p->id) }}" 
-               class="inline-flex items-center gap-1 px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-650 rounded-lg text-xs font-bold transition">
+               class="inline-flex items-center gap-1 px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-600 rounded-lg text-xs font-bold transition">
               <i class="fas fa-comments"></i> Wawancara &amp; Tes
             </a>
           </td>

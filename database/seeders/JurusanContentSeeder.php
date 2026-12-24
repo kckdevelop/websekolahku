@@ -28,10 +28,10 @@ class JurusanContentSeeder extends Seeder
                 ],
             ],
             'tbsm' => [
-                'nama_jurusan'   => 'Teknik dan Bisnis Sepeda Motor',
-                'hero_judul'     => 'Teknik dan Bisnis Sepeda Motor (TBSM)',
+                'nama_jurusan'   => 'TSM (Otomotif)',
+                'hero_judul'     => 'TSM (Otomotif)',
                 'hero_subjudul'  => 'Ahli Servis Sepeda Motor Bersertifikat Industri',
-                'deskripsi_1'    => 'Jurusan TBSM mempelajari perawatan, perbaikan, dan pengembangan bisnis sepeda motor modern termasuk kendaraan listrik.',
+                'deskripsi_1'    => 'Jurusan TSM (Otomotif) mempelajari perawatan, perbaikan, dan pengembangan bisnis sepeda motor modern termasuk kendaraan listrik.',
                 'deskripsi_2'    => 'Dilengkapi bengkel sepeda motor standar ATPM, siswa mendapatkan pengalaman praktis langsung dari teknisi berpengalaman.',
                 'poin_unggulan'  => [
                     'Bengkel standar ATPM (Honda, Yamaha, dll.)',
@@ -41,10 +41,10 @@ class JurusanContentSeeder extends Seeder
                 ],
             ],
             'tpm' => [
-                'nama_jurusan'   => 'Teknik Pemesinan',
-                'hero_judul'     => 'Teknik Pemesinan (TPM)',
+                'nama_jurusan'   => 'Teknik Pemesinan (Mesin)',
+                'hero_judul'     => 'Teknik Pemesinan (Mesin)',
                 'hero_subjudul'  => 'Operator & Programmer Mesin CNC Profesional',
-                'deskripsi_1'    => 'Jurusan TPM membekali siswa dengan keahlian mengoperasikan mesin perkakas konvensional dan CNC (Computer Numerical Control) untuk industri manufaktur.',
+                'deskripsi_1'    => 'Jurusan Teknik Pemesinan (Mesin) membekali siswa dengan keahlian mengoperasikan mesin perkakas konvensional dan CNC (Computer Numerical Control) untuk industri manufaktur.',
                 'deskripsi_2'    => 'Fasilitas mesin CNC lengkap dan up-to-date mempersiapkan lulusan yang langsung siap bekerja di industri manufaktur skala nasional maupun internasional.',
                 'poin_unggulan'  => [
                     'Fasilitas mesin CNC Turning & Milling',

@@ -348,6 +348,44 @@
               <p class="text-xxs font-bold text-slate-400 uppercase">Catatan Gaya Belajar</p>
               <p class="text-sm font-semibold text-slate-800 mt-0.5 italic">{{ $pendaftaran->gaya_belajar_catatan ?? '-' }}</p>
             </div>
+            @if(!empty($pendaftaran->alasan_memilih_jurusan))
+            <div class="md:col-span-3">
+              <p class="text-xxs font-bold text-slate-400 uppercase mb-1">Alasan Memilih Jurusan</p>
+              <div class="flex flex-wrap gap-1.5">
+                @foreach($pendaftaran->alasan_memilih_jurusan as $alasan)
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800">
+                    @if($alasan === 'Lainnya' && $pendaftaran->alasan_memilih_jurusan_lainnya)
+                      Lainnya: {{ $pendaftaran->alasan_memilih_jurusan_lainnya }}
+                    @else
+                      {{ $alasan }}
+                    @endif
+                  </span>
+                @endforeach
+              </div>
+            </div>
+            @endif
+            @if(!empty($pendaftaran->pemantapan_minat))
+            @php
+              $pemantapanLabels = [
+                1 => 'Saya tertarik mempelajari bidang jurusan ini',
+                2 => 'Saya merasa memiliki kemampuan yang sesuai',
+                3 => 'Saya bersedia mengikuti praktik sesuai jurusan',
+                4 => 'Saya mengetahui gambaran pekerjaan dari jurusan ini',
+                5 => 'Saya siap mengikuti pembelajaran sampai lulus',
+              ];
+            @endphp
+            <div class="md:col-span-3">
+              <p class="text-xxs font-bold text-slate-400 uppercase mb-1">Pemantapan Minat (Skala 1–5)</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                @foreach($pemantapanLabels as $num => $label)
+                  <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs">
+                    <span class="text-slate-700">{{ $num }}. {{ $label }}</span>
+                    <span class="font-bold text-purple-700 ml-2">{{ $pendaftaran->pemantapan_minat[$num] ?? ($pendaftaran->pemantapan_minat[(string) $num] ?? '-') }}/5</span>
+                  </div>
+                @endforeach
+              </div>
+            </div>
+            @endif
             <div>
               <p class="text-xxs font-bold text-slate-400 uppercase">Petugas / Waktu Wawancara</p>
               <p class="text-xs font-semibold text-slate-550 mt-0.5">

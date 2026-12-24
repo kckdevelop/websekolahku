@@ -84,6 +84,9 @@ class Pendaftaran extends Model
         'gaya_belajar_catatan',
         'gaya_belajar_petugas',
         'gaya_belajar_verified_at',
+        'alasan_memilih_jurusan',
+        'alasan_memilih_jurusan_lainnya',
+        'pemantapan_minat',
 
         // Tes Matematika Dasar
         'matematika_skor',
@@ -131,6 +134,8 @@ class Pendaftaran extends Model
         'verified_at'              => 'datetime',
         'kesehatan_verified_at'    => 'datetime',
         'gaya_belajar_verified_at' => 'datetime',
+        'alasan_memilih_jurusan'   => 'array',
+        'pemantapan_minat'         => 'array',
         'matematika_jawaban'       => 'array',
         'matematika_verified_at'   => 'datetime',
         'wawancara_verified_at'    => 'datetime',

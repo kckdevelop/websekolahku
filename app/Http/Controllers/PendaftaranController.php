@@ -404,15 +404,39 @@ class PendaftaranController extends Controller
             ], 403);
         }
 
-        // Validate the 24 questions and cita_cita
+        // Validate the 24 questions, cita_cita, alasan_jurusan, and pemantapan_minat
         $rules = [
-            'cita_cita' => 'required|string|max:255',
+            'cita_cita'              => 'required|string|max:255',
+            'alasan_jurusan'         => 'required|array|min:1',
+            'alasan_jurusan.*'       => 'string|max:255',
+            'alasan_jurusan_lainnya' => 'nullable|string|max:255',
+            'pemantapan_minat'       => 'required|array|size:5',
         ];
         for ($i = 1; $i <= 24; $i++) {
             $rules["q$i"] = 'required|integer|between:1,3';
         }
+        for ($i = 1; $i <= 5; $i++) {
+            $rules["pemantapan_minat.$i"] = 'required|integer|between:1,5';
+        }
 
         $request->validate($rules);
+
+        $alasanJurusan = array_values($request->input('alasan_jurusan', []));
+        $alasanLainnya = in_array('Lainnya', $alasanJurusan, true)
+            ? trim((string) $request->input('alasan_jurusan_lainnya', ''))
+            : null;
+
+        if (in_array('Lainnya', $alasanJurusan, true) && $alasanLainnya === '') {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Mohon tuliskan alasan memilih jurusan pada kolom Lainnya.',
+            ], 422);
+        }
+
+        $pemantapanMinat = [];
+        for ($i = 1; $i <= 5; $i++) {
+            $pemantapanMinat[$i] = (int) $request->input("pemantapan_minat.$i");
+        }
 
         // Calculate VARK scores
         $visual = 0;
@@ -447,11 +471,14 @@ class PendaftaranController extends Controller
 
         // Update database
         $pendaftaran->update([
-            'gaya_belajar_tipe'        => strtolower($dominan),
-            'gaya_belajar_minat_bakat' => 'Cita-cita: ' . $request->cita_cita,
-            'gaya_belajar_catatan'     => "Skor - Visual: $visual, Auditori: $auditori, Kinestetik: $kinestetik",
-            'gaya_belajar_petugas'     => 'Siswa (Mandiri)',
-            'gaya_belajar_verified_at' => now(),
+            'gaya_belajar_tipe'              => strtolower($dominan),
+            'gaya_belajar_minat_bakat'       => 'Cita-cita: ' . $request->cita_cita,
+            'gaya_belajar_catatan'           => "Skor - Visual: $visual, Auditori: $auditori, Kinestetik: $kinestetik",
+            'gaya_belajar_petugas'           => 'Siswa (Mandiri)',
+            'gaya_belajar_verified_at'       => now(),
+            'alasan_memilih_jurusan'         => $alasanJurusan,
+            'alasan_memilih_jurusan_lainnya' => $alasanLainnya,
+            'pemantapan_minat'               => $pemantapanMinat,
         ]);
 
         // Pertahankan session gaya_belajar_pendaftaran_id agar siswa langsung lanjut ke Tes Matematika Dasar

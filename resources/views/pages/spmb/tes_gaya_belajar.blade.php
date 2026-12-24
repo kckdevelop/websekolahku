@@ -153,6 +153,94 @@
                     </div>
                 </div>
 
+                <!-- Alasan Memilih Jurusan Section -->
+                <div class="p-6 bg-gradient-to-r from-sky-50 to-indigo-50 border-b border-sky-100" id="alasan-jurusan-section">
+                    <h3 class="font-bold text-sky-900 mb-1 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Alasan Memilih Jurusan <span class="text-red-500">*</span>
+                    </h3>
+                    <p class="text-sm text-gray-600 mb-4">Apa alasan utama kamu memilih jurusan tersebut? <span class="text-xs text-gray-400">(Boleh pilih lebih dari satu)</span></p>
+
+                    @php
+                        $alasanOptions = [
+                            'Sesuai dengan minat saya',
+                            'Sesuai dengan bakat/kemampuan saya',
+                            'Sesuai dengan cita-cita saya',
+                            'Saran guru/sekolah',
+                            'Saran orang tua/wali',
+                            'Ingin melanjutkan kuliah sesuai jurusan',
+                        ];
+                    @endphp
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        @foreach($alasanOptions as $option)
+                        <label class="flex items-center gap-3 p-3 bg-white border border-gray-200 rounded-xl cursor-pointer hover:border-sky-400 hover:bg-sky-50/40 transition">
+                            <input type="checkbox" name="alasan_jurusan[]" value="{{ $option }}"
+                                   class="alasan-checkbox w-4 h-4 text-sky-600 border-gray-300 rounded focus:ring-sky-500">
+                            <span class="text-sm text-gray-700 font-medium">{{ $option }}</span>
+                        </label>
+                        @endforeach
+
+                        <div class="sm:col-span-2 p-3 bg-white border border-gray-200 rounded-xl">
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" name="alasan_jurusan[]" value="Lainnya" id="alasan-lainnya-cb"
+                                       class="alasan-checkbox w-4 h-4 text-sky-600 border-gray-300 rounded focus:ring-sky-500">
+                                <span class="text-sm text-gray-700 font-medium">Lainnya:</span>
+                            </label>
+                            <input type="text" name="alasan_jurusan_lainnya" id="alasan-lainnya-input"
+                                   placeholder="Tuliskan alasan lainnya..."
+                                   disabled
+                                   class="mt-2 w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-gray-50 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 disabled:opacity-60 disabled:cursor-not-allowed transition">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pemantapan Minat Section -->
+                <div class="p-6 bg-white border-b border-gray-100" id="pemantapan-minat-section">
+                    <h3 class="font-bold text-purple-900 mb-1 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                        </svg>
+                        Pemantapan Minat <span class="text-red-500">*</span>
+                    </h3>
+                    <p class="text-sm text-gray-600 mb-4">Berikan nilai <strong>1–5</strong> sesuai dengan kondisi diri kamu. <span class="text-xs text-gray-400">(1 = Sangat Kurang, 5 = Sangat Sesuai)</span></p>
+
+                    @php
+                        $pemantapanItems = [
+                            1 => 'Saya tertarik mempelajari bidang jurusan ini',
+                            2 => 'Saya merasa memiliki kemampuan yang sesuai',
+                            3 => 'Saya bersedia mengikuti praktik sesuai jurusan',
+                            4 => 'Saya mengetahui gambaran pekerjaan dari jurusan ini',
+                            5 => 'Saya siap mengikuti pembelajaran sampai lulus',
+                        ];
+                    @endphp
+
+                    <div class="space-y-3">
+                        @foreach($pemantapanItems as $num => $pernyataan)
+                        <div class="p-4 rounded-xl border border-gray-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" id="pemantapan-row-{{ $num }}">
+                            <div class="flex items-start gap-2.5">
+                                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-purple-100 text-purple-700 font-bold text-xs flex items-center justify-center mt-0.5">{{ $num }}</span>
+                                <span class="text-sm font-medium text-gray-800">{{ $pernyataan }}</span>
+                            </div>
+                            <div class="flex items-center gap-2 pl-8 sm:pl-0 flex-shrink-0">
+                                @for($val = 1; $val <= 5; $val++)
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="pemantapan_minat[{{ $num }}]" value="{{ $val }}" class="hidden peer" required>
+                                    <div class="w-10 h-10 rounded-lg border-2 border-gray-200 bg-white text-gray-600 font-bold text-sm flex items-center justify-center
+                                                peer-checked:border-purple-600 peer-checked:bg-purple-600 peer-checked:text-white
+                                                hover:border-purple-300 transition">
+                                        {{ $val }}
+                                    </div>
+                                </label>
+                                @endfor
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+
                 <!-- Submit Button -->
                 <div class="p-6 bg-gray-50 border-t border-gray-100">
                     <button type="submit" id="submit-btn" class="w-full py-4 px-6 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-lg font-bold rounded-xl shadow-lg transform transition hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-indigo-300">
@@ -399,13 +487,33 @@
             goToMathTest();
         }
 
+        // Toggle input alasan lainnya
+        const alasanLainnyaCb = document.getElementById('alasan-lainnya-cb');
+        const alasanLainnyaInput = document.getElementById('alasan-lainnya-input');
+        if (alasanLainnyaCb && alasanLainnyaInput) {
+            alasanLainnyaCb.addEventListener('change', function() {
+                alasanLainnyaInput.disabled = !this.checked;
+                alasanLainnyaInput.required = this.checked;
+                if (this.checked) {
+                    alasanLainnyaInput.focus();
+                } else {
+                    alasanLainnyaInput.value = '';
+                }
+            });
+        }
+
         // 📤 Handle Form Submit
         document.getElementById('quizForm').addEventListener('submit', function(e) {
             e.preventDefault();
             
-            // Validasi: semua pertanyaan harus terjawab
+            // Validasi: semua pertanyaan gaya belajar harus terjawab
             const totalQuestions = questionsData.length;
-            const answeredCount = document.querySelectorAll('input[type="radio"]:checked').length;
+            let answeredCount = 0;
+            for (let q of questionsData) {
+                if (document.querySelector(`input[name="q${q.id}"]:checked`)) {
+                    answeredCount++;
+                }
+            }
             
             if (answeredCount < totalQuestions) {
                 // Highlight pertanyaan yang belum dijawab
@@ -422,16 +530,43 @@
                 return;
             }
 
+            // Validasi: minimal satu alasan memilih jurusan
+            const checkedAlasan = document.querySelectorAll('.alasan-checkbox:checked');
+            if (checkedAlasan.length === 0) {
+                alert('⚠️ Mohon pilih minimal satu alasan memilih jurusan.');
+                document.getElementById('alasan-jurusan-section')?.scrollIntoView({behavior: 'smooth', block: 'center'});
+                return;
+            }
+
+            if (alasanLainnyaCb && alasanLainnyaCb.checked && !alasanLainnyaInput.value.trim()) {
+                alert('⚠️ Mohon tuliskan alasan memilih jurusan pada kolom Lainnya.');
+                alasanLainnyaInput.focus();
+                return;
+            }
+
+            // Validasi: semua 5 pernyataan pemantapan minat harus dinilai
+            for (let i = 1; i <= 5; i++) {
+                if (!document.querySelector(`input[name="pemantapan_minat[${i}]"]:checked`)) {
+                    alert('⚠️ Mohon berikan nilai 1–5 untuk semua pernyataan Pemantapan Minat.');
+                    document.getElementById(`pemantapan-row-${i}`)?.scrollIntoView({behavior: 'smooth', block: 'center'});
+                    return;
+                }
+            }
+
             // Tampilkan loading state
             const submitBtn = document.getElementById('submit-btn');
             const loadingState = document.getElementById('loading-state');
             const questionContainer = document.getElementById('question-container');
             const citaCitaSection = document.getElementById('cita-cita-section');
+            const alasanJurusanSection = document.getElementById('alasan-jurusan-section');
+            const pemantapanMinatSection = document.getElementById('pemantapan-minat-section');
             
             submitBtn.disabled = true;
             submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
             questionContainer.classList.add('hidden');
             citaCitaSection.classList.add('hidden');
+            alasanJurusanSection.classList.add('hidden');
+            pemantapanMinatSection.classList.add('hidden');
             loadingState.classList.remove('hidden');
 
             const formData = new FormData(this);
@@ -485,6 +620,8 @@
                 submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
                 questionContainer.classList.remove('hidden');
                 citaCitaSection.classList.remove('hidden');
+                alasanJurusanSection.classList.remove('hidden');
+                pemantapanMinatSection.classList.remove('hidden');
                 loadingState.classList.add('hidden');
             });
         });

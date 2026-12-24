@@ -101,6 +101,57 @@
         </div>
         @endif
 
+        {{-- Alasan Memilih Jurusan --}}
+        @if(!empty($pendaftaran->alasan_memilih_jurusan))
+        <div class="bg-sky-50 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-800 rounded-2xl p-4">
+          <p class="text-xs font-bold text-sky-700 dark:text-sky-400 uppercase tracking-wide mb-2 flex items-center gap-2">
+            <i class="fas fa-compass"></i> Alasan Memilih Jurusan
+          </p>
+          <ul class="space-y-1 text-sm text-slate-700 dark:text-slate-300">
+            @foreach($pendaftaran->alasan_memilih_jurusan as $alasan)
+              <li class="flex items-start gap-2">
+                <i class="fas fa-check-circle text-sky-500 mt-1 text-xs"></i>
+                <span>
+                  @if($alasan === 'Lainnya' && $pendaftaran->alasan_memilih_jurusan_lainnya)
+                    Lainnya: {{ $pendaftaran->alasan_memilih_jurusan_lainnya }}
+                  @else
+                    {{ $alasan }}
+                  @endif
+                </span>
+              </li>
+            @endforeach
+          </ul>
+        </div>
+        @endif
+
+        {{-- Pemantapan Minat --}}
+        @if(!empty($pendaftaran->pemantapan_minat))
+        @php
+          $pemantapanLabels = [
+            1 => 'Tertarik mempelajari bidang jurusan ini',
+            2 => 'Merasa memiliki kemampuan yang sesuai',
+            3 => 'Bersedia mengikuti praktik sesuai jurusan',
+            4 => 'Mengetahui gambaran pekerjaan dari jurusan ini',
+            5 => 'Siap mengikuti pembelajaran sampai lulus',
+          ];
+        @endphp
+        <div class="bg-purple-50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-800 rounded-2xl p-4">
+          <p class="text-xs font-bold text-purple-700 dark:text-purple-400 uppercase tracking-wide mb-2 flex items-center gap-2">
+            <i class="fas fa-chart-bar"></i> Pemantapan Minat
+          </p>
+          <div class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+            @foreach($pemantapanLabels as $num => $label)
+              <div class="flex items-center justify-between gap-2">
+                <span>{{ $num }}. {{ $label }}</span>
+                <span class="font-bold text-purple-700 dark:text-purple-300 flex-shrink-0">
+                  {{ $pendaftaran->pemantapan_minat[$num] ?? ($pendaftaran->pemantapan_minat[(string) $num] ?? '-') }}/5
+                </span>
+              </div>
+            @endforeach
+          </div>
+        </div>
+        @endif
+
         {{-- Info --}}
         <div class="bg-blue-50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900 rounded-2xl p-4">
           <p class="text-xs text-blue-700 dark:text-blue-300 leading-relaxed">

@@ -225,6 +225,60 @@
         </form>
       </div>
 
+      {{-- Rincian Alasan Memilih Jurusan & Pemantapan Minat --}}
+      @if(!empty($pendaftaran->alasan_memilih_jurusan) || !empty($pendaftaran->pemantapan_minat))
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center gap-2">
+          <i class="fas fa-compass text-purple-600"></i>
+          <h4 class="font-bold text-slate-800 text-sm">Alasan Memilih Jurusan &amp; Pemantapan Minat</h4>
+        </div>
+        <div class="p-6 space-y-5 text-xs">
+          @if(!empty($pendaftaran->alasan_memilih_jurusan))
+          <div>
+            <p class="font-bold text-slate-500 uppercase tracking-wider text-xxs mb-2">Alasan Memilih Jurusan</p>
+            <div class="flex flex-wrap gap-2">
+              @foreach($pendaftaran->alasan_memilih_jurusan as $alasan)
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 font-semibold">
+                  <i class="fas fa-check text-sky-500 text-xxs"></i>
+                  @if($alasan === 'Lainnya' && $pendaftaran->alasan_memilih_jurusan_lainnya)
+                    Lainnya: {{ $pendaftaran->alasan_memilih_jurusan_lainnya }}
+                  @else
+                    {{ $alasan }}
+                  @endif
+                </span>
+              @endforeach
+            </div>
+          </div>
+          @endif
+
+          @if(!empty($pendaftaran->pemantapan_minat))
+          @php
+            $pemantapanLabels = [
+              1 => 'Saya tertarik mempelajari bidang jurusan ini',
+              2 => 'Saya merasa memiliki kemampuan yang sesuai',
+              3 => 'Saya bersedia mengikuti praktik sesuai jurusan',
+              4 => 'Saya mengetahui gambaran pekerjaan dari jurusan ini',
+              5 => 'Saya siap mengikuti pembelajaran sampai lulus',
+            ];
+          @endphp
+          <div>
+            <p class="font-bold text-slate-500 uppercase tracking-wider text-xxs mb-2">Pemantapan Minat (Skala 1–5)</p>
+            <div class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
+              @foreach($pemantapanLabels as $num => $label)
+              <div class="flex items-center justify-between px-4 py-2.5 bg-white">
+                <span class="text-slate-700 font-medium">{{ $num }}. {{ $label }}</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-purple-100 text-purple-800 font-bold">
+                  {{ $pendaftaran->pemantapan_minat[$num] ?? ($pendaftaran->pemantapan_minat[(string) $num] ?? '-') }} / 5
+                </span>
+              </div>
+              @endforeach
+            </div>
+          </div>
+          @endif
+        </div>
+      </div>
+      @endif
+
       {{-- Rincian Jawaban Matematika Dasar (jika siswa mengerjakan online) --}}
       @if(!empty($soalDetail))
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">

@@ -182,11 +182,14 @@ class PetugasTesController extends Controller
 
         if (in_array($request->jenis, ['gaya_belajar', 'semua'])) {
             $pendaftaran->update([
-                'gaya_belajar_tipe'        => null,
-                'gaya_belajar_minat_bakat' => null,
-                'gaya_belajar_catatan'     => null,
-                'gaya_belajar_petugas'     => null,
-                'gaya_belajar_verified_at' => null,
+                'gaya_belajar_tipe'              => null,
+                'gaya_belajar_minat_bakat'       => null,
+                'gaya_belajar_catatan'           => null,
+                'gaya_belajar_petugas'           => null,
+                'gaya_belajar_verified_at'       => null,
+                'alasan_memilih_jurusan'         => null,
+                'alasan_memilih_jurusan_lainnya' => null,
+                'pemantapan_minat'               => null,
             ]);
         }
 

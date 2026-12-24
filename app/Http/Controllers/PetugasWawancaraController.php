@@ -127,6 +127,12 @@ class PetugasWawancaraController extends Controller
         $biayaDanaAwalTahun = (float) $request->biaya_dana_awal_tahun;
         $biayaInfaq         = (float) $request->biaya_infaq;
 
+        if ($request->status_yatim_piatu === 'yatim') {
+            $biayaSpp = 0;
+        } elseif ($request->status_yatim_piatu === 'yatim_piatu') {
+            $biayaInfaq = 0;
+        }
+
         // Ambil potongan dari gelombang yang sesuai dengan nomor pendaftaran siswa
         $gelombangSiswa     = $this->getGelombangFromNoDaftar($pendaftaran->no_daftar);
         $biayaPotongan      = $gelombangSiswa ? (float) $gelombangSiswa->potongan_subsidi : 0;

@@ -311,9 +311,9 @@
                       class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-100 focus:border-emerald-500 outline-none text-sm text-slate-800 bg-white"
                       onchange="updateBiayaStatus()">
                 <option value="normal" {{ old('status_yatim_piatu', $pendaftaran->status_yatim_piatu ?? 'normal') === 'normal' ? 'selected' : '' }}>Bukan Yatim/Piatu (Normal)</option>
-                <option value="yatim" {{ old('status_yatim_piatu', $pendaftaran->status_yatim_piatu) === 'yatim' ? 'selected' : '' }}>Yatim (SPP Bulanan 0)</option>
-                <option value="piatu" {{ old('status_yatim_piatu', $pendaftaran->status_yatim_piatu) === 'piatu' ? 'selected' : '' }}>Piatu (SPP 50%)</option>
-                <option value="yatim_piatu" {{ old('status_yatim_piatu', $pendaftaran->status_yatim_piatu) === 'yatim_piatu' ? 'selected' : '' }}>Yatim Piatu (Sumbangan 0, SPP 50%, Biaya Pendidikan 50%)</option>
+                <option value="yatim" {{ old('status_yatim_piatu', $pendaftaran->status_yatim_piatu) === 'yatim' ? 'selected' : '' }}>Yatim (SPP 0, Infaq &amp; Dana Awal Tahun Tetap)</option>
+                <option value="piatu" {{ old('status_yatim_piatu', $pendaftaran->status_yatim_piatu) === 'piatu' ? 'selected' : '' }}>Piatu (SPP 50%, Infaq &amp; Dana Awal Tahun Tetap)</option>
+                <option value="yatim_piatu" {{ old('status_yatim_piatu', $pendaftaran->status_yatim_piatu) === 'yatim_piatu' ? 'selected' : '' }}>Yatim Piatu (Infaq 0, SPP 50%, Dana Awal Tahun 50%)</option>
               </select>
             </div>
           </div>
@@ -344,6 +344,16 @@
 const defaultSpp = {{ $gelombangAktif->biaya_spp_default ?? 0 }};
 const defaultBiayaPendidikan = {{ $gelombangAktif->biaya_zakat_default ?? 0 }};
 
+let baseSpp = defaultSpp;
+let baseDat = defaultBiayaPendidikan;
+let baseInfaq = 0;
+
+function parseNominal(value) {
+    if (!value && value !== 0) return 0;
+    const clean = value.toString().replace(/\./g, '').replace(/[^0-9]/g, '');
+    return parseFloat(clean) || 0;
+}
+
 function formatRupiahGlobal(value) {
     if (!value && value !== 0) return '';
     let str = value.toString();
@@ -372,17 +382,20 @@ function updateBiayaStatus() {
   
   if (status === 'yatim') {
     sppInput.value = '0';
-    datInput.value = formatRupiahGlobal(defaultBiayaPendidikan);
+    datInput.value = formatRupiahGlobal(baseDat);
+    infaqInput.value = formatRupiahGlobal(baseInfaq);
   } else if (status === 'piatu') {
-    sppInput.value = formatRupiahGlobal(Math.round(defaultSpp * 0.5));
-    datInput.value = formatRupiahGlobal(defaultBiayaPendidikan);
+    sppInput.value = formatRupiahGlobal(Math.round(baseSpp * 0.5));
+    datInput.value = formatRupiahGlobal(baseDat);
+    infaqInput.value = formatRupiahGlobal(baseInfaq);
   } else if (status === 'yatim_piatu') {
-    sppInput.value = formatRupiahGlobal(Math.round(defaultSpp * 0.5));
-    datInput.value = formatRupiahGlobal(Math.round(defaultBiayaPendidikan * 0.5));
+    sppInput.value = formatRupiahGlobal(Math.round(baseSpp * 0.5));
+    datInput.value = formatRupiahGlobal(Math.round(baseDat * 0.5));
     infaqInput.value = '0';
   } else {
-    sppInput.value = formatRupiahGlobal(defaultSpp);
-    datInput.value = formatRupiahGlobal(defaultBiayaPendidikan);
+    sppInput.value = formatRupiahGlobal(baseSpp);
+    datInput.value = formatRupiahGlobal(baseDat);
+    infaqInput.value = formatRupiahGlobal(baseInfaq);
   }
   
   hitungTotal();
@@ -443,11 +456,47 @@ document.addEventListener('DOMContentLoaded', function() {
             let newLength = formatted.length;
             cursorPosition = cursorPosition + (newLength - originalLength);
             this.setSelectionRange(cursorPosition, cursorPosition);
+
+            const currentStatus = document.getElementById('status_yatim_piatu').value;
+            if (this.id === 'biaya_spp' && currentStatus === 'normal') {
+                baseSpp = parseNominal(this.value);
+            } else if (this.id === 'biaya_dana_awal_tahun' && currentStatus !== 'yatim_piatu') {
+                baseDat = parseNominal(this.value);
+            } else if (this.id === 'biaya_infaq' && currentStatus !== 'yatim_piatu') {
+                baseInfaq = parseNominal(this.value);
+            }
             
             // Trigger recalculation on input
             hitungTotal();
         });
     });
+
+    const initialStatus = document.getElementById('status_yatim_piatu').value;
+    const sppVal = document.getElementById('biaya_spp').value;
+    const datVal = document.getElementById('biaya_dana_awal_tahun').value;
+    const infaqVal = document.getElementById('biaya_infaq').value;
+
+    const initialSpp = parseNominal(sppVal);
+    const initialDat = parseNominal(datVal);
+    const initialInfaq = parseNominal(infaqVal);
+
+    if (initialStatus === 'yatim') {
+        baseSpp = defaultSpp;
+        baseDat = datVal !== '' ? initialDat : defaultBiayaPendidikan;
+        baseInfaq = initialInfaq;
+    } else if (initialStatus === 'piatu') {
+        baseSpp = defaultSpp > 0 ? defaultSpp : initialSpp * 2;
+        baseDat = datVal !== '' ? initialDat : defaultBiayaPendidikan;
+        baseInfaq = initialInfaq;
+    } else if (initialStatus === 'yatim_piatu') {
+        baseSpp = defaultSpp > 0 ? defaultSpp : initialSpp * 2;
+        baseDat = defaultBiayaPendidikan > 0 ? defaultBiayaPendidikan : initialDat * 2;
+        baseInfaq = initialInfaq;
+    } else {
+        baseSpp = sppVal !== '' ? initialSpp : defaultSpp;
+        baseDat = datVal !== '' ? initialDat : defaultBiayaPendidikan;
+        baseInfaq = initialInfaq;
+    }
 
     // Recalculate on load (since formatRupiah is applied first)
     hitungTotal();

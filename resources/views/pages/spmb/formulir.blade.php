@@ -124,22 +124,34 @@
             </div>
           </div>
 
+          @php
+            $selectedJenkel = old('jenkel', $fd['jenkel'] ?? '');
+            $selectedAgama  = $selectedJenkel === 'P' ? 'islam' : old('agama', $fd['agama'] ?? 'islam');
+          @endphp
+
           <div>
             <label class="form-label">Jenis Kelamin <span class="text-red-500">*</span></label>
-            <select name="jenkel" required class="form-select w-full">
+            <select name="jenkel" id="jenkel" required class="form-select w-full">
               <option value="">-- Pilih --</option>
-              <option value="L" {{ ($fd['jenkel'] ?? old('jenkel')) == 'L' ? 'selected' : '' }}>Laki-Laki</option>
-              <option value="P" {{ ($fd['jenkel'] ?? old('jenkel')) == 'P' ? 'selected' : '' }}>Perempuan</option>
+              <option value="L" {{ $selectedJenkel == 'L' ? 'selected' : '' }}>Laki-Laki</option>
+              <option value="P" {{ $selectedJenkel == 'P' ? 'selected' : '' }}>Perempuan</option>
             </select>
           </div>
 
           <div>
             <label class="form-label">Agama <span class="text-red-500">*</span></label>
-            <select name="agama" required class="form-select w-full">
+            <select name="agama" id="agama" required class="form-select w-full">
               @foreach(['islam'=>'Islam','kristen'=>'Kristen','katolik'=>'Katolik','hindu'=>'Hindu','budha'=>'Budha'] as $k=>$v)
-                <option value="{{ $k }}" {{ ($fd['agama'] ?? old('agama','islam')) == $k ? 'selected' : '' }}>{{ $v }}</option>
+                <option value="{{ $k }}"
+                  {{ $selectedAgama == $k ? 'selected' : '' }}
+                  {{ $selectedJenkel === 'P' && $k !== 'islam' ? 'disabled hidden' : '' }}>
+                  {{ $v }}
+                </option>
               @endforeach
             </select>
+            <p id="agama-hint" class="text-xs text-slate-400 mt-1 {{ $selectedJenkel === 'P' ? '' : 'hidden' }}">
+              <i class="fas fa-info-circle mr-1"></i>Untuk pendaftar perempuan, agama hanya tersedia Islam.
+            </p>
           </div>
 
           <div>
@@ -599,6 +611,37 @@
       });
     }
   }
+
+  // Sinkronisasi pilihan agama berdasarkan jenis kelamin
+  function syncAgamaByJenkel() {
+    const jenkel = document.getElementById('jenkel');
+    const agama = document.getElementById('agama');
+    const hint = document.getElementById('agama-hint');
+    if (!jenkel || !agama) return;
+
+    const isPerempuan = jenkel.value === 'P';
+    Array.from(agama.options).forEach(opt => {
+      if (opt.value !== 'islam') {
+        opt.disabled = isPerempuan;
+        opt.hidden = isPerempuan;
+      }
+    });
+
+    if (isPerempuan) {
+      agama.value = 'islam';
+    }
+    if (hint) {
+      hint.classList.toggle('hidden', !isPerempuan);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const jenkel = document.getElementById('jenkel');
+    if (jenkel) {
+      syncAgamaByJenkel();
+      jenkel.addEventListener('change', syncAgamaByJenkel);
+    }
+  });
 
   // Jurusan validation
   const disClass = ['opacity-50','cursor-not-allowed'];

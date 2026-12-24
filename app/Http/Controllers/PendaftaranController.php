@@ -60,7 +60,7 @@ class PendaftaranController extends Controller
     public function simpanStep(Request $request, int $step)
     {
         // Validasi per step
-        $rules = $this->getValidationRules($step);
+        $rules = $this->getValidationRules($step, $request);
         $request->validate($rules['rules'], $rules['messages'] ?? []);
 
         // Simpan data step ke session
@@ -81,6 +81,11 @@ class PendaftaranController extends Controller
         $siswaId  = session('siswa_akun_id');
         $siswa    = SiswaAkun::findOrFail($siswaId);
         $formData = session('spmb_form_data', []);
+
+        if (($formData['jenkel'] ?? null) === 'P' && ($formData['agama'] ?? null) !== 'islam') {
+            return redirect()->route('spmb.formulir', 1)
+                ->withErrors(['agama' => 'Untuk jenis kelamin perempuan, agama yang dipilih harus Islam.']);
+        }
 
         // Format tanggal lahir
         $tanggalLahir = $formData['tahun'] . '-' . str_pad($formData['bulan'], 2, '0', STR_PAD_LEFT) . '-' . str_pad($formData['tgl'], 2, '0', STR_PAD_LEFT);
@@ -159,7 +164,7 @@ class PendaftaranController extends Controller
         return redirect()->route('spmb.sukses', $pendaftaran->id);
     }
 
-    private function getValidationRules(int $step): array
+    private function getValidationRules(int $step, ?Request $request = null): array
     {
         return match ($step) {
             1 => [
@@ -170,7 +175,16 @@ class PendaftaranController extends Controller
                     'bulan'        => 'required|string|max:2',
                     'tahun'        => 'required|numeric|between:2000,2020',
                     'jenkel'       => 'required|in:L,P',
-                    'agama'        => 'required|string',
+                    'agama'        => [
+                        'required',
+                        'string',
+                        'in:islam,kristen,katolik,hindu,budha',
+                        function ($attribute, $value, $fail) use ($request) {
+                            if ($request && $request->input('jenkel') === 'P' && $value !== 'islam') {
+                                $fail('Untuk jenis kelamin perempuan, agama yang dipilih harus Islam.');
+                            }
+                        },
+                    ],
                     'asal_sekolah' => 'required|string|max:255',
                     'alamat_sekolah' => 'nullable|string',
                     'prestasi'     => 'nullable|string',

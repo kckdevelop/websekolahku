@@ -141,7 +141,7 @@
           </button>
         </div>
         <div id="poin-container" class="px-6 py-5 space-y-3">
-          @forelse(old('poin_unggulan', ['']) as $i => $p)
+          @foreach(old('poin_unggulan', ['']) as $i => $p)
           <div class="poin-item flex items-center gap-2">
             <div class="w-6 h-6 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0">
               <i class="fas fa-check text-primary text-xxs"></i>
@@ -154,7 +154,7 @@
               <i class="fas fa-times text-xs"></i>
             </button>
           </div>
-          @endforelse
+          @endforeach
         </div>
       </div>
 

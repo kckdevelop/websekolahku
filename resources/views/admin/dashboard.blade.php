@@ -595,7 +595,10 @@
 <script>
 (function () {
   // === Data Pembayaran dari PHP ===
-  const jurusansPbyr   = @json(array_map(fn($j) => ['TKR' => 'TKR (Otomotif Mobil)', 'TBSM' => 'TSM (Otomotif Motor)', 'TPM' => 'Teknik Pemesinan (Mesin)'][$j] ?? $j, $jurusans));
+  @php
+    $jurusansPbyrLabels = array_map(fn($j) => ['TKR' => 'TKR (Otomotif Mobil)', 'TBSM' => 'TSM (Otomotif Motor)', 'TPM' => 'Teknik Pemesinan (Mesin)'][$j] ?? $j, $jurusans);
+  @endphp
+  const jurusansPbyr   = @json($jurusansPbyrLabels);
   const jurusanKeysPbyr= @json($jurusans);
   const pbyrData       = @json($pembayaranByJurusan);
 

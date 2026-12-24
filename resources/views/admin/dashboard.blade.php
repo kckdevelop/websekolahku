@@ -241,7 +241,7 @@
           <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
             @foreach($jurusans as $jur)
               <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
-                <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200 text-center border-r border-slate-200 dark:border-slate-700">{{ $jur === 'TKR' ? 'TKRO' : $jur }}</td>
+                <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200 text-center border-r border-slate-200 dark:border-slate-700">{{ ['TKR' => 'TKR (Otomotif Mobil)', 'TBSM' => 'TSM (Otomotif Motor)', 'TPM' => 'Teknik Pemesinan (Mesin)'][$jur] ?? $jur }}</td>
                 @foreach($gelMap as $gelKey => $gelNama)
                   <td class="py-2.5 px-2 text-slate-600 dark:text-slate-400 text-center font-medium border-r border-slate-200 dark:border-slate-700">{{ $dataPendaftar[$jur][$gelKey] ?? 0 }}</td>
                 @endforeach
@@ -282,7 +282,7 @@
           <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
             @foreach($jurusans as $jur)
               <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
-                <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200 text-center border-r border-slate-200 dark:border-slate-700">{{ $jur === 'TKR' ? 'TKRO' : $jur }}</td>
+                <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200 text-center border-r border-slate-200 dark:border-slate-700">{{ ['TKR' => 'TKR (Otomotif Mobil)', 'TBSM' => 'TSM (Otomotif Motor)', 'TPM' => 'Teknik Pemesinan (Mesin)'][$jur] ?? $jur }}</td>
                 @foreach($gelMap as $gelKey => $gelNama)
                   <td class="py-2.5 px-2 text-slate-600 dark:text-slate-400 text-center font-medium border-r border-slate-200 dark:border-slate-700">{{ $dataCalon[$jur][$gelKey] ?? 0 }}</td>
                 @endforeach
@@ -323,7 +323,7 @@
           <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
             @foreach($jurusans as $jur)
               <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
-                <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200 text-center border-r border-slate-200 dark:border-slate-700">{{ $jur === 'TKR' ? 'TKRO' : $jur }}</td>
+                <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200 text-center border-r border-slate-200 dark:border-slate-700">{{ ['TKR' => 'TKR (Otomotif Mobil)', 'TBSM' => 'TSM (Otomotif Motor)', 'TPM' => 'Teknik Pemesinan (Mesin)'][$jur] ?? $jur }}</td>
                 @foreach($gelMap as $gelKey => $gelNama)
                   <td class="py-2.5 px-2 text-slate-600 dark:text-slate-400 text-center font-medium border-r border-slate-200 dark:border-slate-700">{{ $dataDiterima[$jur][$gelKey] ?? 0 }}</td>
                 @endforeach
@@ -363,7 +363,7 @@
           <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
             @foreach($jurusans as $jur)
               <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
-                <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200 text-center border-r border-slate-200 dark:border-slate-700">{{ $jur === 'TKR' ? 'TKRO' : $jur }}</td>
+                <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200 text-center border-r border-slate-200 dark:border-slate-700">{{ ['TKR' => 'TKR (Otomotif Mobil)', 'TBSM' => 'TSM (Otomotif Motor)', 'TPM' => 'Teknik Pemesinan (Mesin)'][$jur] ?? $jur }}</td>
                 <td class="py-2.5 px-2 text-slate-600 dark:text-slate-400 text-center font-medium border-r border-slate-200 dark:border-slate-700">{{ $genderByJurusan[$jur]['L'] ?? 0 }}</td>
                 <td class="py-2.5 px-2 text-slate-600 dark:text-slate-400 text-center font-medium border-r border-slate-200 dark:border-slate-700">{{ $genderByJurusan[$jur]['P'] ?? 0 }}</td>
                 <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200 text-center bg-slate-50/50 dark:bg-slate-900/50">{{ ($genderByJurusan[$jur]['L'] ?? 0) + ($genderByJurusan[$jur]['P'] ?? 0) }}</td>
@@ -487,7 +487,7 @@
 
   {{-- Tabel Rekapitulasi Per Jurusan --}}
   @php
-    $jurLabelsPbyr = ['TKR'=>'TKRO','TPM'=>'Teknik Pemesinan (Mesin)','TAV'=>'TAV','TBSM'=>'TSM (Otomotif)','RPL'=>'RPL'];
+    $jurLabelsPbyr = ['TKR'=>'TKR (Otomotif Mobil)','TPM'=>'Teknik Pemesinan (Mesin)','TAV'=>'TAV','TBSM'=>'TSM (Otomotif Motor)','RPL'=>'RPL'];
     $totalTblBelum = 0; $totalTblCicilan = 0; $totalTblLunas = 0; $totalTblAll = 0;
   @endphp
   <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden mt-6">
@@ -595,7 +595,7 @@
 <script>
 (function () {
   // === Data Pembayaran dari PHP ===
-  const jurusansPbyr   = @json(array_map(fn($j) => $j === 'TKR' ? 'TKRO' : $j, $jurusans));
+  const jurusansPbyr   = @json(array_map(fn($j) => ['TKR' => 'TKR (Otomotif Mobil)', 'TBSM' => 'TSM (Otomotif Motor)', 'TPM' => 'Teknik Pemesinan (Mesin)'][$j] ?? $j, $jurusans));
   const jurusanKeysPbyr= @json($jurusans);
   const pbyrData       = @json($pembayaranByJurusan);
 

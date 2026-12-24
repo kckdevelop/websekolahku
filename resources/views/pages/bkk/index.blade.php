@@ -126,8 +126,8 @@
         <select id="filter-major" onchange="filterJobs()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 text-xs font-semibold">
           <option value="All">Semua Jurusan</option>
           <option value="RPL">RPL</option>
-          <option value="TKR">TKR</option>
-          <option value="TBSM">TSM (Otomotif)</option>
+          <option value="TKR">TKR (Otomotif Mobil)</option>
+          <option value="TBSM">TSM (Otomotif Motor)</option>
           <option value="TPM">Teknik Pemesinan (Mesin)</option>
           <option value="TAV">TAV</option>
         </select>

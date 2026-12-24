@@ -86,17 +86,17 @@
       Daya tampung untuk tahun ajaran 2026/2027 berdasarkan kuota resmi sekolah:
     </p>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
-      <!-- TKRO -->
+      <!-- TKR (Otomotif Mobil) -->
       <div class="kuota-card rounded-xl p-5 text-center transition-all duration-300 hover:scale-105 hover:shadow-xl"
            style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
-        <h3 class="font-bold text-primary">TKRO</h3>
+        <h3 class="font-bold text-primary">TKR (Otomotif Mobil)</h3>
         <p class="text-2xl font-extrabold mt-2 text-slate-800">{{ $spmbContent->kuota_tkro }}</p>
       </div>
 
-      <!-- TSM (Otomotif) -->
+      <!-- TSM (Otomotif Motor) -->
       <div class="kuota-card rounded-xl p-5 text-center transition-all duration-300 hover:scale-105 hover:shadow-xl"
            style="background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);">
-        <h3 class="font-bold text-primary">TSM (Otomotif)</h3>
+        <h3 class="font-bold text-primary">TSM (Otomotif Motor)</h3>
         <p class="text-2xl font-extrabold mt-2 text-slate-800">{{ $spmbContent->kuota_tbsm }}</p>
       </div>
 

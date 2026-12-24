@@ -208,7 +208,7 @@
       <div class="nama-sekolah">
         <h4>MAJELIS PENDIDIKAN DASAR DAN MENENGAH<br>PIMPINAN DAERAH MUHAMMADIYAH BANTUL</h4>
         <h2>SMK MUHAMMADIYAH 1 BANTUL</h2>
-        <h5>TEKNIK AUDIO VIDEO, TEKNIK PEMESINAN (MESIN), TEKNIK KENDARAAN RINGAN, PENGEMBANGAN PERANGKAT LUNAK DAN GIM, TSM (OTOMOTIF)</h5>
+        <h5>TEKNIK AUDIO VIDEO, TEKNIK PEMESINAN (MESIN), TKR (OTOMOTIF MOBIL), PENGEMBANGAN PERANGKAT LUNAK DAN GIM, TSM (OTOMOTIF MOTOR)</h5>
         <h3>Terakreditasi "A"</h3>
         <p>Jl. Parangtritis KM 12, Manding Trirenggo, Bantul 55714 Yogyakarta Telp. (0274) 367954</p>
       </div>
@@ -241,8 +241,8 @@
             <div class="jurusan-box">
               <label>Diterima pada Jurusan :</label>
               <div class="jur-row">
-                <span><input type="checkbox"> TKRO</span>
-                <span><input type="checkbox"> TSM (Otomotif)</span>
+                <span><input type="checkbox"> TKR (Otomotif Mobil)</span>
+                <span><input type="checkbox"> TSM (Otomotif Motor)</span>
                 <span><input type="checkbox"> Teknik Pemesinan (Mesin)</span>
               </div>
               <div class="jur-row" style="margin-top:3px;">

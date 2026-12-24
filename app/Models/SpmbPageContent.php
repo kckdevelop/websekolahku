@@ -66,7 +66,7 @@ class SpmbPageContent extends Model
             'Akta kelahiran',
             'Kartu Keluarga (KK)',
             'Foto berwarna 3x4 (2 lembar)',
-            'Tidak buta warna (khusus TKRO, TSM (Otomotif), Teknik Pemesinan (Mesin))'
+            'Tidak buta warna (khusus TKR (Otomotif Mobil), TSM (Otomotif Motor), Teknik Pemesinan (Mesin))'
         ];
 
         $defaultGaleri = [

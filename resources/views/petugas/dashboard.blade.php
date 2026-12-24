@@ -91,7 +91,7 @@
           <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
             @foreach($jurusans as $jur)
               <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
-                <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200 text-center border-r border-slate-200 dark:border-slate-700">{{ $jur === 'TKR' ? 'TKRO' : $jur }}</td>
+                <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200 text-center border-r border-slate-200 dark:border-slate-700">{{ ['TKR' => 'TKR (Otomotif Mobil)', 'TBSM' => 'TSM (Otomotif Motor)', 'TPM' => 'Teknik Pemesinan (Mesin)'][$jur] ?? $jur }}</td>
                 @foreach($gelMap as $gelKey => $gelNama)
                   <td class="py-2.5 px-2 text-slate-600 dark:text-slate-400 text-center font-medium border-r border-slate-200 dark:border-slate-700">{{ $dataPendaftar[$jur][$gelKey] ?? 0 }}</td>
                 @endforeach
@@ -132,7 +132,7 @@
           <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
             @foreach($jurusans as $jur)
               <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
-                <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200 text-center border-r border-slate-200 dark:border-slate-700">{{ $jur === 'TKR' ? 'TKRO' : $jur }}</td>
+                <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200 text-center border-r border-slate-200 dark:border-slate-700">{{ ['TKR' => 'TKR (Otomotif Mobil)', 'TBSM' => 'TSM (Otomotif Motor)', 'TPM' => 'Teknik Pemesinan (Mesin)'][$jur] ?? $jur }}</td>
                 @foreach($gelMap as $gelKey => $gelNama)
                   <td class="py-2.5 px-2 text-slate-600 dark:text-slate-400 text-center font-medium border-r border-slate-200 dark:border-slate-700">{{ $dataCalon[$jur][$gelKey] ?? 0 }}</td>
                 @endforeach
@@ -173,7 +173,7 @@
           <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
             @foreach($jurusans as $jur)
               <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
-                <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200 text-center border-r border-slate-200 dark:border-slate-700">{{ $jur === 'TKR' ? 'TKRO' : $jur }}</td>
+                <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-slate-200 text-center border-r border-slate-200 dark:border-slate-700">{{ ['TKR' => 'TKR (Otomotif Mobil)', 'TBSM' => 'TSM (Otomotif Motor)', 'TPM' => 'Teknik Pemesinan (Mesin)'][$jur] ?? $jur }}</td>
                 @foreach($gelMap as $gelKey => $gelNama)
                   <td class="py-2.5 px-2 text-slate-600 dark:text-slate-400 text-center font-medium border-r border-slate-200 dark:border-slate-700">{{ $dataDiterima[$jur][$gelKey] ?? 0 }}</td>
                 @endforeach

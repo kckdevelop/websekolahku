@@ -15,10 +15,10 @@ class JurusanContentSeeder extends Seeder
     {
         $jurusans = [
             'tkr' => [
-                'nama_jurusan'   => 'Teknik Kendaraan Ringan',
-                'hero_judul'     => 'Teknik Kendaraan Ringan (TKR)',
+                'nama_jurusan'   => 'TKR (Otomotif Mobil)',
+                'hero_judul'     => 'TKR (Otomotif Mobil)',
                 'hero_subjudul'  => 'Mencetak Teknisi Otomotif Profesional dan Siap Kerja',
-                'deskripsi_1'    => 'Program Keahlian Teknik Kendaraan Ringan (TKR) di SMK Muhammadiyah 1 Bantul dirancang untuk membekali siswa dengan kompetensi dalam perawatan, perbaikan, dan pemeliharaan kendaraan ringan seperti mobil dan minibus.',
+                'deskripsi_1'    => 'Program Keahlian TKR (Otomotif Mobil) di SMK Muhammadiyah 1 Bantul dirancang untuk membekali siswa dengan kompetensi dalam perawatan, perbaikan, dan pemeliharaan kendaraan ringan seperti mobil dan minibus.',
                 'deskripsi_2'    => 'Kurikulum kami mengacu pada standar industri otomotif nasional dan internasional, dengan praktik langsung di bengkel sekolah yang dilengkapi peralatan modern.',
                 'poin_unggulan'  => [
                     'Praktik langsung di bengkel sekolah',
@@ -28,10 +28,10 @@ class JurusanContentSeeder extends Seeder
                 ],
             ],
             'tbsm' => [
-                'nama_jurusan'   => 'TSM (Otomotif)',
-                'hero_judul'     => 'TSM (Otomotif)',
+                'nama_jurusan'   => 'TSM (Otomotif Motor)',
+                'hero_judul'     => 'TSM (Otomotif Motor)',
                 'hero_subjudul'  => 'Ahli Servis Sepeda Motor Bersertifikat Industri',
-                'deskripsi_1'    => 'Jurusan TSM (Otomotif) mempelajari perawatan, perbaikan, dan pengembangan bisnis sepeda motor modern termasuk kendaraan listrik.',
+                'deskripsi_1'    => 'Jurusan TSM (Otomotif Motor) mempelajari perawatan, perbaikan, dan pengembangan bisnis sepeda motor modern termasuk kendaraan listrik.',
                 'deskripsi_2'    => 'Dilengkapi bengkel sepeda motor standar ATPM, siswa mendapatkan pengalaman praktis langsung dari teknisi berpengalaman.',
                 'poin_unggulan'  => [
                     'Bengkel standar ATPM (Honda, Yamaha, dll.)',

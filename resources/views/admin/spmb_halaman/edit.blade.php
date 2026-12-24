@@ -56,13 +56,13 @@
         </h3>
         <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
           <div>
-            <label for="kuota_tkro" class="block text-xs font-semibold text-slate-600 mb-1">TKRO / TKR <span class="text-red-500">*</span></label>
+            <label for="kuota_tkro" class="block text-xs font-semibold text-slate-600 mb-1">TKR (Otomotif Mobil) <span class="text-red-500">*</span></label>
             <input type="text" id="kuota_tkro" name="kuota_tkro" value="{{ old('kuota_tkro', $spmbContent->kuota_tkro) }}" required
               class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition text-sm">
             @error('kuota_tkro') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
           </div>
           <div>
-            <label for="kuota_tbsm" class="block text-xs font-semibold text-slate-600 mb-1">TSM (Otomotif) <span class="text-red-500">*</span></label>
+            <label for="kuota_tbsm" class="block text-xs font-semibold text-slate-600 mb-1">TSM (Otomotif Motor) <span class="text-red-500">*</span></label>
             <input type="text" id="kuota_tbsm" name="kuota_tbsm" value="{{ old('kuota_tbsm', $spmbContent->kuota_tbsm) }}" required
               class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition text-sm">
             @error('kuota_tbsm') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror

@@ -77,7 +77,7 @@
             <label for="jurusan_relevan" class="block text-sm font-medium text-slate-700 mb-1.5">Jurusan Relevan</label>
             <input type="text" id="jurusan_relevan" name="jurusan_relevan" value="{{ old('jurusan_relevan') }}"
               class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition text-sm"
-              placeholder="Contoh: RPL, TKR, TSM (Otomotif) atau Semua Jurusan">
+              placeholder="Contoh: RPL, TKR (Otomotif Mobil), TSM (Otomotif Motor) atau Semua Jurusan">
             @error('jurusan_relevan') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
           </div>
 

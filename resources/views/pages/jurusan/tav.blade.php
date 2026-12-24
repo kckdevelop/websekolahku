@@ -42,8 +42,8 @@
   <section class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-16 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex overflow-x-auto gap-1 py-2 scrollbar-hide">
-        <a href="/jurusan/tkr"  class="jurusan-tab whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-orange-50 dark:hover:bg-slate-700 transition"><i class="fas fa-car mr-1"></i> TKR</a>
-        <a href="/jurusan/tbsm" class="jurusan-tab whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-orange-50 dark:hover:bg-slate-700 transition"><i class="fas fa-motorcycle mr-1"></i> TSM (Otomotif)</a>
+        <a href="/jurusan/tkr"  class="jurusan-tab whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-orange-50 dark:hover:bg-slate-700 transition"><i class="fas fa-car mr-1"></i> TKR (Otomotif Mobil)</a>
+        <a href="/jurusan/tbsm" class="jurusan-tab whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-orange-50 dark:hover:bg-slate-700 transition"><i class="fas fa-motorcycle mr-1"></i> TSM (Otomotif Motor)</a>
         <a href="/jurusan/tpm"  class="jurusan-tab whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-orange-50 dark:hover:bg-slate-700 transition"><i class="fas fa-cogs mr-1"></i> Teknik Pemesinan (Mesin)</a>
         <a href="/jurusan/tav"  class="jurusan-tab active whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition"><i class="fas fa-tv mr-1"></i> TAV</a>
         <a href="/jurusan/rpl"  class="jurusan-tab whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-orange-50 dark:hover:bg-slate-700 transition"><i class="fas fa-laptop-code mr-1"></i> RPL</a>

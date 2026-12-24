@@ -728,10 +728,10 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
               @php
                 $jurusans = [
-                  'TKR' => 'Teknik Kendaraan Ringan (Otomotif)',
+                  'TKR' => 'TKR (Otomotif Mobil)',
                   'TPM' => 'Teknik Pemesinan (Mesin)',
                   'TAV' => 'Teknik Audio Video (Elektronika)',
-                  'TBSM' => 'TSM (Otomotif)',
+                  'TBSM' => 'TSM (Otomotif Motor)',
                   'RPL' => 'Rekayasa Perangkat Lunak (Komputer)'
                 ];
               @endphp
@@ -996,10 +996,10 @@
     
     // Jurusan
     const jurusansMap = {
-      'TKR': 'Teknik Kendaraan Ringan (Otomotif)',
+      'TKR': 'TKR (Otomotif Mobil)',
       'TPM': 'Teknik Pemesinan (Mesin)',
       'TAV': 'Teknik Audio Video (Elektronika)',
-      'TBSM': 'TSM (Otomotif)',
+      'TBSM': 'TSM (Otomotif Motor)',
       'RPL': 'Rekayasa Perangkat Lunak (Komputer)'
     };
     document.getElementById('d-pil1').textContent = jurusansMap[data.pil1] || data.pil1 || '-';

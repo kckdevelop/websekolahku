@@ -724,10 +724,10 @@
           </div>
           @php
             $jurusans = [
-              'TKR'  => 'Teknik Kendaraan Ringan (TKR)',
+              'TKR'  => 'TKR (Otomotif Mobil)',
               'TPM'  => 'Teknik Pemesinan (Mesin)',
               'TAV'  => 'Teknik Audio Video (TAV)',
-              'TBSM' => 'TSM (Otomotif)',
+              'TBSM' => 'TSM (Otomotif Motor)',
               'RPL'  => 'Rekayasa Perangkat Lunak (RPL)',
             ];
           @endphp

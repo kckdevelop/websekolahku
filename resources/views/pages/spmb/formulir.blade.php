@@ -4,10 +4,10 @@
 @section('content')
 @php
   $jurusanList = [
-    'TKR'  => 'Teknik Kendaraan Ringan (Otomotif)',
+    'TKR'  => 'TKR (Otomotif Mobil)',
     'TPM'  => 'Teknik Pemesinan (Mesin)',
     'TAV'  => 'Teknik Audio Video (Elektronika)',
-    'TBSM' => 'TSM (Otomotif)',
+    'TBSM' => 'TSM (Otomotif Motor)',
     'RPL'  => 'Rekayasa Perangkat Lunak (Komputer)',
   ];
   $steps = [

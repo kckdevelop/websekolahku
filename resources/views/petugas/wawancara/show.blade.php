@@ -247,10 +247,10 @@
               <select name="diterima_di_jurusan" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-sm text-slate-800 bg-white">
                 <option value="">-- Pilih Jurusan --</option>
                 @foreach([
-                  'TKR' => 'Teknik Kendaraan Ringan (Otomotif)',
+                  'TKR' => 'TKR (Otomotif Mobil)',
                   'TPM' => 'Teknik Pemesinan (Mesin)',
                   'TAV' => 'Teknik Audio Video (Elektronika)',
-                  'TBSM' => 'TSM (Otomotif)',
+                  'TBSM' => 'TSM (Otomotif Motor)',
                   'RPL' => 'Rekayasa Perangkat Lunak (Komputer)'
                 ] as $code => $name)
                   <option value="{{ $code }}" {{ old('diterima_di_jurusan', $pendaftaran->diterima_di_jurusan ?? $pendaftaran->pil1) === $code ? 'selected' : '' }}>{{ $name }}</option>

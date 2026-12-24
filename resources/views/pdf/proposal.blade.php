@@ -402,7 +402,7 @@
             </tr>
             <tr>
                 <td><strong>Katalog Jurusan Interaktif</strong></td>
-                <td>Menyediakan informasi detail program keahlian (contoh: TKR, TSM (Otomotif), Teknik Pemesinan (Mesin), TAV, RPL) yang berisi poin-poin unggulan, prospek kerja, dan galeri dokumentasi foto kegiatan masing-masing jurusan.</td>
+                <td>Menyediakan informasi detail program keahlian (contoh: TKR (Otomotif Mobil), TSM (Otomotif Motor), Teknik Pemesinan (Mesin), TAV, RPL) yang berisi poin-poin unggulan, prospek kerja, dan galeri dokumentasi foto kegiatan masing-masing jurusan.</td>
             </tr>
             <tr>
                 <td><strong>Galeri Multimedia</strong></td>

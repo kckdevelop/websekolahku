@@ -270,10 +270,10 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           @php
             $jurusans = [
-              'TKR' => 'Teknik Kendaraan Ringan (Otomotif)',
+              'TKR' => 'TKR (Otomotif Mobil)',
               'TPM' => 'Teknik Pemesinan (Mesin)',
               'TAV' => 'Teknik Audio Video (Elektronika)',
-              'TBSM' => 'TSM (Otomotif)',
+              'TBSM' => 'TSM (Otomotif Motor)',
               'RPL' => 'Rekayasa Perangkat Lunak (Komputer)'
             ];
           @endphp

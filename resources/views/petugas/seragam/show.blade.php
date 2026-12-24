@@ -19,7 +19,7 @@
   {{-- Info Siswa (jika dari PPDB) --}}
   @if($pendaftaran)
   <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 text-xs">
       <div>
         <span class="text-slate-400 block">No. Pendaftaran</span>
         <span class="font-mono font-bold text-blue-600 text-sm">{{ $pendaftaran->no_daftar }}</span>
@@ -36,6 +36,16 @@
         <span class="text-slate-400 block">No. HP / Asal Sekolah</span>
         <span class="font-semibold text-slate-700">{{ $pendaftaran->no_hp ?? $pendaftaran->no_hp_ortu ?? '-' }}</span>
         <span class="block text-slate-400 text-xxs">{{ $pendaftaran->asal_sekolah }}</span>
+      </div>
+      <div>
+        <span class="text-slate-400 block">Ukuran Seragam (Kesehatan)</span>
+        @if($pendaftaran->ukuran_seragam)
+          <span class="inline-flex items-center gap-1 mt-0.5 px-2.5 py-0.5 rounded-lg bg-teal-100 text-teal-800 font-extrabold text-sm">
+            <i class="fas fa-ruler text-xs"></i> {{ $pendaftaran->ukuran_seragam }}
+          </span>
+        @else
+          <span class="font-semibold text-slate-400">Belum diisi</span>
+        @endif
       </div>
     </div>
   </div>
@@ -218,11 +228,12 @@
 
           <input type="hidden" name="pendaftaran_id" id="input-pendaftaran-id" value="{{ old('pendaftaran_id') }}">
 
-          <div id="selected-pendaftar-banner" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs flex items-center justify-between gap-2">
+          <div id="selected-pendaftar-banner" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 text-emerald-800">
               <i class="fas fa-check-circle text-emerald-600"></i>
               <span>Data pendaftar ditemukan &amp; dipilih. Silakan lanjutkan pengisian rincian pesanan di bawah.</span>
             </div>
+            <span id="selected-pendaftar-ukuran" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-teal-600 text-white font-bold text-xxs"></span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -315,6 +326,76 @@
 
 <script>
 let rowIndex = 0;
+let priorityUkuran = @json(trim((string) ($pendaftaran?->ukuran_seragam ?? '')));
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function normalizeUkuran(u) {
+  const val = String(u || '').trim().toUpperCase();
+  const aliases = {
+    '2XL': 'XXL',
+    '3XL': 'XXXL',
+    '4XL': 'XXXXL',
+    '5XL': 'XXXXXL',
+    '6XL': 'XXXXXXL',
+  };
+  return aliases[val] || val;
+}
+
+function buildUkuranOptionsHtml(ukuranList, priority) {
+  const p = String(priority || '').trim();
+  if (!p) {
+    return ukuranList.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+  }
+
+  const pNorm = normalizeUkuran(p);
+  let matchedIdx = ukuranList.findIndex(u => String(u).trim().toLowerCase() === p.toLowerCase());
+  if (matchedIdx === -1) {
+    matchedIdx = ukuranList.findIndex(u => normalizeUkuran(u) === pNorm);
+  }
+
+  const options = [];
+  if (matchedIdx !== -1) {
+    const matchedVal = ukuranList[matchedIdx];
+    options.push(`<option value="${escapeHtml(matchedVal)}" selected>${escapeHtml(matchedVal)} ★ (Prioritas Kesehatan)</option>`);
+    ukuranList.forEach((u, i) => {
+      if (i !== matchedIdx) {
+        options.push(`<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`);
+      }
+    });
+  } else {
+    options.push(`<option value="${escapeHtml(p)}" selected>${escapeHtml(p)} ★ (Prioritas Kesehatan)</option>`);
+    ukuranList.forEach(u => {
+      options.push(`<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`);
+    });
+  }
+
+  return options.join('');
+}
+
+function applyPriorityUkuranToCart() {
+  const isJumbo = priorityUkuran.toLowerCase() === 'jumbo';
+  document.querySelectorAll('#cart-tbody tr.order-row').forEach(row => {
+    const ukuranSel = row.querySelector('.ukuran-select');
+    if (ukuranSel && ukuranSel.dataset.ukuranList) {
+      const list = JSON.parse(ukuranSel.dataset.ukuranList);
+      ukuranSel.innerHTML = buildUkuranOptionsHtml(list, priorityUkuran);
+    }
+    const varianSel = row.querySelector('.varian-select');
+    if (varianSel && isJumbo) {
+      varianSel.value = 'jumbo';
+      recalcRow(varianSel);
+    }
+  });
+  recalcTotals();
+}
 
 function formatRupiah(num) {
   return 'Rp ' + Number(num).toLocaleString('id-ID');
@@ -334,24 +415,27 @@ function addOrderItem(item, ukuranList) {
   const idx = rowIndex++;
   const hasJumbo = item.harga_jumbo !== null && Number(item.harga_jumbo) > 0;
   const hasUkuran = Boolean(item.punya_ukuran) && Array.isArray(ukuranList) && ukuranList.length > 0;
+  const isPriorityJumbo = priorityUkuran.toLowerCase() === 'jumbo';
+  const initialUnitPrice = (hasJumbo && isPriorityJumbo) ? item.harga_jumbo : item.harga_standar;
 
   let varianHtml = '<span class="text-slate-400 text-xxs">Standar</span>';
   if (hasJumbo) {
     varianHtml = `
       <select name="items[${idx}][varian]" onchange="recalcRow(this)"
               class="varian-select px-2 py-1 border border-slate-200 rounded-lg bg-white text-xs font-semibold text-slate-700">
-        <option value="standar" data-harga="${item.harga_standar}">Standar (${formatRupiah(item.harga_standar)})</option>
-        <option value="jumbo" data-harga="${item.harga_jumbo}">Jumbo (${formatRupiah(item.harga_jumbo)})</option>
+        <option value="standar" data-harga="${item.harga_standar}" ${!isPriorityJumbo ? 'selected' : ''}>Standar (${formatRupiah(item.harga_standar)})</option>
+        <option value="jumbo" data-harga="${item.harga_jumbo}" ${isPriorityJumbo ? 'selected' : ''}>Jumbo (${formatRupiah(item.harga_jumbo)})</option>
       </select>
     `;
   }
 
   let ukuranHtml = '<span class="text-slate-300">-</span>';
   if (hasUkuran) {
-    const opts = ukuranList.map(u => `<option value="${u}">${u}</option>`).join('');
+    const opts = buildUkuranOptionsHtml(ukuranList, priorityUkuran);
     ukuranHtml = `
       <select name="items[${idx}][ukuran]" required
-              class="px-2 py-1 border border-teal-200 rounded-lg bg-teal-50/50 text-xs font-bold text-teal-800">
+              data-ukuran-list="${escapeHtml(JSON.stringify(ukuranList))}"
+              class="ukuran-select px-2 py-1 border border-teal-200 rounded-lg bg-teal-50/50 text-xs font-bold text-teal-800">
         ${opts}
       </select>
     `;
@@ -365,7 +449,7 @@ function addOrderItem(item, ukuranList) {
     <td class="py-2.5 px-3">
       <input type="hidden" name="items[${idx}][seragam_item_id]" value="${item.id}">
       <span class="font-bold text-slate-800 block">${item.nama}${wajibBadge}</span>
-      <span class="text-xxs text-slate-400 unit-price-label">${formatRupiah(item.harga_standar)}</span>
+      <span class="text-xxs text-slate-400 unit-price-label">${formatRupiah(initialUnitPrice)}</span>
     </td>
     <td class="py-2.5 px-2">${varianHtml}</td>
     <td class="py-2.5 px-2">${ukuranHtml}</td>
@@ -374,7 +458,7 @@ function addOrderItem(item, ukuranList) {
              oninput="recalcTotals()"
              class="qty-input w-14 px-2 py-1 text-center border border-slate-200 rounded-lg font-bold text-slate-800">
     </td>
-    <td class="py-2.5 px-3 text-right font-bold text-teal-700 subtotal-cell">${formatRupiah(item.harga_standar)}</td>
+    <td class="py-2.5 px-3 text-right font-bold text-teal-700 subtotal-cell">${formatRupiah(initialUnitPrice)}</td>
     <td class="py-2.5 px-2 text-center">
       <button type="button" onclick="removeOrderRow(this)" class="text-rose-500 hover:text-rose-700 p-1">
         <i class="fas fa-times"></i>
@@ -505,6 +589,18 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('btn-reset-pemesan').classList.remove('hidden');
     resultsBox.classList.add('hidden');
 
+    priorityUkuran = (p.ukuran_seragam || '').trim();
+    const ukuranBadge = document.getElementById('selected-pendaftar-ukuran');
+    if (ukuranBadge) {
+      if (priorityUkuran) {
+        ukuranBadge.innerHTML = `<i class="fas fa-ruler"></i> Ukuran Kesehatan: ${escapeHtml(priorityUkuran)}`;
+        ukuranBadge.classList.remove('hidden');
+      } else {
+        ukuranBadge.classList.add('hidden');
+      }
+    }
+    applyPriorityUkuranToCart();
+
     const cartEl = document.getElementById('cart-tbody');
     if (cartEl) {
       cartEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -519,6 +615,10 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('input-no-hp').value = '';
     document.getElementById('selected-pendaftar-banner').classList.add('hidden');
     document.getElementById('btn-reset-pemesan').classList.add('hidden');
+    const ukuranBadge = document.getElementById('selected-pendaftar-ukuran');
+    if (ukuranBadge) ukuranBadge.classList.add('hidden');
+    priorityUkuran = '';
+    applyPriorityUkuranToCart();
     if (searchPendaftarInput) {
       searchPendaftarInput.value = '';
       searchPendaftarInput.focus();

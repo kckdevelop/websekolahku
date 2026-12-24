@@ -98,8 +98,9 @@ class PetugasSeragamController extends Controller
                     'no_daftar'    => $p->no_daftar,
                     'nama_lengkap' => $p->nama_lengkap,
                     'jurusan'      => $p->diterima_di_jurusan ?? $p->pilihan_jurusan_1 ?? '',
-                    'no_hp'        => $p->no_hp ?? $p->no_hp_ortu ?? '',
-                    'asal_sekolah' => $p->asal_sekolah ?? '',
+                    'no_hp'          => $p->no_hp ?? $p->no_hp_ortu ?? '',
+                    'asal_sekolah'   => $p->asal_sekolah ?? '',
+                    'ukuran_seragam' => $p->ukuran_seragam ?? '',
                 ];
             });
 

@@ -119,5 +119,32 @@ class SeragamLoketTest extends TestCase
             ->assertStatus(200)
             ->assertSee($pesanan->kode_pemesanan);
     }
+
+    public function test_ukuran_seragam_kesehatan_menjadi_prioritas_di_pemesanan(): void
+    {
+        $user = User::where('email', 'seragam@smkmuh1bantul.sch.id')->first();
+
+        $pendaftaran = Pendaftaran::create([
+            'no_daftar' => 'TEST-SRG-KES-01',
+            'nama_lengkap' => 'Siti Aminah',
+            'pilihan_jurusan_1' => 'AKL',
+            'ukuran_seragam' => '2XL',
+            'verified_at' => now(),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('petugas.seragam.show', $pendaftaran->id))
+            ->assertStatus(200)
+            ->assertSee('Ukuran Seragam (Kesehatan)')
+            ->assertSee('2XL');
+
+        $this->actingAs($user)
+            ->getJson(route('petugas.seragam.cari-pendaftar', ['q' => 'TEST-SRG-KES-01']))
+            ->assertStatus(200)
+            ->assertJsonFragment([
+                'no_daftar' => 'TEST-SRG-KES-01',
+                'ukuran_seragam' => '2XL',
+            ]);
+    }
 }
 

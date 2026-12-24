@@ -42,7 +42,7 @@
     <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-center gap-3 flex-wrap">
         <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-          <i class="fas fa-comments text-purple-600"></i> Data Wawancara &amp; Gaya Belajar
+          <i class="fas fa-comments text-purple-600"></i> Data Hasil Input Wawancara
         </h2>
         <button type="button" onclick="openTambahWawancaraModal()"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
@@ -50,11 +50,11 @@
         </button>
       </div>
       <div class="flex gap-2 flex-wrap items-center">
-        {{-- Filter Status --}}
+        {{-- Filter Status Kelulusan --}}
         <select id="ajax-filter" class="text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-300 bg-white text-slate-600">
           <option value="">Semua Status</option>
-          <option value="belum" {{ request('filter') === 'belum' ? 'selected' : '' }}>Belum Wawancara</option>
-          <option value="sudah" {{ request('filter') === 'sudah' ? 'selected' : '' }}>Sudah Wawancara</option>
+          <option value="diterima" {{ request('filter') === 'diterima' ? 'selected' : '' }}>Diterima</option>
+          <option value="ditolak" {{ request('filter') === 'ditolak' ? 'selected' : '' }}>Ditolak</option>
         </select>
         {{-- Search --}}
         <div class="relative">

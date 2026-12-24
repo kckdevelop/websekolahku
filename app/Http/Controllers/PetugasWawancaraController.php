@@ -10,27 +10,22 @@ class PetugasWawancaraController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Pendaftaran::query()
+        $query = Pendaftaran::with('petugasWawancara')
             ->whereNotNull('verified_at')
-            ->whereNotNull('kesehatan_verified_at')
-            ->orderBy('created_at', 'desc');
+            ->whereNotNull('wawancara_verified_at')
+            ->orderBy('wawancara_verified_at', 'desc');
 
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('no_daftar', 'like', "%{$search}%")
-                  ->orWhere('nama_lengkap', 'like', "%{$search}%");
+                  ->orWhere('nama_lengkap', 'like', "%{$search}%")
+                  ->orWhere('asal_sekolah', 'like', "%{$search}%");
             });
         }
 
-        if ($request->filter === 'belum') {
-            $query->where(function($q) {
-                $q->whereNull('gaya_belajar_verified_at')
-                  ->orWhereNull('wawancara_verified_at');
-            });
-        } elseif ($request->filter === 'sudah') {
-            $query->whereNotNull('gaya_belajar_verified_at')
-                  ->whereNotNull('wawancara_verified_at');
+        if (in_array($request->filter, ['diterima', 'ditolak'])) {
+            $query->where('status', $request->filter);
         }
 
         $perPage = $request->input('per_page', 20);
@@ -51,8 +46,6 @@ class PetugasWawancaraController extends Controller
             })
             ->count();
         $totalSudah = Pendaftaran::whereNotNull('verified_at')
-            ->whereNotNull('kesehatan_verified_at')
-            ->whereNotNull('gaya_belajar_verified_at')
             ->whereNotNull('wawancara_verified_at')
             ->count();
 
@@ -62,10 +55,7 @@ class PetugasWawancaraController extends Controller
 
         $calonBelumWawancara = Pendaftaran::query()
             ->whereNotNull('verified_at')
-            ->where(function ($q) {
-                $q->whereNull('gaya_belajar_verified_at')
-                  ->orWhereNull('wawancara_verified_at');
-            })
+            ->whereNull('wawancara_verified_at')
             ->orderBy('created_at', 'desc')
             ->get(['id', 'no_daftar', 'nama_lengkap', 'asal_sekolah', 'kesehatan_verified_at', 'gaya_belajar_verified_at', 'wawancara_verified_at']);
 

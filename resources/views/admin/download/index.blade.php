@@ -101,7 +101,10 @@
 
 /* ========== PREVIEW TABLE ========== */
 .preview-wrap {
-  overflow:auto;
+  width:100%;
+  max-width:100%;
+  overflow-x:auto;
+  overflow-y:auto;
   border-radius:10px;
   border:1px solid rgba(255,255,255,0.07);
   max-height:420px;

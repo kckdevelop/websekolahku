@@ -548,7 +548,7 @@
   </aside>
 
   {{-- ===================== MAIN CONTENT ===================== --}}
-  <div id="main-content" style="flex:1; margin-left:256px; display:flex; flex-direction:column; min-height:100vh;">
+  <div id="main-content" style="flex:1; min-width:0; margin-left:256px; display:flex; flex-direction:column; min-height:100vh;">
 
     {{-- Topbar --}}
     <header style="
@@ -584,7 +584,7 @@
     </header>
 
     {{-- Flash Messages + Content --}}
-    <main style="flex:1; padding:24px;">
+    <main style="flex:1; min-width:0; padding:24px;">
       @if(session('success'))
         <div style="display:flex; align-items:center; gap:12px; background:#f0fdf4; border:1px solid #bbf7d0; color:#16a34a; padding:12px 16px; border-radius:10px; margin-bottom:16px; font-size:14px;">
           <i class="fas fa-check-circle"></i>

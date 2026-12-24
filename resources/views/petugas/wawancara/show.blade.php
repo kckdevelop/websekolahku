@@ -117,6 +117,19 @@
         </div>
       @endif
 
+      @if($errors->any())
+        <div class="mx-6 mt-4 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs space-y-1">
+          <div class="font-bold flex items-center gap-2">
+            <i class="fas fa-exclamation-circle"></i> Mohon periksa kembali isian formulir:
+          </div>
+          <ul class="list-disc list-inside space-y-0.5">
+            @foreach($errors->all() as $error)
+              <li>{{ $error }}</li>
+            @endforeach
+          </ul>
+        </div>
+      @endif
+
       <form method="POST" action="{{ route('petugas.wawancara.update', $pendaftaran->id) }}" class="p-6 space-y-6">
         @csrf @method('PUT')
 
@@ -184,32 +197,275 @@
           </div>
         </div>
 
-        {{-- Section II: Wawancara --}}
+        {{-- Section II: Minat Bakat (Wawancara) --}}
+        @php
+          $wd = $pendaftaran->wawancara_detail ?? [];
+          $sumberInfo = old('sumber_informasi', $wd['sumber_informasi'] ?? []);
+          $sumberLainnya = old('sumber_informasi_lainnya', $wd['sumber_informasi_lainnya'] ?? '');
+
+          $btaqStatus = old('btaq_status', $wd['btaq_iqro']['status'] ?? '');
+          $btaqKolom = old('btaq_kolom', $wd['btaq_iqro']['kolom'] ?? '');
+          $btaqCatatan = old('btaq_catatan', $wd['btaq_iqro']['catatan'] ?? '');
+
+          $sholatStatus = old('bacaan_sholat_status', $wd['bacaan_sholat']['status'] ?? '');
+          $sholatTarjih = old('bacaan_sholat_tarjih', $wd['bacaan_sholat']['sesuai_tarjih'] ?? '');
+          $sholatLancar = old('bacaan_sholat_lancar', $wd['bacaan_sholat']['lancar'] ?? '');
+          $sholatCatatan = old('bacaan_sholat_catatan', $wd['bacaan_sholat']['catatan'] ?? '');
+
+          $nonAkadStatus = old('prestasi_non_akademik_status', $wd['prestasi_non_akademik']['status'] ?? '');
+          $nonAkadBidang = old('prestasi_non_akademik_bidang', $wd['prestasi_non_akademik']['bidang'] ?? []);
+          $nonAkadCatatan = old('prestasi_non_akademik_catatan', $wd['prestasi_non_akademik']['catatan'] ?? '');
+
+          $kerapihanStatus = old('kerapihan_status', $wd['kerapihan_penampilan']['status'] ?? '');
+          $kerapihanAspek = old('kerapihan_aspek', $wd['kerapihan_penampilan']['aspek'] ?? []);
+          $kerapihanCatatan = old('kerapihan_catatan', $wd['kerapihan_penampilan']['catatan'] ?? '');
+
+          $motivasiStatus = old('motivasi_status', $wd['motivasi_smk']['status'] ?? '');
+          $motivasiCatatan = old('motivasi_catatan', $wd['motivasi_smk']['catatan'] ?? '');
+
+          $akadStatus = old('prestasi_akademik_status', $wd['prestasi_akademik']['status'] ?? '');
+          $akadCatatan = old('prestasi_akademik_catatan', $wd['prestasi_akademik']['catatan'] ?? '');
+        @endphp
+
         <div class="space-y-4">
           <h5 class="text-xs font-bold text-purple-700 uppercase tracking-wider pb-1.5 border-b border-slate-100">
-            II. Wawancara Keagamaan &amp; Kepribadian
+            II. Minat Bakat (Wawancara)
           </h5>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Kemampuan Baca Tulis Al-Qur'an <span class="text-red-500">*</span></label>
-              <input type="text" name="wawancara_baca_tulis_alquran" required value="{{ old('wawancara_baca_tulis_alquran', $pendaftaran->wawancara_baca_tulis_alquran) }}"
-                     placeholder="Contoh: Lancar / Iqra / Belum bisa"
-                     class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-sm text-slate-800">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Kedisiplinan Sholat 5 Waktu <span class="text-red-500">*</span></label>
-              <input type="text" name="wawancara_solat_fardhu" required value="{{ old('wawancara_solat_fardhu', $pendaftaran->wawancara_solat_fardhu) }}"
-                     placeholder="Contoh: Rajin / Kadang-kadang / Jarang"
-                     class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-sm text-slate-800">
-            </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold uppercase text-xxs tracking-wider">
+                  <th class="py-3 px-3 w-10 text-center border-r border-slate-200">No</th>
+                  <th class="py-3 px-4 border-r border-slate-200 min-w-[220px]">Minat Bakat (Wawancara)</th>
+                  <th class="py-3 px-3 w-16 text-center border-r border-slate-200">Ya</th>
+                  <th class="py-3 px-3 w-16 text-center border-r border-slate-200">Tidak</th>
+                  <th class="py-3 px-4 min-w-[240px]">Catatan / Keterangan</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-700">
+                {{-- 1. Informasi SMK MUSABA dari mana... --}}
+                <tr class="hover:bg-slate-50/40">
+                  <td class="py-3 px-3 text-center font-bold text-slate-500 border-r border-slate-200">1</td>
+                  <td class="py-3 px-4 font-semibold border-r border-slate-200">
+                    Informasi SMK MUSABA dari mana...
+                  </td>
+                  <td colspan="3" class="py-3 px-4">
+                    <div class="flex flex-wrap items-center gap-3">
+                      @foreach(['Promosi', 'Teman', 'Orang Tua', 'Lainnya'] as $sumber)
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                          <input type="checkbox" name="sumber_informasi[]" value="{{ $sumber }}"
+                                 {{ in_array($sumber, (array) $sumberInfo) ? 'checked' : '' }}
+                                 class="w-4 h-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500">
+                          <span class="font-medium text-slate-700">{{ $sumber }}</span>
+                        </label>
+                      @endforeach
+                      <input type="text" name="sumber_informasi_lainnya" value="{{ $sumberLainnya }}"
+                             placeholder="Lainnya (sebutkan)..."
+                             class="flex-1 min-w-[160px] px-3 py-1.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-xs">
+                    </div>
+                  </td>
+                </tr>
+
+                {{-- 2. Tes BTAQ-IQRO' --}}
+                <tr class="hover:bg-slate-50/40">
+                  <td class="py-3 px-3 text-center font-bold text-slate-500 border-r border-slate-200">2</td>
+                  <td class="py-3 px-4 border-r border-slate-200">
+                    <span class="font-semibold block">Tes BTAQ-IQRO' <span class="text-red-500">*</span></span>
+                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span class="text-xxs font-bold text-slate-500 mr-1">Kolom:</span>
+                      @for($k = 1; $k <= 6; $k++)
+                        <label class="inline-flex items-center justify-center cursor-pointer">
+                          <input type="radio" name="btaq_kolom" value="{{ $k }}"
+                                 {{ (string) $btaqKolom === (string) $k ? 'checked' : '' }}
+                                 class="peer sr-only">
+                          <span class="w-6 h-6 rounded-full border border-slate-300 text-xxs font-bold flex items-center justify-center text-slate-600 peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600 transition">
+                            {{ $k }}
+                          </span>
+                        </label>
+                      @endfor
+                    </div>
+                  </td>
+                  <td class="py-3 px-3 text-center border-r border-slate-200">
+                    <input type="radio" name="btaq_status" value="ya" required
+                           {{ $btaqStatus === 'ya' ? 'checked' : '' }}
+                           class="w-4 h-4 text-purple-600 border-slate-300 focus:ring-purple-500 cursor-pointer">
+                  </td>
+                  <td class="py-3 px-3 text-center border-r border-slate-200">
+                    <input type="radio" name="btaq_status" value="tidak" required
+                           {{ $btaqStatus === 'tidak' ? 'checked' : '' }}
+                           class="w-4 h-4 text-purple-600 border-slate-300 focus:ring-purple-500 cursor-pointer">
+                  </td>
+                  <td class="py-3 px-4">
+                    <input type="text" name="btaq_catatan" value="{{ $btaqCatatan }}"
+                           placeholder="Catatan Tes BTAQ-IQRO'..."
+                           class="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-xs">
+                  </td>
+                </tr>
+
+                {{-- 3. Bacaan sholat --}}
+                <tr class="hover:bg-slate-50/40">
+                  <td class="py-3 px-3 text-center font-bold text-slate-500 border-r border-slate-200">3</td>
+                  <td class="py-3 px-4 border-r border-slate-200">
+                    <span class="font-semibold block">Bacaan sholat <span class="text-red-500">*</span></span>
+                    <div class="mt-2 space-y-1.5 text-xxs">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-semibold text-slate-500 w-24">Sesuai Tarjih <span class="text-red-500">*</span>:</span>
+                        <label class="inline-flex items-center gap-1 cursor-pointer">
+                          <input type="radio" name="bacaan_sholat_tarjih" value="ya" required {{ $sholatTarjih === 'ya' ? 'checked' : '' }} class="text-purple-600">
+                          <span>Ya</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1 cursor-pointer">
+                          <input type="radio" name="bacaan_sholat_tarjih" value="tidak" required {{ $sholatTarjih === 'tidak' ? 'checked' : '' }} class="text-purple-600">
+                          <span>Tidak</span>
+                        </label>
+                      </div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-semibold text-slate-500 w-24">Lancar <span class="text-red-500">*</span>:</span>
+                        <label class="inline-flex items-center gap-1 cursor-pointer">
+                          <input type="radio" name="bacaan_sholat_lancar" value="ya" required {{ $sholatLancar === 'ya' ? 'checked' : '' }} class="text-purple-600">
+                          <span>Ya</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1 cursor-pointer">
+                          <input type="radio" name="bacaan_sholat_lancar" value="tidak" required {{ $sholatLancar === 'tidak' ? 'checked' : '' }} class="text-purple-600">
+                          <span>Tidak</span>
+                        </label>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3 px-3 text-center border-r border-slate-200">
+                    <input type="radio" name="bacaan_sholat_status" value="ya" required
+                           {{ $sholatStatus === 'ya' ? 'checked' : '' }}
+                           class="w-4 h-4 text-purple-600 border-slate-300 focus:ring-purple-500 cursor-pointer">
+                  </td>
+                  <td class="py-3 px-3 text-center border-r border-slate-200">
+                    <input type="radio" name="bacaan_sholat_status" value="tidak" required
+                           {{ $sholatStatus === 'tidak' ? 'checked' : '' }}
+                           class="w-4 h-4 text-purple-600 border-slate-300 focus:ring-purple-500 cursor-pointer">
+                  </td>
+                  <td class="py-3 px-4">
+                    <input type="text" name="bacaan_sholat_catatan" value="{{ $sholatCatatan }}"
+                           placeholder="Catatan bacaan sholat..."
+                           class="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-xs">
+                  </td>
+                </tr>
+
+                {{-- 4. Prestasi non akademik --}}
+                <tr class="hover:bg-slate-50/40">
+                  <td class="py-3 px-3 text-center font-bold text-slate-500 border-r border-slate-200">4</td>
+                  <td class="py-3 px-4 border-r border-slate-200">
+                    <span class="font-semibold block">Prestasi non akademik <span class="text-red-500">*</span></span>
+                    <div class="mt-1.5 flex flex-wrap gap-2.5 text-xxs">
+                      @foreach(['Seni' => 'a. Seni', 'Olahraga' => 'b. Olahraga', 'Agama' => 'c. Agama'] as $val => $label)
+                        <label class="inline-flex items-center gap-1 cursor-pointer">
+                          <input type="checkbox" name="prestasi_non_akademik_bidang[]" value="{{ $val }}"
+                                 {{ in_array($val, (array) $nonAkadBidang) ? 'checked' : '' }}
+                                 class="w-3.5 h-3.5 rounded border-slate-300 text-purple-600">
+                          <span>{{ $label }}</span>
+                        </label>
+                      @endforeach
+                    </div>
+                  </td>
+                  <td class="py-3 px-3 text-center border-r border-slate-200">
+                    <input type="radio" name="prestasi_non_akademik_status" value="ya" required
+                           {{ $nonAkadStatus === 'ya' ? 'checked' : '' }}
+                           class="w-4 h-4 text-purple-600 border-slate-300 focus:ring-purple-500 cursor-pointer">
+                  </td>
+                  <td class="py-3 px-3 text-center border-r border-slate-200">
+                    <input type="radio" name="prestasi_non_akademik_status" value="tidak" required
+                           {{ $nonAkadStatus === 'tidak' ? 'checked' : '' }}
+                           class="w-4 h-4 text-purple-600 border-slate-300 focus:ring-purple-500 cursor-pointer">
+                  </td>
+                  <td class="py-3 px-4">
+                    <input type="text" name="prestasi_non_akademik_catatan" value="{{ $nonAkadCatatan }}"
+                           placeholder="Catatan prestasi non akademik..."
+                           class="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-xs">
+                  </td>
+                </tr>
+
+                {{-- 5. Kerapihan dan penampilan --}}
+                <tr class="hover:bg-slate-50/40">
+                  <td class="py-3 px-3 text-center font-bold text-slate-500 border-r border-slate-200">5</td>
+                  <td class="py-3 px-4 border-r border-slate-200">
+                    <span class="font-semibold block">Kerapihan dan penampilan <span class="text-red-500">*</span></span>
+                    <div class="mt-1.5 flex flex-wrap gap-3 text-xxs">
+                      @foreach(['Rambut' => 'a. Rambut', 'Pakaian' => 'b. Pakaian'] as $val => $label)
+                        <label class="inline-flex items-center gap-1 cursor-pointer">
+                          <input type="checkbox" name="kerapihan_aspek[]" value="{{ $val }}"
+                                 {{ in_array($val, (array) $kerapihanAspek) ? 'checked' : '' }}
+                                 class="w-3.5 h-3.5 rounded border-slate-300 text-purple-600">
+                          <span>{{ $label }}</span>
+                        </label>
+                      @endforeach
+                    </div>
+                  </td>
+                  <td class="py-3 px-3 text-center border-r border-slate-200">
+                    <input type="radio" name="kerapihan_status" value="ya" required
+                           {{ $kerapihanStatus === 'ya' ? 'checked' : '' }}
+                           class="w-4 h-4 text-purple-600 border-slate-300 focus:ring-purple-500 cursor-pointer">
+                  </td>
+                  <td class="py-3 px-3 text-center border-r border-slate-200">
+                    <input type="radio" name="kerapihan_status" value="tidak" required
+                           {{ $kerapihanStatus === 'tidak' ? 'checked' : '' }}
+                           class="w-4 h-4 text-purple-600 border-slate-300 focus:ring-purple-500 cursor-pointer">
+                  </td>
+                  <td class="py-3 px-4">
+                    <input type="text" name="kerapihan_catatan" value="{{ $kerapihanCatatan }}"
+                           placeholder="Catatan kerapihan & penampilan..."
+                           class="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-xs">
+                  </td>
+                </tr>
+
+                {{-- 6. Motivasi masuk ke SMK --}}
+                <tr class="hover:bg-slate-50/40">
+                  <td class="py-3 px-3 text-center font-bold text-slate-500 border-r border-slate-200">6</td>
+                  <td class="py-3 px-4 font-semibold border-r border-slate-200">
+                    Motivasi masuk ke SMK <span class="text-red-500">*</span>
+                  </td>
+                  <td class="py-3 px-3 text-center border-r border-slate-200">
+                    <input type="radio" name="motivasi_status" value="ya" required
+                           {{ $motivasiStatus === 'ya' ? 'checked' : '' }}
+                           class="w-4 h-4 text-purple-600 border-slate-300 focus:ring-purple-500 cursor-pointer">
+                  </td>
+                  <td class="py-3 px-3 text-center border-r border-slate-200">
+                    <input type="radio" name="motivasi_status" value="tidak" required
+                           {{ $motivasiStatus === 'tidak' ? 'checked' : '' }}
+                           class="w-4 h-4 text-purple-600 border-slate-300 focus:ring-purple-500 cursor-pointer">
+                  </td>
+                  <td class="py-3 px-4">
+                    <input type="text" name="motivasi_catatan" value="{{ $motivasiCatatan }}"
+                           placeholder="Catatan motivasi masuk SMK..."
+                           class="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-xs">
+                  </td>
+                </tr>
+
+                {{-- 7. Prestasi akademik [ adanya Sertifikat ] --}}
+                <tr class="hover:bg-slate-50/40">
+                  <td class="py-3 px-3 text-center font-bold text-slate-500 border-r border-slate-200">7</td>
+                  <td class="py-3 px-4 font-semibold border-r border-slate-200">
+                    Prestasi akademik <span class="text-slate-500 font-normal">[ adanya Sertifikat ]</span> <span class="text-red-500">*</span>
+                  </td>
+                  <td class="py-3 px-3 text-center border-r border-slate-200">
+                    <input type="radio" name="prestasi_akademik_status" value="ya" required
+                           {{ $akadStatus === 'ya' ? 'checked' : '' }}
+                           class="w-4 h-4 text-purple-600 border-slate-300 focus:ring-purple-500 cursor-pointer">
+                  </td>
+                  <td class="py-3 px-3 text-center border-r border-slate-200">
+                    <input type="radio" name="prestasi_akademik_status" value="tidak" required
+                           {{ $akadStatus === 'tidak' ? 'checked' : '' }}
+                           class="w-4 h-4 text-purple-600 border-slate-300 focus:ring-purple-500 cursor-pointer">
+                  </td>
+                  <td class="py-3 px-4">
+                    <input type="text" name="prestasi_akademik_catatan" value="{{ $akadCatatan }}"
+                           placeholder="Catatan prestasi akademik / sertifikat..."
+                           class="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-xs">
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Hasil Pengamatan Kepribadian / Sikap <span class="text-red-500">*</span></label>
-              <input type="text" name="wawancara_kepribadian" required value="{{ old('wawancara_kepribadian', $pendaftaran->wawancara_kepribadian) }}"
-                     placeholder="Contoh: Sopan, Santun, Percaya diri, Pemalu"
-                     class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-sm text-slate-800">
-            </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Pewawancara <span class="text-red-500">*</span></label>
               <select name="petugas_wawancara_id" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-sm text-slate-800 bg-white">
@@ -221,11 +477,11 @@
                 @endforeach
               </select>
             </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Wawancara Khusus</label>
-            <textarea name="wawancara_catatan" rows="3" placeholder="Catatan khusus kesepakatan orang tua, komitmen kepatuhan tata tertib sekolah, dll..."
-                      class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-sm text-slate-800 resize-none">{{ old('wawancara_catatan', $pendaftaran->wawancara_catatan) }}</textarea>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Wawancara Khusus</label>
+              <textarea name="wawancara_catatan" rows="2" placeholder="Catatan khusus kesepakatan orang tua, komitmen kepatuhan tata tertib sekolah, dll..."
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-500 outline-none text-sm text-slate-800 resize-none">{{ old('wawancara_catatan', $pendaftaran->wawancara_catatan) }}</textarea>
+            </div>
           </div>
         </div>
 

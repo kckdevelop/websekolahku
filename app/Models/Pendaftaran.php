@@ -100,6 +100,7 @@ class Pendaftaran extends Model
         'wawancara_solat_fardhu',
         'wawancara_kepribadian',
         'wawancara_catatan',
+        'wawancara_detail',
         'wawancara_petugas',
         'wawancara_verified_at',
 
@@ -139,6 +140,7 @@ class Pendaftaran extends Model
         'matematika_jawaban'       => 'array',
         'matematika_verified_at'   => 'datetime',
         'wawancara_verified_at'    => 'datetime',
+        'wawancara_detail'         => 'array',
         'biaya_verified_at'        => 'datetime',
         'pembayaran_verified_at'   => 'datetime',
         'wa_grup_sent_at'          => 'datetime',

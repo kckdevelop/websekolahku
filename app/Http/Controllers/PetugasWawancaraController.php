@@ -94,19 +94,17 @@ class PetugasWawancaraController extends Controller
             'btaq_kolom'                   => 'nullable|in:1,2,3,4,5,6',
             'btaq_catatan'                 => 'nullable|string|max:500',
 
-            'bacaan_sholat_status'         => 'required|in:ya,tidak',
             'bacaan_sholat_tarjih'         => 'required|in:ya,tidak',
             'bacaan_sholat_lancar'         => 'required|in:ya,tidak',
             'bacaan_sholat_catatan'        => 'nullable|string|max:500',
 
-            'prestasi_non_akademik_status'  => 'required|in:ya,tidak',
-            'prestasi_non_akademik_bidang'  => 'nullable|array',
-            'prestasi_non_akademik_bidang.*'=> 'string|in:Seni,Olahraga,Agama',
-            'prestasi_non_akademik_catatan' => 'nullable|string|max:500',
+            'prestasi_non_akademik_seni'     => 'required|in:ya,tidak',
+            'prestasi_non_akademik_olahraga' => 'required|in:ya,tidak',
+            'prestasi_non_akademik_agama'    => 'required|in:ya,tidak',
+            'prestasi_non_akademik_catatan'  => 'nullable|string|max:500',
 
-            'kerapihan_status'             => 'required|in:ya,tidak',
-            'kerapihan_aspek'              => 'nullable|array',
-            'kerapihan_aspek.*'            => 'string|in:Rambut,Pakaian',
+            'kerapihan_rambut'             => 'required|in:ya,tidak',
+            'kerapihan_pakaian'            => 'required|in:ya,tidak',
             'kerapihan_catatan'            => 'nullable|string|max:500',
 
             'motivasi_status'              => 'required|in:ya,tidak',
@@ -129,12 +127,14 @@ class PetugasWawancaraController extends Controller
         ], [
             'petugas_wawancara_id.required'         => 'Petugas pewawancara wajib dipilih.',
             'petugas_wawancara_id.exists'           => 'Petugas pewawancara tidak valid.',
-            'btaq_status.required'                  => 'Hasil Tes BTAQ-IQRO\' wajib dipilih (Ya/Tidak).',
-            'bacaan_sholat_status.required'         => 'Status Bacaan Sholat wajib dipilih (Ya/Tidak).',
-            'bacaan_sholat_tarjih.required'         => 'Kesesuaian Tarjih Bacaan Sholat wajib dipilih (Ya/Tidak).',
-            'bacaan_sholat_lancar.required'         => 'Kelancaran Bacaan Sholat wajib dipilih (Ya/Tidak).',
-            'prestasi_non_akademik_status.required' => 'Status Prestasi Non Akademik wajib dipilih (Ya/Tidak).',
-            'kerapihan_status.required'             => 'Status Kerapihan & Penampilan wajib dipilih (Ya/Tidak).',
+            'btaq_status.required'                    => 'Hasil Tes BTAQ-IQRO\' wajib dipilih (Ya/Tidak).',
+            'bacaan_sholat_tarjih.required'           => 'Kesesuaian Tarjih Bacaan Sholat wajib dipilih (Ya/Tidak).',
+            'bacaan_sholat_lancar.required'           => 'Kelancaran Bacaan Sholat wajib dipilih (Ya/Tidak).',
+            'prestasi_non_akademik_seni.required'     => 'Prestasi Non Akademik (Seni) wajib dipilih (Ya/Tidak).',
+            'prestasi_non_akademik_olahraga.required' => 'Prestasi Non Akademik (Olahraga) wajib dipilih (Ya/Tidak).',
+            'prestasi_non_akademik_agama.required'    => 'Prestasi Non Akademik (Agama) wajib dipilih (Ya/Tidak).',
+            'kerapihan_rambut.required'               => 'Kerapihan Rambut wajib dipilih (Ya/Tidak).',
+            'kerapihan_pakaian.required'              => 'Kerapihan Pakaian wajib dipilih (Ya/Tidak).',
             'motivasi_status.required'              => 'Status Motivasi Masuk SMK wajib dipilih (Ya/Tidak).',
             'prestasi_akademik_status.required'     => 'Status Prestasi Akademik wajib dipilih (Ya/Tidak).',
             'biaya_spp.required'                    => 'Nominal SPP wajib diisi.',
@@ -176,19 +176,19 @@ class PetugasWawancaraController extends Controller
                 'catatan' => $request->btaq_catatan,
             ],
             'bacaan_sholat' => [
-                'status'        => $request->bacaan_sholat_status,
                 'sesuai_tarjih' => $request->bacaan_sholat_tarjih,
                 'lancar'        => $request->bacaan_sholat_lancar,
                 'catatan'       => $request->bacaan_sholat_catatan,
             ],
             'prestasi_non_akademik' => [
-                'status'  => $request->prestasi_non_akademik_status,
-                'bidang'  => $request->input('prestasi_non_akademik_bidang', []),
-                'catatan' => $request->prestasi_non_akademik_catatan,
+                'seni'     => $request->prestasi_non_akademik_seni,
+                'olahraga' => $request->prestasi_non_akademik_olahraga,
+                'agama'    => $request->prestasi_non_akademik_agama,
+                'catatan'  => $request->prestasi_non_akademik_catatan,
             ],
             'kerapihan_penampilan' => [
-                'status'  => $request->kerapihan_status,
-                'aspek'   => $request->input('kerapihan_aspek', []),
+                'rambut'  => $request->kerapihan_rambut,
+                'pakaian' => $request->kerapihan_pakaian,
                 'catatan' => $request->kerapihan_catatan,
             ],
             'motivasi_smk' => [
@@ -210,14 +210,11 @@ class PetugasWawancaraController extends Controller
             $btaqSummary .= ' - ' . $request->btaq_catatan;
         }
 
-        $sholatSummary = ($request->bacaan_sholat_status === 'ya' ? 'Ya' : 'Tidak')
-            . ' (Tarjih: ' . ucfirst($request->bacaan_sholat_tarjih)
-            . ', Lancar: ' . ucfirst($request->bacaan_sholat_lancar) . ')';
+        $sholatSummary = 'Tarjih: ' . ucfirst($request->bacaan_sholat_tarjih)
+            . ', Lancar: ' . ucfirst($request->bacaan_sholat_lancar);
 
-        $kerapihanText = 'Kerapihan: ' . ($request->kerapihan_status === 'ya' ? 'Ya' : 'Tidak');
-        if ($request->filled('kerapihan_aspek')) {
-            $kerapihanText .= ' [' . implode(', ', $request->input('kerapihan_aspek', [])) . ']';
-        }
+        $kerapihanText = 'Kerapihan (Rambut: ' . ucfirst($request->kerapihan_rambut)
+            . ', Pakaian: ' . ucfirst($request->kerapihan_pakaian) . ')';
         $motivasiText = 'Motivasi: ' . ($request->motivasi_status === 'ya' ? 'Ya' : 'Tidak');
         $kepribadianSummary = $kerapihanText . ' | ' . $motivasiText;
 

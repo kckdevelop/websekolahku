@@ -60,4 +60,10 @@ class User extends Authenticatable
     {
         return in_array($this->role, ['admin', 'admin_pendaftaran', 'super_admin']);
     }
+
+    /** Loket antrian yang ditugaskan ke user ini */
+    public function antrianLokets()
+    {
+        return $this->hasMany(AntrianLoket::class, 'user_id');
+    }
 }

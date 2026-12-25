@@ -122,10 +122,17 @@
             <p class="font-bold text-sm text-slate-800 truncate mt-0.5">{{ $calon->nama_lengkap }}</p>
             <p class="text-xs text-slate-400 truncate">{{ $calon->asal_sekolah ?? '-' }}</p>
           </div>
-          <a href="{{ route('petugas.wawancara.show', $calon->id) }}"
-             class="flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl transition">
-            <i class="fas fa-arrow-right"></i> Input Wawancara
-          </a>
+          @if($calon->kesehatan_verified_at)
+            <a href="{{ route('petugas.wawancara.show', $calon->id) }}"
+               class="flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl transition">
+              <i class="fas fa-arrow-right"></i> Input Wawancara
+            </a>
+          @else
+            <button type="button" disabled title="Selesaikan tes kesehatan terlebih dahulu"
+                    class="flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 text-slate-400 text-xs font-bold rounded-xl cursor-not-allowed">
+              <i class="fas fa-lock"></i> Input Wawancara
+            </button>
+          @endif
         </div>
       @empty
         <div class="py-12 text-center text-slate-400">

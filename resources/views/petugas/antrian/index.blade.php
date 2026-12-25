@@ -8,32 +8,52 @@
     <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
       <i class="fas fa-exclamation-triangle text-2xl"></i>
     </div>
-    <h3 class="text-lg font-bold text-slate-800 mb-2">Belum Ada Loket Aktif</h3>
-    <p class="text-sm text-slate-500 max-w-md mx-auto">
-      Unit layanan dan loket antrian belum dikonfigurasi. Silakan hubungi Administrator untuk menambahkan Unit &amp; Loket pada halaman Admin Utama.
-    </p>
+    @if($hasAnyActiveLoket ?? false)
+      <h3 class="text-lg font-bold text-slate-800 mb-2">Belum Ada Loket Ditugaskan</h3>
+      <p class="text-sm text-slate-500 max-w-md mx-auto">
+        Anda belum ditugaskan ke loket antrian manapun. Silakan hubungi Administrator untuk mengatur ketugasan loket Anda pada halaman Kelola Antrian Admin.
+      </p>
+    @else
+      <h3 class="text-lg font-bold text-slate-800 mb-2">Belum Ada Loket Aktif</h3>
+      <p class="text-sm text-slate-500 max-w-md mx-auto">
+        Unit layanan dan loket antrian belum dikonfigurasi. Silakan hubungi Administrator untuk menambahkan Unit &amp; Loket pada halaman Admin Utama.
+      </p>
+    @endif
   </div>
 @else
-  {{-- Pilih Loket --}}
+  {{-- Pilih / Info Loket --}}
   <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center flex-shrink-0">
         <i class="fas fa-desktop"></i>
       </div>
       <div>
-        <h2 class="text-sm font-bold text-slate-800">{{ $loket->nama_loket }}</h2>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h2 class="text-sm font-bold text-slate-800">{{ $loket->nama_loket }}</h2>
+          @if($loket->user)
+            <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[11px] font-semibold">
+              <i class="fas fa-user-check mr-1"></i>{{ $loket->user->name }}
+            </span>
+          @endif
+        </div>
         <p class="text-xs text-slate-500">Unit: <span class="font-semibold text-blue-600">{{ $loket->unit->unit }} ({{ $loket->unit->kode_unit }})</span></p>
       </div>
     </div>
 
-    <div class="flex items-center gap-2 flex-wrap">
-      @foreach($lokets as $itemLoket)
-        <a href="{{ route('petugas.antrian.index', ['loket_id' => $itemLoket->id]) }}"
-           class="px-3.5 py-2 rounded-xl text-xs font-semibold transition {{ $loket->id === $itemLoket->id ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-          {{ $itemLoket->nama_loket }} ({{ $itemLoket->unit->kode_unit }})
-        </a>
-      @endforeach
-    </div>
+    @if($lokets->count() > 1)
+      <div class="flex items-center gap-2 flex-wrap">
+        @foreach($lokets as $itemLoket)
+          <a href="{{ route('petugas.antrian.index', ['loket_id' => $itemLoket->id]) }}"
+             class="px-3.5 py-2 rounded-xl text-xs font-semibold transition {{ $loket->id === $itemLoket->id ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+            {{ $itemLoket->nama_loket }} ({{ $itemLoket->unit->kode_unit }})
+          </a>
+        @endforeach
+      </div>
+    @else
+      <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-xl text-xs font-semibold">
+        <i class="fas fa-lock text-[10px]"></i> Sesi Loket Terkunci
+      </span>
+    @endif
   </div>
 
   {{-- Info Antrian Menunggu --}}

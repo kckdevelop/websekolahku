@@ -9,6 +9,7 @@ use App\Models\AntrianRunningText;
 use App\Models\AntrianUnit;
 use App\Models\AntrianVideoSetting;
 use App\Models\GaleriVideo;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -27,7 +28,11 @@ class AdminAntrianController extends Controller
             'panggilans as total_all_count',
         ])->orderBy('id')->get();
 
-        $lokets = AntrianLoket::with('unit')->orderBy('unit_id')->orderBy('id')->get();
+        $lokets = AntrianLoket::with(['unit', 'user'])->orderBy('unit_id')->orderBy('id')->get();
+        $petugasUsers = User::whereIn('role', ['petugas', 'admin_pendaftaran', 'admin', 'super_admin'])
+            ->orderByRaw("CASE WHEN role = 'petugas' THEN 0 ELSE 1 END")
+            ->orderBy('name')
+            ->get();
 
         $runningText = AntrianRunningText::first() ?? new AntrianRunningText(['text' => '', 'is_active' => false]);
         $videos = AntrianVideoSetting::orderBy('id')->get();
@@ -43,6 +48,7 @@ class AdminAntrianController extends Controller
         return view('admin.antrian.index', compact(
             'units',
             'lokets',
+            'petugasUsers',
             'runningText',
             'videos',
             'galeriVideos',
@@ -102,12 +108,14 @@ class AdminAntrianController extends Controller
         $request->validate([
             'unit_id'    => 'required|exists:antrian_units,id',
             'nama_loket' => 'required|string|max:100',
+            'user_id'    => 'nullable|exists:users,id',
             'status'     => ['required', Rule::in(['aktif', 'non-aktif'])],
         ]);
 
         AntrianLoket::create([
             'unit_id'    => $request->unit_id,
             'nama_loket' => $request->nama_loket,
+            'user_id'    => $request->input('user_id') ?: null,
             'status'     => $request->status,
         ]);
 
@@ -122,17 +130,38 @@ class AdminAntrianController extends Controller
         $request->validate([
             'unit_id'    => 'required|exists:antrian_units,id',
             'nama_loket' => 'required|string|max:100',
+            'user_id'    => 'nullable|exists:users,id',
             'status'     => ['required', Rule::in(['aktif', 'non-aktif'])],
         ]);
 
         $loket->update([
             'unit_id'    => $request->unit_id,
             'nama_loket' => $request->nama_loket,
+            'user_id'    => $request->input('user_id') ?: null,
             'status'     => $request->status,
         ]);
 
         return redirect()->route('admin.antrian.index', ['tab' => 'loket'])
             ->with('success', 'Loket berhasil diperbarui.');
+    }
+
+    public function updateKetugasanLoket(Request $request)
+    {
+        $request->validate([
+            'assignments'   => 'nullable|array',
+            'assignments.*' => 'nullable|exists:users,id',
+        ]);
+
+        $assignments = $request->input('assignments', []);
+
+        foreach ($assignments as $loketId => $userId) {
+            AntrianLoket::where('id', (int) $loketId)->update([
+                'user_id' => $userId ? (int) $userId : null,
+            ]);
+        }
+
+        return redirect()->route('admin.antrian.index', ['tab' => 'ketugasan'])
+            ->with('success', 'Pengaturan ketugasan loket berhasil disimpan.');
     }
 
     public function destroyLoket($id)

@@ -25,7 +25,7 @@
       {{-- Sedang Dipanggil --}}
       <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2">
         <span class="text-xs text-slate-500">Dipanggil:</span>
-        <span class="text-base font-extrabold text-slate-900">
+        <span id="widget-called-number" class="text-base font-extrabold text-slate-900">
           {{ $antrianSekarang ? $antrianSekarang->nomor_antrian : '-' }}
         </span>
       </div>
@@ -94,6 +94,7 @@
     const statsUrl = "{{ route('petugas.antrian.waiting-stats', $loket->id) }}";
     const countEl = document.getElementById('widget-waiting-count');
     const nextEl = document.getElementById('widget-waiting-next');
+    const calledEl = document.getElementById('widget-called-number');
     const btnPanggil = document.getElementById('widget-btn-panggil');
 
     async function refreshWidgetWaiting() {
@@ -105,6 +106,7 @@
         const data = await res.json();
 
         if (countEl) countEl.textContent = data.count;
+        if (calledEl) calledEl.textContent = data.called_number || '-';
         if (nextEl) {
           nextEl.textContent = (data.count > 0 && Array.isArray(data.next) && data.next.length > 0)
             ? `(${data.next[0]})`
@@ -126,5 +128,10 @@
     setInterval(refreshWidgetWaiting, 3000);
   })();
 </script>
+@elseif(($hasAnyActiveLoket ?? false) && auth()->user()?->role === 'petugas')
+<div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-4 mb-5 flex items-center gap-3 text-xs">
+  <i class="fas fa-user-clock text-amber-600 text-base"></i>
+  <span>Anda belum ditugaskan ke loket antrian manapun. Hubungi Administrator untuk mengatur ketugasan loket Anda.</span>
+</div>
 @endif
 

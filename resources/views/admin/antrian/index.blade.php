@@ -56,6 +56,10 @@
       class="antrian-tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition {{ $activeTab === 'loket' ? 'bg-orange-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
       <i class="fas fa-desktop mr-1.5"></i> Loket ({{ $lokets->count() }})
     </button>
+    <button type="button" onclick="switchAntrianTab('ketugasan')" id="tab-btn-ketugasan"
+      class="antrian-tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition {{ $activeTab === 'ketugasan' ? 'bg-orange-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+      <i class="fas fa-user-check mr-1.5"></i> Ketugasan Loket
+    </button>
     <button type="button" onclick="switchAntrianTab('reset')" id="tab-btn-reset"
       class="antrian-tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition {{ $activeTab === 'reset' ? 'bg-orange-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
       <i class="fas fa-sync-alt mr-1.5"></i> Reset Antrian
@@ -205,6 +209,15 @@
             class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400">
         </div>
         <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Petugas Bertugas (Opsional)</label>
+          <select name="user_id" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400">
+            <option value="">-- Umum / Belum Ditugaskan --</option>
+            @foreach($petugasUsers as $pu)
+              <option value="{{ $pu->id }}">{{ $pu->name }} ({{ $pu->role }})</option>
+            @endforeach
+          </select>
+        </div>
+        <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
           <select name="status" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400">
             <option value="aktif">Aktif</option>
@@ -228,6 +241,7 @@
             <tr>
               <th class="px-5 py-3">Nama Loket</th>
               <th class="px-5 py-3">Unit Layanan</th>
+              <th class="px-5 py-3">Petugas Bertugas</th>
               <th class="px-5 py-3">Status</th>
               <th class="px-5 py-3 text-right">Aksi</th>
             </tr>
@@ -238,12 +252,21 @@
                 <td class="px-5 py-3 font-semibold text-slate-800">{{ $l->nama_loket }}</td>
                 <td class="px-5 py-3 text-slate-600">{{ $l->unit?->unit ?? '-' }} ({{ $l->unit?->kode_unit ?? '-' }})</td>
                 <td class="px-5 py-3">
+                  @if($l->user)
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-lg">
+                      <i class="fas fa-user text-[10px]"></i> {{ $l->user->name }}
+                    </span>
+                  @else
+                    <span class="text-xs text-slate-400 italic">Umum / Belum ditugaskan</span>
+                  @endif
+                </td>
+                <td class="px-5 py-3">
                   <span class="px-2.5 py-1 text-xs font-semibold rounded-full {{ $l->status === 'aktif' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
                     {{ ucfirst($l->status) }}
                   </span>
                 </td>
                 <td class="px-5 py-3 text-right space-x-1">
-                  <button type="button" onclick="openEditLoket({{ $l->id }}, {{ $l->unit_id }}, '{{ addslashes($l->nama_loket) }}', '{{ $l->status }}')"
+                  <button type="button" onclick="openEditLoket({{ $l->id }}, {{ $l->unit_id }}, '{{ addslashes($l->nama_loket) }}', '{{ $l->status }}', '{{ $l->user_id ?? '' }}')"
                     class="px-2.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-700 rounded-lg text-xs font-semibold">
                     <i class="fas fa-edit"></i>
                   </button>
@@ -258,13 +281,85 @@
               </tr>
             @empty
               <tr>
-                <td colspan="4" class="px-5 py-8 text-center text-slate-400">Belum ada loket pelayanan.</td>
+                <td colspan="5" class="px-5 py-8 text-center text-slate-400">Belum ada loket pelayanan.</td>
               </tr>
             @endforelse
           </tbody>
         </table>
       </div>
     </div>
+  </div>
+</div>
+
+{{-- TAB 2B: KETUGASAN LOKET --}}
+<div id="tab-panel-ketugasan" class="antrian-tab-panel {{ $activeTab === 'ketugasan' ? '' : 'hidden' }}">
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+          <i class="fas fa-user-check text-orange-500"></i> Pengaturan Ketugasan Petugas Loket
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Atur petugas yang bertugas di masing-masing loket agar setiap petugas memiliki sesi loket sendiri dan tidak bentrok.
+        </p>
+      </div>
+    </div>
+
+    <form action="{{ route('admin.antrian.ketugasan.update') }}" method="POST">
+      @csrf
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+            <tr>
+              <th class="px-6 py-3">Loket</th>
+              <th class="px-6 py-3">Unit Layanan</th>
+              <th class="px-6 py-3">Status Loket</th>
+              <th class="px-6 py-3">Petugas Bertugas</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @forelse($lokets as $l)
+              <tr class="hover:bg-slate-50">
+                <td class="px-6 py-3.5 font-semibold text-slate-800">{{ $l->nama_loket }}</td>
+                <td class="px-6 py-3.5 text-slate-600">{{ $l->unit?->unit ?? '-' }} ({{ $l->unit?->kode_unit ?? '-' }})</td>
+                <td class="px-6 py-3.5">
+                  <span class="px-2.5 py-1 text-xs font-semibold rounded-full {{ $l->status === 'aktif' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
+                    {{ ucfirst($l->status) }}
+                  </span>
+                </td>
+                <td class="px-6 py-3.5">
+                  <select name="assignments[{{ $l->id }}]"
+                    class="w-full max-w-xs px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    <option value="">-- Umum / Belum Ditugaskan --</option>
+                    @foreach($petugasUsers as $pu)
+                      <option value="{{ $pu->id }}" {{ (int) $l->user_id === (int) $pu->id ? 'selected' : '' }}>
+                        {{ $pu->name }} ({{ $pu->email }}) - {{ $pu->role }}
+                      </option>
+                    @endforeach
+                  </select>
+                </td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="4" class="px-6 py-8 text-center text-slate-400">Belum ada loket pelayanan. Tambahkan loket terlebih dahulu pada tab Loket.</td>
+              </tr>
+            @endforelse
+          </tbody>
+        </table>
+      </div>
+
+      @if($lokets->isNotEmpty())
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-4">
+          <p class="text-xs text-slate-500">
+            <i class="fas fa-info-circle text-blue-500 mr-1"></i>
+            Petugas yang ditugaskan hanya akan memanggil antrian di loket tugasnya masing-masing.
+          </p>
+          <button type="submit" class="px-5 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold rounded-xl transition shadow-sm">
+            <i class="fas fa-save mr-1.5"></i> Simpan Ketugasan Loket
+          </button>
+        </div>
+      @endif
+    </form>
   </div>
 </div>
 
@@ -503,6 +598,15 @@
         <input type="text" name="nama_loket" id="edit_loket_name" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl">
       </div>
       <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Petugas Bertugas (Opsional)</label>
+        <select name="user_id" id="edit_loket_user_id" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl">
+          <option value="">-- Umum / Belum Ditugaskan --</option>
+          @foreach($petugasUsers as $pu)
+            <option value="{{ $pu->id }}">{{ $pu->name }} ({{ $pu->role }})</option>
+          @endforeach
+        </select>
+      </div>
+      <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
         <select name="status" id="edit_loket_status" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl">
           <option value="aktif">Aktif</option>
@@ -547,11 +651,12 @@
     modal.classList.add('flex');
   }
 
-  function openEditLoket(id, unitId, nama, status) {
+  function openEditLoket(id, unitId, nama, status, userId = '') {
     document.getElementById('editLoketForm').action = "{{ url('admin/antrian/loket') }}/" + id;
     document.getElementById('edit_loket_unit_id').value = unitId;
     document.getElementById('edit_loket_name').value = nama;
     document.getElementById('edit_loket_status').value = status;
+    document.getElementById('edit_loket_user_id').value = userId || '';
     const modal = document.getElementById('editLoketModal');
     modal.classList.remove('hidden');
     modal.classList.add('flex');

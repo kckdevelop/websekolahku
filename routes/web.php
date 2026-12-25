@@ -356,6 +356,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         Route::post('/antrian/loket', [AdminAntrianController::class, 'storeLoket'])->name('antrian.loket.store');
         Route::put('/antrian/loket/{id}', [AdminAntrianController::class, 'updateLoket'])->name('antrian.loket.update');
         Route::delete('/antrian/loket/{id}', [AdminAntrianController::class, 'destroyLoket'])->name('antrian.loket.destroy');
+        Route::post('/antrian/ketugasan', [AdminAntrianController::class, 'updateKetugasanLoket'])->name('antrian.ketugasan.update');
         Route::post('/antrian/reset/{unitId}', [AdminAntrianController::class, 'resetUnit'])->name('antrian.reset');
         Route::post('/antrian/running-text', [AdminAntrianController::class, 'updateRunningText'])->name('antrian.running-text.update');
         Route::post('/antrian/video', [AdminAntrianController::class, 'storeVideo'])->name('antrian.video.store');

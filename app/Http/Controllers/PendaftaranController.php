@@ -6,6 +6,8 @@ use App\Models\Pendaftaran;
 use App\Models\SoalMatematika;
 use App\Models\SiswaAkun;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class PendaftaranController extends Controller
 {
@@ -52,6 +54,14 @@ class PendaftaranController extends Controller
         // Ambil data form yang sudah tersimpan di session
         $formData = session('spmb_form_data', []);
 
+        if ($step > 1) {
+            $missingStep = $this->findIncompleteStep($formData, $step - 1);
+            if ($missingStep !== null) {
+                return redirect()->route('spmb.formulir', $missingStep)
+                    ->withErrors(['form' => "Silakan lengkapi data Tahap {$missingStep} terlebih dahulu sebelum melanjutkan."]);
+            }
+        }
+
         $gelombangs = \App\Models\SpmbGelombang::orderBy('tanggal_mulai', 'asc')->get();
 
         return view('pages.spmb.formulir', compact('step', 'formData', 'siswa', 'gelombangs'));
@@ -63,9 +73,25 @@ class PendaftaranController extends Controller
         $rules = $this->getValidationRules($step, $request);
         $request->validate($rules['rules'], $rules['messages'] ?? []);
 
-        // Simpan data step ke session
+        // Simpan data step ke session (jangan masukkan objek UploadedFile ke session)
         $formData = session('spmb_form_data', []);
-        $formData = array_merge($formData, $request->except(['_token', '_method']));
+        $formData = array_merge($formData, $request->except(['_token', '_method', 'foto_akta', 'foto_kk']));
+
+        if ($step === 4) {
+            if ($request->hasFile('foto_akta')) {
+                if (!empty($formData['foto_akta_path'])) {
+                    Storage::disk('public')->delete($formData['foto_akta_path']);
+                }
+                $formData['foto_akta_path'] = $request->file('foto_akta')->store('pendaftaran/akta', 'public');
+            }
+            if ($request->hasFile('foto_kk')) {
+                if (!empty($formData['foto_kk_path'])) {
+                    Storage::disk('public')->delete($formData['foto_kk_path']);
+                }
+                $formData['foto_kk_path'] = $request->file('foto_kk')->store('pendaftaran/kk', 'public');
+            }
+        }
+
         session(['spmb_form_data' => $formData]);
 
         if ($step < 5) {
@@ -76,35 +102,65 @@ class PendaftaranController extends Controller
         return $this->finalStore($request);
     }
 
+    private function findIncompleteStep(array $formData, int $upToStep = 4): ?int
+    {
+        $requiredByStep = [
+            1 => ['nama_lengkap', 'tempat_lahir', 'tgl', 'bulan', 'tahun', 'jenkel', 'agama', 'asal_sekolah'],
+            2 => ['nama_ayah', 'pekerjaan_ayah', 'no_hp_ortu'],
+            3 => ['rt_asal', 'desa_asal', 'kecamatan_asal', 'kabupaten_asal', 'provinsi_asal', 'rt_tinggal', 'desa_tinggal', 'kecamatan_tinggal', 'kabupaten_tinggal', 'provinsi_tinggal'],
+            4 => ['pil1', 'pil2', 'pil3', 'gelombang_id'],
+        ];
+
+        for ($s = 1; $s <= $upToStep; $s++) {
+            foreach ($requiredByStep[$s] ?? [] as $field) {
+                $val = $formData[$field] ?? null;
+                if ($val === null || $val === '') {
+                    return $s;
+                }
+            }
+        }
+
+        return null;
+    }
+
     private function finalStore(Request $request)
     {
         $siswaId  = session('siswa_akun_id');
         $siswa    = SiswaAkun::findOrFail($siswaId);
+
+        // Cegah double-submit jika pendaftaran sudah dibuat
+        if ($siswa->pendaftaran) {
+            session()->forget('spmb_form_data');
+            return redirect()->route('spmb.sukses', $siswa->pendaftaran->id);
+        }
+
         $formData = session('spmb_form_data', []);
+
+        $missingStep = $this->findIncompleteStep($formData, 4);
+        if ($missingStep !== null) {
+            return redirect()->route('spmb.formulir', $missingStep)
+                ->withErrors(['form' => "Data Tahap {$missingStep} belum lengkap atau sesi telah kedaluwarsa. Silakan lengkapi kembali."]);
+        }
 
         if (($formData['jenkel'] ?? null) === 'P' && ($formData['agama'] ?? null) !== 'islam') {
             return redirect()->route('spmb.formulir', 1)
                 ->withErrors(['agama' => 'Untuk jenis kelamin perempuan, agama yang dipilih harus Islam.']);
         }
 
+        $tgl   = (int) $formData['tgl'];
+        $bulan = (int) $formData['bulan'];
+        $tahun = (int) $formData['tahun'];
+        if (!checkdate($bulan, $tgl, $tahun)) {
+            return redirect()->route('spmb.formulir', 1)
+                ->withErrors(['tgl' => 'Tanggal lahir tidak valid (periksa jumlah hari pada bulan tersebut).']);
+        }
+
         // Format tanggal lahir
-        $tanggalLahir = $formData['tahun'] . '-' . str_pad($formData['bulan'], 2, '0', STR_PAD_LEFT) . '-' . str_pad($formData['tgl'], 2, '0', STR_PAD_LEFT);
+        $tanggalLahir = $tahun . '-' . str_pad((string) $bulan, 2, '0', STR_PAD_LEFT) . '-' . str_pad((string) $tgl, 2, '0', STR_PAD_LEFT);
 
-        // Generate No Daftar: gunakan gelombang aktif saat ini
-        $activeWave = \App\Models\SpmbGelombang::getActive();
-        if (!$activeWave) {
-            return redirect()->back()->withErrors(['gelombang' => 'Tidak ada gelombang pendaftaran yang aktif. Hubungi administrator.']);
-        }
-        $gelombangName = $activeWave->nama_gelombang;
-        $startYear = date('Y');
-        if (preg_match('/^\d{4}/', $activeWave->tahun_ajaran ?? '', $m)) {
-            $startYear = $m[0];
-        }
-        $noDaftar = $activeWave->generateNoDaftar();
-
-        // Upload files
-        $fotoAkta = null;
-        $fotoKk   = null;
+        // Ambil path berkas yang sudah diunggah di Tahap 4 (atau langsung jika ada di request)
+        $fotoAkta = $formData['foto_akta_path'] ?? null;
+        $fotoKk   = $formData['foto_kk_path'] ?? null;
         if ($request->hasFile('foto_akta')) {
             $fotoAkta = $request->file('foto_akta')->store('pendaftaran/akta', 'public');
         }
@@ -115,48 +171,67 @@ class PendaftaranController extends Controller
         // Nomor WA siswa dari akun (otomatis diisi)
         $noHpSiswa = $siswa->no_wa;
 
-        $pendaftaran = Pendaftaran::create([
-            'siswa_akun_id'    => $siswa->id,
-            'no_daftar'        => $noDaftar,
-            'tahun_aktif'      => $startYear,
-            'gelombang'        => $gelombangName,
-            'nama_lengkap'     => strtoupper($formData['nama_lengkap']),
-            'tempat_lahir'     => $formData['tempat_lahir'],
-            'tanggal_lahir'    => $tanggalLahir,
-            'jenis_kelamin'    => $formData['jenkel'],
-            'agama'            => $formData['agama'],
-            'no_hp_siswa'      => $noHpSiswa,
-            'asal_sekolah'     => strtoupper($formData['asal_sekolah']),
-            'alamat_sekolah'   => $formData['alamat_sekolah'] ?? null,
-            'prestasi'         => $formData['prestasi'] ?? null,
-            'nama_ayah'        => strtoupper($formData['nama_ayah'] ?? ''),
-            'pekerjaan_ayah'   => $formData['pekerjaan_ayah'] ?? null,
-            'nama_ibu'         => strtoupper($formData['nama_ibu'] ?? ''),
-            'pekerjaan_ibu'    => $formData['pekerjaan_ibu'] ?? null,
-            'no_hp_ortu'       => $formData['no_hp_ortu'],
-            'jalan_asal'       => $formData['jalan_asal'] ?? null,
-            'dusun_asal'       => $formData['dusun_asal'] ?? null,
-            'rt_asal'          => $formData['rt_asal'],
-            'rw_asal'          => $formData['rw_asal'] ?? null,
-            'desa_asal'        => $formData['desa_asal'],
-            'kecamatan_asal'   => $formData['kecamatan_asal'],
-            'kabupaten_asal'   => $formData['kabupaten_asal'],
-            'provinsi_asal'    => $formData['provinsi_asal'],
-            'jalan_tinggal'    => $formData['jalan_tinggal'] ?? null,
-            'dusun_tinggal'    => $formData['dusun_tinggal'] ?? null,
-            'rt_tinggal'       => $formData['rt_tinggal'],
-            'rw_tinggal'       => $formData['rw_tinggal'] ?? null,
-            'desa_tinggal'     => $formData['desa_tinggal'],
-            'kecamatan_tinggal'=> $formData['kecamatan_tinggal'],
-            'kabupaten_tinggal'=> $formData['kabupaten_tinggal'],
-            'provinsi_tinggal' => $formData['provinsi_tinggal'],
-            'pil1'             => $formData['pil1'],
-            'pil2'             => $formData['pil2'],
-            'pil3'             => $formData['pil3'],
-            'foto_akta'        => $fotoAkta,
-            'foto_kk'          => $fotoKk,
-            'status'           => 'pending',
-        ]);
+        $pendaftaran = DB::transaction(function () use ($siswa, $formData, $tanggalLahir, $noHpSiswa, $fotoAkta, $fotoKk) {
+            // Generate No Daftar: gunakan gelombang aktif saat ini dengan lock agar tidak bentrok
+            $activeWave = \App\Models\SpmbGelombang::getActive();
+            if (!$activeWave) {
+                return null;
+            }
+
+            $gelombangName = $activeWave->nama_gelombang;
+            $startYear = date('Y');
+            if (preg_match('/^\d{4}/', $activeWave->tahun_ajaran ?? '', $m)) {
+                $startYear = $m[0];
+            }
+            $noDaftar = $activeWave->generateNoDaftar();
+
+            return Pendaftaran::create([
+                'siswa_akun_id'    => $siswa->id,
+                'no_daftar'        => $noDaftar,
+                'tahun_aktif'      => $startYear,
+                'gelombang'        => $gelombangName,
+                'nama_lengkap'     => strtoupper($formData['nama_lengkap']),
+                'tempat_lahir'     => $formData['tempat_lahir'],
+                'tanggal_lahir'    => $tanggalLahir,
+                'jenis_kelamin'    => $formData['jenkel'],
+                'agama'            => $formData['agama'],
+                'no_hp_siswa'      => $noHpSiswa,
+                'asal_sekolah'     => strtoupper($formData['asal_sekolah']),
+                'alamat_sekolah'   => $formData['alamat_sekolah'] ?? null,
+                'prestasi'         => $formData['prestasi'] ?? null,
+                'nama_ayah'        => strtoupper($formData['nama_ayah'] ?? ''),
+                'pekerjaan_ayah'   => $formData['pekerjaan_ayah'] ?? null,
+                'nama_ibu'         => strtoupper($formData['nama_ibu'] ?? ''),
+                'pekerjaan_ibu'    => $formData['pekerjaan_ibu'] ?? null,
+                'no_hp_ortu'       => $formData['no_hp_ortu'],
+                'jalan_asal'       => $formData['jalan_asal'] ?? null,
+                'dusun_asal'       => $formData['dusun_asal'] ?? null,
+                'rt_asal'          => $formData['rt_asal'],
+                'rw_asal'          => $formData['rw_asal'] ?? null,
+                'desa_asal'        => $formData['desa_asal'],
+                'kecamatan_asal'   => $formData['kecamatan_asal'],
+                'kabupaten_asal'   => $formData['kabupaten_asal'],
+                'provinsi_asal'    => $formData['provinsi_asal'],
+                'jalan_tinggal'    => $formData['jalan_tinggal'] ?? null,
+                'dusun_tinggal'    => $formData['dusun_tinggal'] ?? null,
+                'rt_tinggal'       => $formData['rt_tinggal'],
+                'rw_tinggal'       => $formData['rw_tinggal'] ?? null,
+                'desa_tinggal'     => $formData['desa_tinggal'],
+                'kecamatan_tinggal'=> $formData['kecamatan_tinggal'],
+                'kabupaten_tinggal'=> $formData['kabupaten_tinggal'],
+                'provinsi_tinggal' => $formData['provinsi_tinggal'],
+                'pil1'             => $formData['pil1'],
+                'pil2'             => $formData['pil2'],
+                'pil3'             => $formData['pil3'],
+                'foto_akta'        => $fotoAkta,
+                'foto_kk'          => $fotoKk,
+                'status'           => 'pending',
+            ]);
+        });
+
+        if (!$pendaftaran) {
+            return redirect()->back()->withErrors(['gelombang' => 'Tidak ada gelombang pendaftaran yang aktif. Hubungi administrator.']);
+        }
 
         // Bersihkan data form dari session
         session()->forget('spmb_form_data');
@@ -171,8 +246,22 @@ class PendaftaranController extends Controller
                 'rules' => [
                     'nama_lengkap' => 'required|string|max:255',
                     'tempat_lahir' => 'required|string|max:255',
-                    'tgl'          => 'required|numeric|between:1,31',
-                    'bulan'        => 'required|string|max:2',
+                    'tgl'          => [
+                        'required',
+                        'numeric',
+                        'between:1,31',
+                        function ($attribute, $value, $fail) use ($request) {
+                            if ($request) {
+                                $tgl = (int) $value;
+                                $bulan = (int) $request->input('bulan');
+                                $tahun = (int) $request->input('tahun');
+                                if ($bulan >= 1 && $bulan <= 12 && $tahun >= 1900 && !checkdate($bulan, $tgl, $tahun)) {
+                                    $fail('Tanggal lahir tidak valid (periksa jumlah hari pada bulan tersebut).');
+                                }
+                            }
+                        },
+                    ],
+                    'bulan'        => 'required|numeric|between:1,12',
                     'tahun'        => 'required|numeric|between:2000,2020',
                     'jenkel'       => 'required|in:L,P',
                     'agama'        => [

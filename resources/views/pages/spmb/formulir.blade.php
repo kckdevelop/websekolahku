@@ -383,12 +383,22 @@
             <input type="file" name="foto_akta" accept="image/*,application/pdf"
               class="w-full text-sm text-slate-500 dark:text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer">
             <span class="text-xs text-slate-400 mt-1 block">JPG, PNG, PDF (maks. 2MB)</span>
+            @if(!empty($fd['foto_akta_path']))
+              <span class="text-xs text-emerald-600 dark:text-emerald-400 mt-1 inline-flex items-center gap-1">
+                <i class="fas fa-check-circle"></i> Berkas sudah diunggah (unggah ulang jika ingin mengganti)
+              </span>
+            @endif
           </div>
           <div>
             <label class="form-label">Foto/Scan Kartu Keluarga (KK) <span class="text-slate-400">(Opsional)</span></label>
             <input type="file" name="foto_kk" accept="image/*,application/pdf"
               class="w-full text-sm text-slate-500 dark:text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer">
             <span class="text-xs text-slate-400 mt-1 block">JPG, PNG, PDF (maks. 2MB)</span>
+            @if(!empty($fd['foto_kk_path']))
+              <span class="text-xs text-emerald-600 dark:text-emerald-400 mt-1 inline-flex items-center gap-1">
+                <i class="fas fa-check-circle"></i> Berkas sudah diunggah (unggah ulang jika ingin mengganti)
+              </span>
+            @endif
           </div>
         </div>
       </div>
@@ -432,11 +442,15 @@
 
           {{-- Pilihan Jurusan --}}
           <div class="mb-4">
-            <h3 class="text-xs font-bold text-primary uppercase mb-2">3. Pilihan Jurusan</h3>
+            <h3 class="text-xs font-bold text-primary uppercase mb-2">3. Pilihan Jurusan & Berkas</h3>
             <div class="grid grid-cols-3 gap-2 text-sm">
               <div class="bg-primary/10 rounded-lg p-2 text-center"><span class="text-xs text-slate-400 block">Pilihan I</span><span class="font-bold text-primary text-sm">{{ $fd['pil1'] ?? '-' }}</span></div>
               <div class="bg-slate-100 dark:bg-slate-700 rounded-lg p-2 text-center"><span class="text-xs text-slate-400 block">Pilihan II</span><span class="font-bold text-slate-700 dark:text-slate-200 text-sm">{{ $fd['pil2'] ?? '-' }}</span></div>
               <div class="bg-slate-100 dark:bg-slate-700 rounded-lg p-2 text-center"><span class="text-xs text-slate-400 block">Pilihan III</span><span class="font-bold text-slate-700 dark:text-slate-200 text-sm">{{ $fd['pil3'] ?? '-' }}</span></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs mt-3">
+              <div><span class="text-slate-400">Scan Akta:</span> <span class="font-semibold {{ !empty($fd['foto_akta_path']) ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500' }}">{{ !empty($fd['foto_akta_path']) ? 'Sudah diunggah' : 'Tidak diunggah' }}</span></div>
+              <div><span class="text-slate-400">Scan KK:</span> <span class="font-semibold {{ !empty($fd['foto_kk_path']) ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500' }}">{{ !empty($fd['foto_kk_path']) ? 'Sudah diunggah' : 'Tidak diunggah' }}</span></div>
             </div>
           </div>
         </div>

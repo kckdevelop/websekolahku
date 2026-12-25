@@ -103,13 +103,25 @@ class SpmbGelombang extends Model
         $kode = str_pad((int) $this->kode_gelombang, 2, '0', STR_PAD_LEFT);
 
         $prefix = 'MSB' . $year2 . '-' . $kode . '-';
+        $prefixLen = strlen($prefix);
 
-        $last = \App\Models\Pendaftaran::where('no_daftar', 'like', $prefix . '%')
-            ->orderBy('no_daftar', 'desc')
-            ->first();
+        $existingNumbers = \App\Models\Pendaftaran::where('no_daftar', 'like', $prefix . '%')
+            ->lockForUpdate()
+            ->pluck('no_daftar');
 
-        $nextNum = $last ? ((int) substr($last->no_daftar, -3) + 1) : 1;
+        $maxNum = 0;
+        foreach ($existingNumbers as $noDaftar) {
+            $suffix = substr($noDaftar, $prefixLen);
+            if (ctype_digit($suffix)) {
+                $num = (int) $suffix;
+                if ($num > $maxNum) {
+                    $maxNum = $num;
+                }
+            }
+        }
 
-        return $prefix . str_pad($nextNum, 3, '0', STR_PAD_LEFT);
+        $nextNum = $maxNum + 1;
+
+        return $prefix . str_pad((string) $nextNum, 3, '0', STR_PAD_LEFT);
     }
 }

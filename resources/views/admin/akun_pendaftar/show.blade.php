@@ -13,8 +13,8 @@
       <i class="fas fa-arrow-left"></i> Kembali ke Daftar Akun
     </a>
 
-    @if($form)
-      <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
+      @if($form)
         <a href="{{ route('admin.pendaftaran.show', $form->id) }}"
            class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl transition-colors">
           <i class="fas fa-external-link-alt"></i> Buka di Data Pendaftaran
@@ -23,8 +23,19 @@
            class="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-secondary text-white text-xs font-semibold rounded-xl transition-colors">
           <i class="fas fa-print"></i> Cetak Formulir
         </a>
-      </div>
-    @endif
+      @endif
+
+      <form action="{{ route('admin.akun-pendaftar.destroy', $siswaAkun->id) }}" method="POST"
+            onsubmit="return confirm('Hapus akun WA {{ $siswaAkun->no_wa }}? Siswa harus mendaftar ulang untuk membuat akun baru.');"
+            class="inline">
+        @csrf
+        @method('DELETE')
+        <button type="submit"
+                class="inline-flex items-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl transition-colors">
+          <i class="fas fa-trash-alt"></i> Hapus Akun
+        </button>
+      </form>
+    </div>
   </div>
 
   {{-- Informasi Akun --}}

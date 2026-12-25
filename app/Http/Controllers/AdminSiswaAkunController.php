@@ -69,5 +69,15 @@ class AdminSiswaAkunController extends Controller
 
         return view('admin.akun_pendaftar.show', compact('siswaAkun'));
     }
+
+    public function destroy(SiswaAkun $siswaAkun)
+    {
+        $noWa = $siswaAkun->no_wa;
+        $siswaAkun->delete();
+
+        return redirect()
+            ->route('admin.akun-pendaftar.index')
+            ->with('success', "Akun pendaftar ({$noWa}) berhasil dihapus. Siswa kini dapat mendaftar ulang dengan nomor tersebut.");
+    }
 }
 

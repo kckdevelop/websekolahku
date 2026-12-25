@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Pendaftaran;
 use App\Models\SiswaAkun;
 use App\Models\SpmbGelombang;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -151,6 +152,25 @@ class SpmbFormulirTest extends TestCase
 
         $nextNo = $gelombang->generateNoDaftar();
         $this->assertSame('MSB26-01-1000', $nextNo);
+    }
+
+    public function test_admin_can_delete_siswa_akun_and_guest_cannot(): void
+    {
+        [$siswa] = $this->createSiswaDanGelombang();
+
+        // Guest tidak boleh menghapus akun
+        $this->delete(route('admin.akun-pendaftar.destroy', $siswa->id))
+            ->assertRedirect('/login');
+        $this->assertDatabaseHas('siswa_akuns', ['id' => $siswa->id]);
+
+        // Admin dapat menghapus akun
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)
+            ->delete(route('admin.akun-pendaftar.destroy', $siswa->id))
+            ->assertRedirect(route('admin.akun-pendaftar.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('siswa_akuns', ['id' => $siswa->id]);
     }
 }
 

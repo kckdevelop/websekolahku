@@ -324,6 +324,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         // Pendaftaran (Full CRUD + print)
         Route::get('/akun-pendaftar', [AdminSiswaAkunController::class, 'index'])->name('akun-pendaftar.index');
         Route::get('/akun-pendaftar/{siswaAkun}', [AdminSiswaAkunController::class, 'show'])->name('akun-pendaftar.show');
+        Route::delete('/akun-pendaftar/{siswaAkun}', [AdminSiswaAkunController::class, 'destroy'])->name('akun-pendaftar.destroy');
         Route::get('/pendaftaran/laporan', [AdminPendaftaranController::class, 'laporan'])->name('pendaftaran.laporan');
         Route::get('/pendaftaran/statistik', [AdminPendaftaranController::class, 'statistik'])->name('pendaftaran.statistik');
         Route::get('/pendaftaran/{pendaftaran}/cetak', [AdminPendaftaranController::class, 'cetak'])->name('pendaftaran.cetak');

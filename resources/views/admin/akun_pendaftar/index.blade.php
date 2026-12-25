@@ -165,10 +165,22 @@
                 @endif
               </td>
               <td class="px-4 py-3 text-right whitespace-nowrap">
-                <a href="{{ route('admin.akun-pendaftar.show', $akun->id) }}"
-                   class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-primary hover:text-white text-slate-700 rounded-lg font-semibold transition-colors">
-                  <i class="fas fa-eye"></i> Detail
-                </a>
+                <div class="inline-flex items-center gap-1.5">
+                  <a href="{{ route('admin.akun-pendaftar.show', $akun->id) }}"
+                     class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-primary hover:text-white text-slate-700 rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-eye"></i> Detail
+                  </a>
+                  <form action="{{ route('admin.akun-pendaftar.destroy', $akun->id) }}" method="POST"
+                        onsubmit="return confirm('Hapus akun WA {{ $akun->no_wa }}? Siswa harus mendaftar ulang untuk membuat akun baru.');"
+                        class="inline">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit"
+                            class="inline-flex items-center gap-1 px-3 py-1.5 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white rounded-lg font-semibold transition-colors">
+                      <i class="fas fa-trash-alt"></i> Hapus
+                    </button>
+                  </form>
+                </div>
               </td>
             </tr>
           @empty

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->unsignedInteger('harga_standar');
             $table->unsignedInteger('harga_jumbo')->nullable();
             $table->boolean('punya_ukuran')->default(false);
-            $table->string('pilihan_ukuran')->nullable()->default('S,M,L,XL,XXL,XXXL');
+            $table->string('pilihan_ukuran')->nullable()->default('S,M,L,XL,2XL,3XL,4XL,5XL,6XL,Jumbo');
             $table->integer('urutan')->default(0);
             $table->boolean('aktif')->default(true);
             $table->timestamps();

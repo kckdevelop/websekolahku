@@ -46,7 +46,7 @@ class SeragamItemSeeder extends Seeder
                     'harga_standar'  => $item['harga_standar'],
                     'harga_jumbo'    => $item['harga_jumbo'],
                     'punya_ukuran'   => $item['punya_ukuran'],
-                    'pilihan_ukuran' => $item['punya_ukuran'] ? 'S,M,L,XL,XXL,XXXL' : null,
+                    'pilihan_ukuran' => $item['punya_ukuran'] ? SeragamItem::DEFAULT_UKURAN : null,
                     'urutan'         => $index + 1,
                     'aktif'          => true,
                 ]

@@ -399,7 +399,7 @@ class PetugasSeragamController extends Controller
             'harga_standar'  => $validated['harga_standar'],
             'harga_jumbo'    => $request->filled('harga_jumbo') ? $validated['harga_jumbo'] : null,
             'punya_ukuran'   => $punyaUkuran,
-            'pilihan_ukuran' => $punyaUkuran ? ($validated['pilihan_ukuran'] ?: 'S,M,L,XL,XXL,XXXL') : null,
+            'pilihan_ukuran' => $punyaUkuran ? ($validated['pilihan_ukuran'] ?: SeragamItem::DEFAULT_UKURAN) : null,
             'urutan'         => $validated['urutan'] ?? (SeragamItem::max('urutan') + 1),
             'aktif'          => true,
             'wajib'          => $request->boolean('wajib'),
@@ -430,7 +430,7 @@ class PetugasSeragamController extends Controller
             'harga_standar'  => $validated['harga_standar'],
             'harga_jumbo'    => $request->filled('harga_jumbo') ? $validated['harga_jumbo'] : null,
             'punya_ukuran'   => $punyaUkuran,
-            'pilihan_ukuran' => $punyaUkuran ? ($validated['pilihan_ukuran'] ?: 'S,M,L,XL,XXL,XXXL') : null,
+            'pilihan_ukuran' => $punyaUkuran ? ($validated['pilihan_ukuran'] ?: SeragamItem::DEFAULT_UKURAN) : null,
             'urutan'         => $validated['urutan'] ?? $item->urutan,
             'wajib'          => $request->boolean('wajib'),
         ]);

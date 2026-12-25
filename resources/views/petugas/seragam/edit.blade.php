@@ -218,7 +218,7 @@
         'punya_ukuran'  => $master ? $master->punya_ukuran : !empty($it->ukuran),
         'wajib'         => $master ? $master->wajib : false,
       ],
-      'ukuranList' => $master ? $master->daftar_ukuran : ($it->ukuran ? ['S','M','L','XL','XXL','XXXL'] : []),
+      'ukuranList' => $master ? $master->daftar_ukuran : ($it->ukuran ? explode(',', \App\Models\SeragamItem::DEFAULT_UKURAN) : []),
       'selectedVarian' => $it->varian,
       'selectedUkuran' => $it->ukuran,
       'qty'            => $it->qty,

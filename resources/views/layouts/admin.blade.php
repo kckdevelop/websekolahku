@@ -356,7 +356,7 @@
       {{-- Dropdown: Manajemen PPDB --}}
       <div class="dropdown-container">
         <button type="button"
-          class="nav-link w-full text-left dropdown-toggle {{ request()->routeIs('admin.pendaftaran.*', 'admin.petugas-wawancara.*', 'admin.soal-matematika.*', 'admin.download.*', 'admin.reset.*') ? 'active' : '' }}"
+          class="nav-link w-full text-left dropdown-toggle {{ request()->routeIs('admin.pendaftaran.*', 'admin.akun-pendaftar.*', 'admin.petugas-wawancara.*', 'admin.soal-matematika.*', 'admin.download.*', 'admin.reset.*') ? 'active' : '' }}"
           onclick="toggleDropdown(this)">
           <i class="fas fa-school nav-icon"></i>
           <span class="nav-label">Manajemen PPDB</span>
@@ -364,9 +364,9 @@
           @if($pendingPpdb > 0)
             <span style="background:#ef4444; color:#fff; font-size:10px; border-radius:999px; padding:1px 7px; font-weight:700; flex-shrink:0;">{{ $pendingPpdb }}</span>
           @endif
-          <i class="fas fa-chevron-right dropdown-chevron text-xs transition-transform duration-200 ml-auto {{ request()->routeIs('admin.pendaftaran.*', 'admin.petugas-wawancara.*', 'admin.soal-matematika.*', 'admin.download.*', 'admin.reset.*') ? 'rotate-90' : '' }}"></i>
+          <i class="fas fa-chevron-right dropdown-chevron text-xs transition-transform duration-200 ml-auto {{ request()->routeIs('admin.pendaftaran.*', 'admin.akun-pendaftar.*', 'admin.petugas-wawancara.*', 'admin.soal-matematika.*', 'admin.download.*', 'admin.reset.*') ? 'rotate-90' : '' }}"></i>
         </button>
-        <div class="dropdown-menu pl-4 space-y-1 mt-1 transition-all duration-300 {{ request()->routeIs('admin.pendaftaran.*', 'admin.petugas-wawancara.*', 'admin.soal-matematika.*', 'admin.download.*', 'admin.reset.*') ? '' : 'hidden' }}">
+        <div class="dropdown-menu pl-4 space-y-1 mt-1 transition-all duration-300 {{ request()->routeIs('admin.pendaftaran.*', 'admin.akun-pendaftar.*', 'admin.petugas-wawancara.*', 'admin.soal-matematika.*', 'admin.download.*', 'admin.reset.*') ? '' : 'hidden' }}">
 
           <a href="{{ route('admin.pendaftaran.index') }}"
              class="nav-link py-2 {{ (request()->routeIs('admin.pendaftaran.*') && !request()->routeIs('admin.pendaftaran.laporan') && !request()->routeIs('admin.pendaftaran.statistik')) ? 'active' : '' }}"
@@ -377,6 +377,12 @@
             @if($pending > 0)
               <span style="background:#ef4444; color:#fff; font-size:10px; border-radius:999px; padding:1px 7px; font-weight:700; flex-shrink:0;">{{ $pending }}</span>
             @endif
+          </a>
+
+          <a href="{{ route('admin.akun-pendaftar.index') }}"
+             class="nav-link py-2 {{ request()->routeIs('admin.akun-pendaftar.*') ? 'active' : '' }}">
+            <i class="far fa-circle nav-icon text-xxs scale-75"></i>
+            <span class="nav-label text-xs">Akun &amp; Form Pendaftar</span>
           </a>
 
           <a href="{{ route('admin.petugas-wawancara.index') }}"

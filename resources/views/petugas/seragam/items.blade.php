@@ -64,7 +64,7 @@
         </div>
         <div id="add-ukuran-wrap" class="hidden">
           <label class="block text-xs font-semibold text-slate-600 mb-1">Pilihan Ukuran (pisahkan koma)</label>
-          <input type="text" name="pilihan_ukuran" value="S,M,L,XL,XXL,XXXL"
+          <input type="text" name="pilihan_ukuran" value="{{ \App\Models\SeragamItem::DEFAULT_UKURAN }}"
                  class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-300">
         </div>
         <div>
@@ -201,7 +201,7 @@
                 </div>
                 <div class="md:col-span-2">
                   <label class="block text-xxs font-bold text-slate-500 mb-1">Pilihan Ukuran (pisah koma)</label>
-                  <input type="text" name="pilihan_ukuran" value="{{ $item->pilihan_ukuran ?? 'S,M,L,XL,XXL,XXXL' }}"
+                  <input type="text" name="pilihan_ukuran" value="{{ $item->pilihan_ukuran ?? \App\Models\SeragamItem::DEFAULT_UKURAN }}"
                          class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-white">
                 </div>
                 <div>

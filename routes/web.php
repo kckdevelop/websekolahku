@@ -9,6 +9,7 @@ use App\Http\Controllers\AdminGaleriFotoController;
 use App\Http\Controllers\AdminGaleriVideoController;
 use App\Http\Controllers\AdminTestimoniController;
 use App\Http\Controllers\AdminPendaftaranController;
+use App\Http\Controllers\AdminSiswaAkunController;
 use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\SiswaAuthController;
 use App\Http\Controllers\AdminHeroController;
@@ -321,6 +322,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         Route::put('/spmb-status', [AdminSpmbHalamanController::class, 'updateStatus'])->name('spmb-status.update');
 
         // Pendaftaran (Full CRUD + print)
+        Route::get('/akun-pendaftar', [AdminSiswaAkunController::class, 'index'])->name('akun-pendaftar.index');
+        Route::get('/akun-pendaftar/{siswaAkun}', [AdminSiswaAkunController::class, 'show'])->name('akun-pendaftar.show');
         Route::get('/pendaftaran/laporan', [AdminPendaftaranController::class, 'laporan'])->name('pendaftaran.laporan');
         Route::get('/pendaftaran/statistik', [AdminPendaftaranController::class, 'statistik'])->name('pendaftaran.statistik');
         Route::get('/pendaftaran/{pendaftaran}/cetak', [AdminPendaftaranController::class, 'cetak'])->name('pendaftaran.cetak');

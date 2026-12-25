@@ -9,6 +9,8 @@ class SeragamItem extends Model
 {
     use HasFactory;
 
+    public const DEFAULT_UKURAN = 'S,M,L,XL,2XL,3XL,4XL,5XL,6XL,Jumbo';
+
     protected $fillable = [
         'nama',
         'kategori',
@@ -35,7 +37,7 @@ class SeragamItem extends Model
         if (!$this->punya_ukuran) {
             return [];
         }
-        $raw = $this->pilihan_ukuran ?: 'S,M,L,XL,XXL,XXXL';
+        $raw = $this->pilihan_ukuran ?: self::DEFAULT_UKURAN;
         return array_values(array_filter(array_map('trim', explode(',', $raw))));
     }
 

@@ -49,152 +49,138 @@
     #kop {
       display: flex;
       align-items: center;
-      padding: 4px 8px;
-      border-bottom: 2px double #333;
+      padding: 8px 12px;
+      border-bottom: 3px double #333;
       background: #EAF7FF;
-      gap: 8px;
+      gap: 10px;
     }
-    #kop .logo img { width: 44px; height: 44px; object-fit: contain; }
+    #kop .logo img { width: 70px; height: 70px; object-fit: contain; }
     #kop .nama-sekolah {
       flex: 1;
       text-align: center;
       font-family: Arial, Helvetica, sans-serif;
-      line-height: 1.15;
     }
-    #kop .nama-sekolah h4 { font-size: 7.5px; font-weight: bold; margin-bottom: 1px; }
-    #kop .nama-sekolah h2 { font-size: 12px; font-weight: bold; margin-bottom: 1px; }
-    #kop .nama-sekolah h5 { font-size: 6.5px; font-weight: normal; margin-bottom: 1px; }
-    #kop .nama-sekolah h3 { font-size: 9px; font-weight: bold; margin-bottom: 1px; }
-    #kop .nama-sekolah p { font-size: 7.5px; }
+    #kop .nama-sekolah h4 { font-size: 9px; font-weight: bold; margin-bottom: 2px; }
+    #kop .nama-sekolah h2 { font-size: 15px; font-weight: bold; margin-bottom: 2px; }
+    #kop .nama-sekolah h5 { font-size: 7.5px; font-weight: normal; margin-bottom: 2px; }
+    #kop .nama-sekolah h3 { font-size: 11px; font-weight: bold; margin-bottom: 2px; }
+    #kop .nama-sekolah p { font-size: 9px; }
     #kop .kode-form {
-      font-size: 7.5px; text-align: center;
-      border-left: 1px solid #aaa; padding-left: 8px;
+      font-size: 9px; text-align: center;
+      border-left: 1px solid #aaa; padding-left: 10px;
       white-space: nowrap; color: #333;
     }
 
     /* Lembar + Judul */
     .lembar {
       font-style: italic; font-weight: bold; text-decoration: underline;
-      padding: 2px 8px; font-size: 9px; border-bottom: 1px solid #ddd;
+      padding: 4px 10px; font-size: 11px; border-bottom: 1px solid #ddd;
     }
     .judul-kartu {
-      text-align: center; font-size: 12.5px; font-weight: bold;
-      text-decoration: underline; padding: 3px;
+      text-align: center; font-size: 16px; font-weight: bold;
+      text-decoration: underline; padding: 6px;
       border-bottom: 1px solid #ddd;
     }
 
     /* ISI KARTU */
-    .isi-kartu { padding: 0 6px 5px; }
+    .isi-kartu { padding: 0 8px 8px; }
 
-    .main-table { width: 100%; border-collapse: collapse; margin-top: 3px; }
-    .main-table td { vertical-align: top; padding: 1px 3px; font-size: 9.5px; }
+    .main-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    .main-table td { vertical-align: top; padding: 2px 4px; font-size: 11.5px; }
 
     /* Kolom foto + jurusan */
     .col-foto {
-      width: 138px;
+      width: 170px;
       text-align: center;
       vertical-align: top;
-      padding: 4px !important;
+      padding: 8px !important;
       border-right: 1px solid #ccc;
     }
     .col-foto img.foto-siswa {
-      width: 82px; height: 102px; object-fit: cover;
-      border: 1.5px solid #999; display: block; margin: 0 auto 4px;
+      width: 130px; height: 160px; object-fit: cover;
+      border: 2px solid #999; display: block; margin: 0 auto 8px;
     }
     .col-foto .no-foto {
-      width: 82px; height: 102px; background: #f0f0f0;
-      border: 1.5px dashed #aaa; margin: 0 auto 4px;
+      width: 130px; height: 160px; background: #f0f0f0;
+      border: 2px dashed #aaa; margin: 0 auto 8px;
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
-      color: #999; font-size: 8.5px;
+      color: #999; font-size: 10px;
     }
-    .jurusan-box { text-align: left; margin-top: 3px; font-size: 8.5px; line-height: 1.25; }
-    .jurusan-box label { font-weight: bold; display: block; margin-bottom: 2px; }
-    .jurusan-box .jur-row { display: flex; gap: 4px 6px; flex-wrap: wrap; align-items: center; }
-    .jurusan-box input[type="checkbox"] { margin-right: 2px; width: 10px; height: 10px; vertical-align: middle; }
+    .jurusan-box { text-align: left; margin-top: 6px; font-size: 10.5px; }
+    .jurusan-box label { font-weight: bold; display: block; margin-bottom: 4px; }
+    .jurusan-box .jur-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .jurusan-box input[type="checkbox"] { margin-right: 2px; }
 
     /* Kolom data */
-    .col-data { padding: 3px 6px !important; }
-    .row-data td { padding: 1px 3px !important; font-size: 9.5px; line-height: 1.25; }
-    .row-data td.lbl { width: 92px; color: #333; }
-    .row-data td.sep { width: 8px; }
+    .col-data { padding: 6px 10px !important; }
+    .row-data td { padding: 2px 4px !important; font-size: 11px; line-height: 1.5; }
+    .row-data td.lbl { width: 110px; color: #333; }
+    .row-data td.sep { width: 10px; }
     .row-data td.val { font-weight: bold; }
 
     /* Tabel Kegiatan PPDB */
     .ppdb-table {
       width: 100%; border-collapse: collapse;
-      margin-top: 3px; font-size: 8.5px;
+      margin-top: 6px; font-size: 10.5px;
     }
     .ppdb-table th {
       background: #000; color: #fff;
-      padding: 2.5px 4px; text-align: center;
-      font-size: 8px; border: 1px solid #333;
+      padding: 4px 6px; text-align: center;
+      font-size: 10px; border: 1px solid #333;
     }
     .ppdb-table td {
-      border: 1px solid #333; padding: 2.5px 4px;
-      height: 18px; text-align: center; font-size: 8.5px;
+      border: 1px solid #333; padding: 4px 6px;
+      height: 28px; text-align: center; font-size: 10px;
     }
 
     /* Kelengkapan Berkas + TTD */
     .bottom-section {
-      border: 1px solid #333; margin: 4px 0 2px;
+      border: 1px solid #333; margin: 8px 0 4px;
       width: 100%;
     }
     .bottom-inner {
       display: flex; width: 100%;
     }
     .berkas-col {
-      flex: 1; padding: 4px 6px;
-      border-right: 1px solid #333; font-size: 8.5px;
-      line-height: 1.25;
+      flex: 1; padding: 6px 8px;
+      border-right: 1px solid #333; font-size: 10.5px;
     }
-    .berkas-col strong { display: block; margin-bottom: 2px; font-size: 9px; }
+    .berkas-col strong { display: block; margin-bottom: 4px; font-size: 11px; }
     .berkas-grid {
       display: grid; grid-template-columns: 1fr 1fr;
-      gap: 1px 6px;
+      gap: 2px 8px;
     }
-    .berkas-item { display: flex; align-items: center; gap: 3px; margin: 0; }
-    .berkas-item input[type="checkbox"] { flex-shrink: 0; width: 10px; height: 10px; }
+    .berkas-item { display: flex; align-items: flex-start; gap: 4px; margin: 1px 0; }
+    .berkas-item input[type="checkbox"] { margin-top: 1px; flex-shrink: 0; }
 
-    .luar-daerah { margin-top: 3px; font-size: 8.5px; }
-    .luar-daerah strong { display: block; margin-bottom: 1px; font-size: 9px; }
-    .luar-daerah-grid {
-      display: grid; grid-template-columns: 1fr 1fr;
-      gap: 1px 6px;
-    }
+    .luar-daerah { margin-top: 6px; font-size: 10.5px; }
+    .luar-daerah strong { display: block; margin-bottom: 2px; }
 
     .ttd-col {
-      width: 145px; padding: 4px 6px;
-      text-align: center; font-size: 8.5px; line-height: 1.25;
+      width: 160px; padding: 8px;
+      text-align: center; font-size: 10.5px;
     }
-    .ttd-space { height: 28px; }
+    .ttd-space { height: 55px; }
 
     /* NB */
     .nb-bar {
-      background: #30f546; font-size: 8.5px; font-weight: bold;
-      padding: 3px 6px; text-align: center;
+      background: #30f546; font-size: 10px; font-weight: bold;
+      padding: 5px 8px; text-align: center;
     }
 
     /* Footer */
     .footer-kartu {
       background: #333; color: #fff;
-      text-align: center; padding: 3px 8px;
-      font-style: italic; font-weight: bold; font-size: 9.5px;
+      text-align: center; padding: 6px 10px;
+      font-style: italic; font-weight: bold; font-size: 12px;
     }
 
     /* ========== PRINT ========== */
-    @page {
-      size: A4 portrait;
-      margin: 6mm 8mm;
-    }
     @media print {
-      body { background: #fff; padding: 0; font-size: 9.5px; }
-      .print-controls { display: none !important; }
-      #kartu { border: 1px solid #888; max-width: 100%; }
-      #kop, .ppdb-table th, .nb-bar, .footer-kartu {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
+      body { background: #fff; padding: 0; }
+      .print-controls { display: none; }
+      #kartu { border: 1px solid #888; }
     }
   </style>
 </head>
@@ -272,7 +258,7 @@
               <tr>
                 <td class="lbl">Nomor Pendataan</td>
                 <td class="sep">:</td>
-                <td class="val" style="font-size:11px; letter-spacing:0.4px;">{{ $pendaftaran->no_daftar }}</td>
+                <td class="val" style="font-size:13px; letter-spacing:0.5px;">{{ $pendaftaran->no_daftar }}</td>
               </tr>
               <tr>
                 <td class="lbl">Nama Lengkap</td>
@@ -320,9 +306,9 @@
             </table>
 
             {{-- Kegiatan PPDB --}}
-            <div style="margin-top: 4px;">
-              <strong style="font-size:9px;">Kegiatan PPDB</strong>
-              <table class="ppdb-table" style="margin-top:2px;">
+            <div style="margin-top: 8px;">
+              <strong style="font-size:11px;">Kegiatan PPDB</strong>
+              <table class="ppdb-table" style="margin-top:4px;">
                 <thead>
                   <tr>
                     <th>Pendataan</th>
@@ -377,11 +363,9 @@
 
             <div class="luar-daerah">
               <strong>Luar Daerah</strong>
-              <div class="luar-daerah-grid">
-                <div class="berkas-item"><input type="checkbox" disabled> <span>Rekomendasi Dinas Pendidikan</span></div>
-                <div class="berkas-item"><input type="checkbox" disabled> <span>SKKB Sekolah / Kepolisian</span></div>
-                <div class="berkas-item"><input type="checkbox" disabled> <span>Ket. Bebas NAPZA</span></div>
-              </div>
+              <div class="berkas-item"><input type="checkbox" disabled> Rekomendasi Dinas Pendidikan</div>
+              <div class="berkas-item"><input type="checkbox" disabled> SKKB dari Sekolah / Kepolisian</div>
+              <div class="berkas-item"><input type="checkbox" disabled> Surat Keterangan Bebas NAPZA</div>
             </div>
           </div>
 

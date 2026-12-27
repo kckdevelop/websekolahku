@@ -4,23 +4,34 @@
   <meta charset="UTF-8">
   <title>Struk Antrian {{ $antrian->nomor_antrian }}</title>
   <style>
-    @page { margin: 4mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    @page {
+      size: 58mm 62mm;
+      margin: 2mm 3mm;
+    }
+    html, body {
+      width: 100%;
+      height: auto;
+      min-height: 0;
+    }
     body {
       font-family: 'Courier New', Courier, monospace;
-      width: 72mm;
+      max-width: 48mm;
       margin: 0 auto;
       text-align: center;
       color: #000;
-      padding: 8px 4px;
+      padding: 2px 0;
+      line-height: 1.25;
+      word-wrap: break-word;
     }
-    .school { font-size: 14px; font-weight: bold; margin-bottom: 2px; }
-    .sub { font-size: 11px; margin-bottom: 8px; }
-    .divider { border-top: 1px dashed #000; margin: 8px 0; }
-    .label { font-size: 12px; margin-top: 6px; }
-    .nomor { font-size: 42px; font-weight: bold; margin: 8px 0; letter-spacing: 2px; }
-    .unit { font-size: 13px; font-weight: bold; margin-bottom: 4px; }
-    .time { font-size: 11px; }
-    .footer { font-size: 11px; margin-top: 10px; }
+    .school { font-size: 10.5px; font-weight: bold; margin-bottom: 1px; }
+    .sub { font-size: 9px; margin-bottom: 4px; }
+    .divider { border-top: 1px dashed #000; margin: 4px 0; }
+    .label { font-size: 9.5px; margin-top: 2px; }
+    .nomor { font-size: 32px; font-weight: bold; line-height: 1.1; margin: 4px 0; letter-spacing: 1px; }
+    .unit { font-size: 10.5px; font-weight: bold; margin-bottom: 2px; }
+    .time { font-size: 9px; }
+    .footer { font-size: 8.5px; margin-top: 4px; }
     @media print {
       .no-print { display: none; }
     }

@@ -258,9 +258,19 @@
       text-align: center;
       font-size: 10.5px;
       color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
     .ttd-box .ttd-title { font-weight: 600; margin-bottom: 2px; color: #475569; }
-    .ttd-box .ttd-date  { font-size: 10px; color: #64748b; margin-bottom: 58px; }
+    .ttd-box .ttd-date  { font-size: 10px; color: #64748b; margin-bottom: 8px; }
+    .ttd-space {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
     .ttd-box .ttd-name  {
       border-top: 1.5px solid #1e293b;
       padding-top: 5px;
@@ -273,13 +283,13 @@
 
     /* Stamp placeholder */
     .stamp-area {
-      width: 80px; height: 80px;
+      width: 74px; height: 74px;
       border: 2px dashed #94a3b8;
       border-radius: 50%;
-      margin: 6px auto 4px;
+      margin: 0 auto;
       display: flex; align-items: center; justify-content: center;
       color: #cbd5e1;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       text-align: center;
       line-height: 1.3;
@@ -297,25 +307,69 @@
     .thank-strip strong { color: #fff; }
 
     /* ─── PRINT ─── */
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
     @media print {
-      @page { size: A4; margin: 12mm 14mm; }
-
-      body {
+      html, body {
+        width: 100%;
+        height: 100%;
         background: #fff !important;
         padding: 0 !important;
-        min-height: auto;
+        margin: 0 !important;
+        min-height: auto !important;
       }
       .controls { display: none !important; }
       .receipt {
+        width: 100% !important;
         max-width: 100% !important;
-        border-radius: 0 !important;
+        height: 277mm !important;
+        min-height: 277mm !important;
+        max-height: 277mm !important;
+        display: flex !important;
+        flex-direction: column !important;
+        border-radius: 12px !important;
         box-shadow: none !important;
-        border: none !important;
+        border: 1px solid #cbd5e1 !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
-      .receipt-header { padding: 16px 22px 14px !important; }
-      .nominal-besar { font-size: 26px !important; }
-      .receipt-body { padding: 14px 22px 12px !important; }
-      .ttd-box .ttd-date { margin-bottom: 50px !important; }
+      .receipt-header,
+      .thank-strip,
+      .status-badge,
+      .info-box,
+      .hist-table thead tr,
+      .hist-table .cur td,
+      .hist-table tfoot td,
+      .prog-bar,
+      .prog-fill,
+      .badge-now {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .receipt-header {
+        flex-shrink: 0;
+        padding: 20px 26px 18px !important;
+      }
+      .nominal-besar { font-size: 30px !important; }
+      .receipt-body {
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        padding: 20px 26px 18px !important;
+      }
+      .ttd-section {
+        margin-top: auto !important;
+        padding-top: 16px !important;
+      }
+      .ttd-space { height: 84px !important; }
+      .thank-strip {
+        flex-shrink: 0;
+        padding: 10px 20px !important;
+      }
     }
   </style>
 </head>
@@ -387,6 +441,7 @@
   {{-- ══ BODY ══ --}}
   <div class="receipt-body">
 
+    <div class="receipt-main">
     {{-- Info Siswa --}}
     <div class="row-2" style="margin-bottom:10px;">
       <div class="info-box full">
@@ -506,6 +561,8 @@
 
     </div>
 
+    </div>{{-- /.receipt-main --}}
+
     {{-- TTD Section --}}
     <div class="ttd-section">
 
@@ -513,6 +570,7 @@
       <div class="ttd-box">
         <div class="ttd-title">Yang Menerima,</div>
         <div class="ttd-date">Bantul, {{ now()->translatedFormat('d F Y') }}</div>
+        <div class="ttd-space"></div>
         <div class="ttd-name">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</div>
         <div class="ttd-sub">Calon Siswa / Wali</div>
       </div>
@@ -521,7 +579,9 @@
       <div class="ttd-box">
         <div class="ttd-title">Petugas Kasir / Bendahara,</div>
         <div class="ttd-date">Bantul, {{ now()->translatedFormat('d F Y') }}</div>
-        <div class="stamp-area">CAP<br>SEKOLAH</div>
+        <div class="ttd-space">
+          <div class="stamp-area">CAP<br>SEKOLAH</div>
+        </div>
         <div class="ttd-name">( {{ auth()->user()->name }} )</div>
         <div class="ttd-sub">Panitia PPDB – Keuangan</div>
       </div>

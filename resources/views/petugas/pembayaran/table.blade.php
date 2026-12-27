@@ -8,6 +8,7 @@
           <th class="py-3 px-5">Nama Calon Siswa</th>
           <th class="py-3 px-5">Jurusan Diterima</th>
           <th class="py-3 px-5 text-right">Total Tagihan</th>
+          <th class="py-3 px-5 text-right">SPP / Bln</th>
           <th class="py-3 px-5 text-right">Terbayar</th>
           <th class="py-3 px-5 text-right">Sisa</th>
           <th class="py-3 px-5 text-center">Progress</th>
@@ -43,6 +44,13 @@
               Rp {{ number_format($p->total_tagihan, 0, ',', '.') }}
             @else
               <span class="text-slate-300 italic text-xxs">Belum diatur</span>
+            @endif
+          </td>
+          <td class="py-4 px-5 text-right font-semibold text-purple-600">
+            @if($p->biaya_spp)
+              Rp {{ number_format($p->biaya_spp, 0, ',', '.') }}
+            @else
+              <span class="text-slate-300 italic text-xxs">-</span>
             @endif
           </td>
           <td class="py-4 px-5 text-right font-bold text-emerald-600">
@@ -82,7 +90,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="10" class="py-10 text-center text-slate-400">Tidak ada data pendaftar ditemukan.</td>
+          <td colspan="11" class="py-10 text-center text-slate-400">Tidak ada data pendaftar ditemukan.</td>
         </tr>
         @endforelse
       </tbody>

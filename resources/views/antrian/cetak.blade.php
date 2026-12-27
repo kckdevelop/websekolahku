@@ -6,13 +6,12 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     @page {
-      size: 58mm 62mm;
-      margin: 2mm 3mm;
+      margin: 1mm 2mm;
     }
     html, body {
       width: 100%;
-      height: auto;
-      min-height: 0;
+      margin: 0;
+      padding: 0;
     }
     body {
       font-family: 'Courier New', Courier, monospace;
@@ -20,7 +19,7 @@
       margin: 0 auto;
       text-align: center;
       color: #000;
-      padding: 2px 0;
+      padding: 0;
       line-height: 1.25;
       word-wrap: break-word;
     }

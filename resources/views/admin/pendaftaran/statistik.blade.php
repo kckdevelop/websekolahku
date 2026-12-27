@@ -141,11 +141,11 @@
       <tbody>
         @php
           $statusColors = [
-            'pending'   => ['bg'=>'#fef9c3','color'=>'#854d0e','label'=>'Pending'],
-            'verified'  => ['bg'=>'#dbeafe','color'=>'#1d4ed8','label'=>'Terverifikasi'],
-            'diterima'  => ['bg'=>'#dcfce7','color'=>'#15803d','label'=>'Diterima'],
-            'ditolak'   => ['bg'=>'#fee2e2','color'=>'#b91c1c','label'=>'Ditolak'],
-            'mundur'    => ['bg'=>'#f1f5f9','color'=>'#475569','label'=>'Mundur'],
+            'pending'    => ['bg'=>'#fef9c3','color'=>'#854d0e','label'=>'Pending'],
+            'verifikasi' => ['bg'=>'#dbeafe','color'=>'#1d4ed8','label'=>'Terverifikasi'],
+            'diterima'   => ['bg'=>'#dcfce7','color'=>'#15803d','label'=>'Diterima'],
+            'ditolak'    => ['bg'=>'#fee2e2','color'=>'#b91c1c','label'=>'Ditolak'],
+            'mundur'     => ['bg'=>'#f1f5f9','color'=>'#475569','label'=>'Mundur'],
           ];
           $totalAll = $grandTotal['semua'];
         @endphp

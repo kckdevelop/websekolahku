@@ -506,13 +506,13 @@ class AdminPendaftaranController extends Controller
         $tblBelumBayar = $makeTable(); // diterima + belum bayar
 
         // Tabel per-status breakdown: [status][jurusan] = count
-        $allStatuses = ['pending', 'verified', 'diterima', 'ditolak', 'mundur'];
+        $allStatuses = ['pending', 'verifikasi', 'diterima', 'ditolak', 'mundur'];
         $statusLabels = [
-            'pending'   => 'Pending',
-            'verified'  => 'Terverifikasi',
-            'diterima'  => 'Diterima',
-            'ditolak'   => 'Ditolak',
-            'mundur'    => 'Mundur',
+            'pending'    => 'Pending',
+            'verifikasi' => 'Terverifikasi',
+            'diterima'   => 'Diterima',
+            'ditolak'    => 'Ditolak',
+            'mundur'     => 'Mundur',
         ];
         $tblStatus = [];
         foreach ($allStatuses as $st) {
@@ -558,6 +558,11 @@ class AdminPendaftaranController extends Controller
 
             // Per-status breakdown
             $st = $p->status ?? 'pending';
+            if ($st === 'verified') {
+                $st = 'verifikasi';
+            } elseif ($st === 'mengundurkan_diri') {
+                $st = 'mundur';
+            }
             if (array_key_exists($st, $tblStatus)) {
                 $tblStatus[$st][$jur]++;
                 $tblStatus[$st]['total']++;

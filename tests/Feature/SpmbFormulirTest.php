@@ -172,5 +172,24 @@ class SpmbFormulirTest extends TestCase
 
         $this->assertDatabaseMissing('siswa_akuns', ['id' => $siswa->id]);
     }
+
+    public function test_statistik_counts_verifikasi_status_correctly(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        Pendaftaran::create([
+            'no_daftar'    => 'MSB26-01-001',
+            'nama_lengkap' => 'Siswa Verifikasi',
+            'pil1'         => 'RPL',
+            'status'       => 'verifikasi',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.pendaftaran.statistik'));
+        $response->assertStatus(200);
+        $response->assertViewHas('tblStatus', function ($tblStatus) {
+            return ($tblStatus['verifikasi']['RPL'] ?? 0) === 1
+                && ($tblStatus['verifikasi']['total'] ?? 0) === 1;
+        });
+    }
 }
 

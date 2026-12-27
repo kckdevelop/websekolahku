@@ -520,6 +520,7 @@ Route::middleware('petugas.pembayaran.auth')->prefix('petugas/pembayaran')->name
 // Petugas Pemesanan Seragam (Loket 5)
 Route::middleware('petugas.seragam.auth')->prefix('petugas/seragam')->name('petugas.seragam.')->group(function () {
     Route::get('/dashboard', [PetugasSeragamController::class, 'index'])->name('dashboard');
+    Route::get('/rekap-pembayaran', [PetugasSeragamController::class, 'rekapPembayaran'])->name('rekap-pembayaran');
     Route::get('/laporan', [PetugasSeragamController::class, 'laporan'])->name('laporan');
     Route::get('/manual', [PetugasSeragamController::class, 'createManual'])->name('manual');
     Route::post('/manual', [PetugasSeragamController::class, 'store'])->name('manual.store');
@@ -531,6 +532,8 @@ Route::middleware('petugas.seragam.auth')->prefix('petugas/seragam')->name('petu
     Route::patch('/pesanan/{pesanan}/status', [PetugasSeragamController::class, 'updateStatus'])->name('pesanan.status');
     Route::delete('/pesanan/{pesanan}', [PetugasSeragamController::class, 'destroy'])->name('pesanan.destroy');
     Route::get('/pesanan/{pesanan}/bukti', [PetugasSeragamController::class, 'bukti'])->name('bukti');
+    Route::post('/pesanan/{pesanan}/pembayaran', [PetugasSeragamController::class, 'storePembayaran'])->name('pembayaran.store');
+    Route::delete('/pembayaran/{pembayaran}', [PetugasSeragamController::class, 'destroyPembayaran'])->name('pembayaran.destroy');
 
     // Pengaturan Point Item & Ukuran Seragam
     Route::get('/items', [PetugasSeragamController::class, 'items'])->name('items');

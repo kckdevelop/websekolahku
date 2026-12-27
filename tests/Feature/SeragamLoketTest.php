@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Pendaftaran;
 use App\Models\PemesananSeragam;
+use App\Models\PemesananSeragamPembayaran;
 use App\Models\SeragamItem;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -145,6 +146,88 @@ class SeragamLoketTest extends TestCase
                 'no_daftar' => 'TEST-SRG-KES-01',
                 'ukuran_seragam' => '2XL',
             ]);
+    }
+
+    public function test_rekap_pembayaran_pemesanan_seragam_dan_penyesuaian_dashboard_laporan(): void
+    {
+        $user = User::where('email', 'seragam@smkmuh1bantul.sch.id')->first();
+
+        $pendaftaran = Pendaftaran::create([
+            'no_daftar' => 'TEST-SRG-PAY-01',
+            'nama_lengkap' => 'Ahmad Fauzi',
+            'pilihan_jurusan_1' => 'RPL',
+            'verified_at' => now(),
+        ]);
+
+        $kain = SeragamItem::where('nama', 'TC PUTIH NO.208')->first();
+        $this->assertNotNull($kain);
+
+        // Buat pesanan dengan pembayaran awal (cicilan)
+        $this->actingAs($user)->post(route('petugas.seragam.store', $pendaftaran->id), [
+            'tanggal_pesan' => '2026-12-27',
+            'pembayaran_awal' => 100000,
+            'metode_bayar' => 'tunai',
+            'keterangan_bayar' => 'DP Seragam',
+            'items' => [
+                [
+                    'seragam_item_id' => $kain->id,
+                    'varian' => 'standar',
+                    'qty' => 2,
+                ],
+            ],
+        ]);
+
+        $pesanan = PemesananSeragam::where('pendaftaran_id', $pendaftaran->id)->first();
+        $this->assertNotNull($pesanan);
+        $this->assertEquals('cicilan', $pesanan->status_pembayaran);
+        $this->assertEquals(100000, $pesanan->total_bayar);
+
+        // Catat pelunasan
+        $sisa = $pesanan->sisa_bayar;
+        $this->actingAs($user)->post(route('petugas.seragam.pembayaran.store', $pesanan->id), [
+            'tanggal_bayar' => '2026-12-27',
+            'nominal' => $sisa,
+            'metode' => 'transfer',
+            'keterangan' => 'Pelunasan',
+        ])->assertRedirect();
+
+        $pesanan->refresh();
+        $this->assertEquals('lunas', $pesanan->status_pembayaran);
+        $this->assertEquals($pesanan->total_harga, $pesanan->total_bayar);
+        $this->assertEquals(0, $pesanan->sisa_bayar);
+
+        // Cek halaman Rekap Pembayaran, Dashboard, dan Laporan
+        $this->actingAs($user)
+            ->get(route('petugas.seragam.rekap-pembayaran'))
+            ->assertStatus(200)
+            ->assertSee($pesanan->kode_pemesanan)
+            ->assertSee('Ahmad Fauzi')
+            ->assertSee('Pelunasan');
+
+        $this->actingAs($user)
+            ->get(route('petugas.seragam.dashboard'))
+            ->assertStatus(200)
+            ->assertSee('Total Terbayar')
+            ->assertSee('Sisa Belum Terbayar');
+
+        $this->actingAs($user)
+            ->get(route('petugas.seragam.laporan', ['status_pembayaran' => 'lunas']))
+            ->assertStatus(200)
+            ->assertSee($pesanan->kode_pemesanan);
+
+        // Hapus salah satu pembayaran dan pastikan status kembali cicilan
+        $pembayaranTransfer = PemesananSeragamPembayaran::where('pemesanan_seragam_id', $pesanan->id)
+            ->where('metode', 'transfer')
+            ->first();
+        $this->assertNotNull($pembayaranTransfer);
+
+        $this->actingAs($user)
+            ->delete(route('petugas.seragam.pembayaran.destroy', $pembayaranTransfer->id))
+            ->assertRedirect();
+
+        $pesanan->refresh();
+        $this->assertEquals('cicilan', $pesanan->status_pembayaran);
+        $this->assertEquals(100000, $pesanan->total_bayar);
     }
 }
 

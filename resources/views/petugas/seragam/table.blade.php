@@ -8,8 +8,10 @@
           <th class="py-3 px-5">Nama Calon Siswa</th>
           <th class="py-3 px-5">Jurusan</th>
           <th class="py-3 px-5 text-center">Jml Order</th>
-          <th class="py-3 px-5 text-right">Total Pemesanan</th>
-          <th class="py-3 px-5 text-center">Status</th>
+          <th class="py-3 px-5 text-right">Total Tagihan</th>
+          <th class="py-3 px-5 text-right">Terbayar</th>
+          <th class="py-3 px-5 text-right">Sisa</th>
+          <th class="py-3 px-5 text-center">Status Bayar</th>
           <th class="py-3 px-5 text-center">Aksi</th>
         </tr>
       </thead>
@@ -18,6 +20,8 @@
         @php
           $jmlOrder = $p->pemesanan_seragams_count ?? 0;
           $totalOrder = (int) ($p->pemesanan_seragams_sum_total_harga ?? 0);
+          $totalBayar = (int) ($p->pemesanan_seragams_sum_total_bayar ?? 0);
+          $sisaBayar = max(0, $totalOrder - $totalBayar);
         @endphp
         <tr class="hover:bg-slate-50/50 transition">
           <td class="py-4 px-5 text-slate-400">{{ $pendaftarans->firstItem() + $loop->index }}</td>
@@ -34,30 +38,44 @@
           <td class="py-4 px-5 text-center font-semibold text-slate-700">
             {{ $jmlOrder > 0 ? $jmlOrder . 'x' : '-' }}
           </td>
-          <td class="py-4 px-5 text-right font-bold {{ $totalOrder > 0 ? 'text-teal-600' : 'text-slate-300' }}">
+          <td class="py-4 px-5 text-right font-bold {{ $totalOrder > 0 ? 'text-slate-800' : 'text-slate-300' }}">
             {{ $totalOrder > 0 ? 'Rp ' . number_format($totalOrder, 0, ',', '.') : '-' }}
           </td>
+          <td class="py-4 px-5 text-right font-bold {{ $totalBayar > 0 ? 'text-emerald-600' : 'text-slate-300' }}">
+            {{ $jmlOrder > 0 ? 'Rp ' . number_format($totalBayar, 0, ',', '.') : '-' }}
+          </td>
+          <td class="py-4 px-5 text-right font-bold {{ $sisaBayar > 0 ? 'text-rose-600' : 'text-slate-300' }}">
+            {{ $jmlOrder > 0 ? 'Rp ' . number_format($sisaBayar, 0, ',', '.') : '-' }}
+          </td>
           <td class="py-4 px-5 text-center">
-            @if($jmlOrder > 0)
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xxs font-bold bg-teal-100 text-teal-700">
-                <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Sudah Pesan
-              </span>
-            @else
+            @if($jmlOrder <= 0)
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xxs font-bold bg-amber-100 text-amber-700">
                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Belum Pesan
+              </span>
+            @elseif($totalOrder > 0 && $totalBayar >= $totalOrder)
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xxs font-bold bg-emerald-100 text-emerald-700">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Lunas
+              </span>
+            @elseif($totalBayar > 0)
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xxs font-bold bg-blue-100 text-blue-700">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Cicilan
+              </span>
+            @else
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xxs font-bold bg-rose-100 text-rose-700">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Belum Bayar
               </span>
             @endif
           </td>
           <td class="py-4 px-5 text-center">
             <a href="{{ route('petugas.seragam.show', $p->id) }}"
                class="inline-flex items-center gap-1 px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-lg text-xs font-bold transition">
-              <i class="fas fa-tshirt"></i> {{ $jmlOrder > 0 ? 'Detail / Pesan Lagi' : 'Pesan Seragam' }}
+              <i class="fas fa-tshirt"></i> {{ $jmlOrder > 0 ? 'Detail / Bayar' : 'Pesan Seragam' }}
             </a>
           </td>
         </tr>
         @empty
         <tr>
-          <td colspan="8" class="py-10 text-center text-slate-400">Tidak ada data pendaftar ditemukan.</td>
+          <td colspan="10" class="py-10 text-center text-slate-400">Tidak ada data pendaftar ditemukan.</td>
         </tr>
         @endforelse
       </tbody>

@@ -6,7 +6,7 @@
 <div class="space-y-6">
 
   {{-- Stats Cards --}}
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 no-print">
+  <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 no-print">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex items-center justify-between">
       <div>
         <span class="text-xxs font-bold text-slate-400 uppercase tracking-wider block">Total Transaksi</span>
@@ -27,11 +27,31 @@
     </div>
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex items-center justify-between">
       <div>
-        <span class="text-xxs font-bold text-slate-400 uppercase tracking-wider block">Total Nominal</span>
-        <span class="text-xl font-bold text-emerald-600 mt-1 block">Rp {{ number_format($totalNominal, 0, ',', '.') }}</span>
+        <span class="text-xxs font-bold text-slate-400 uppercase tracking-wider block">Total Tagihan</span>
+        <span class="text-lg font-bold text-slate-800 mt-1 block">Rp {{ number_format($totalNominal, 0, ',', '.') }}</span>
+      </div>
+      <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-lg">
+        <i class="fas fa-receipt"></i>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex items-center justify-between">
+      <div>
+        <span class="text-xxs font-bold text-slate-400 uppercase tracking-wider block">Total Terbayar</span>
+        <span class="text-lg font-bold text-emerald-600 mt-1 block">Rp {{ number_format($totalTerbayar, 0, ',', '.') }}</span>
+        <span class="text-xxs text-slate-500 block">{{ $totalLunas }} Lunas • {{ $totalCicilan }} Cicilan</span>
       </div>
       <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
         <i class="fas fa-money-bill-wave"></i>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex items-center justify-between col-span-2 lg:col-span-1">
+      <div>
+        <span class="text-xxs font-bold text-slate-400 uppercase tracking-wider block">Sisa Tagihan</span>
+        <span class="text-lg font-bold text-rose-600 mt-1 block">Rp {{ number_format($totalSisa, 0, ',', '.') }}</span>
+        <span class="text-xxs text-slate-400 block">{{ $totalBelumBayar }} belum bayar</span>
+      </div>
+      <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
+        <i class="fas fa-hourglass-half"></i>
       </div>
     </div>
   </div>
@@ -50,15 +70,21 @@
                class="border border-slate-200 rounded-xl px-3 py-2 bg-white text-slate-700">
       </div>
       <select name="status" class="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white text-slate-600">
-        <option value="">-- Semua Status --</option>
+        <option value="">-- Status Pesanan --</option>
         <option value="dipesan" {{ request('status') === 'dipesan' ? 'selected' : '' }}>Dipesan</option>
         <option value="diproses" {{ request('status') === 'diproses' ? 'selected' : '' }}>Diproses</option>
         <option value="selesai" {{ request('status') === 'selesai' ? 'selected' : '' }}>Selesai</option>
       </select>
+      <select name="status_pembayaran" class="text-xs border border-slate-200 rounded-xl px-3 py-2 bg-white text-slate-600">
+        <option value="">-- Status Pembayaran --</option>
+        <option value="lunas" {{ request('status_pembayaran') === 'lunas' ? 'selected' : '' }}>Lunas</option>
+        <option value="cicilan" {{ request('status_pembayaran') === 'cicilan' ? 'selected' : '' }}>Cicilan</option>
+        <option value="belum_bayar" {{ request('status_pembayaran') === 'belum_bayar' ? 'selected' : '' }}>Belum Bayar</option>
+      </select>
       <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode / nama / no daftar..."
              class="px-3 py-2 text-xs border border-slate-200 rounded-xl w-52 bg-white text-slate-700">
       <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">Filter</button>
-      @if(request()->hasAny(['tanggal_mulai', 'tanggal_selesai', 'status', 'search']))
+      @if(request()->hasAny(['tanggal_mulai', 'tanggal_selesai', 'status', 'status_pembayaran', 'search']))
         <a href="{{ route('petugas.seragam.laporan') }}" class="text-xs text-slate-500 hover:text-slate-700 font-semibold">Reset</a>
       @endif
     </form>
@@ -161,7 +187,10 @@
             <th class="py-3 px-4">Pemesan</th>
             <th class="py-3 px-4">Rincian Item</th>
             <th class="py-3 px-4 text-right">Total</th>
-            <th class="py-3 px-4 text-center">Status</th>
+            <th class="py-3 px-4 text-right">Terbayar</th>
+            <th class="py-3 px-4 text-right">Sisa</th>
+            <th class="py-3 px-4 text-center">Bayar</th>
+            <th class="py-3 px-4 text-center">Order</th>
             <th class="py-3 px-4 text-center no-print">Aksi</th>
           </tr>
         </thead>
@@ -186,6 +215,14 @@
               </div>
             </td>
             <td class="py-3 px-4 text-right font-bold text-slate-800">Rp {{ number_format($order->total_harga, 0, ',', '.') }}</td>
+            <td class="py-3 px-4 text-right font-bold text-emerald-600">Rp {{ number_format($order->total_bayar, 0, ',', '.') }}</td>
+            <td class="py-3 px-4 text-right font-bold {{ $order->sisa_bayar > 0 ? 'text-rose-600' : 'text-slate-400' }}">Rp {{ number_format($order->sisa_bayar, 0, ',', '.') }}</td>
+            <td class="py-3 px-4 text-center">
+              <span class="px-2 py-0.5 rounded-full text-xxs font-bold uppercase
+                {{ $order->status_pembayaran === 'lunas' ? 'bg-emerald-100 text-emerald-700' : ($order->status_pembayaran === 'cicilan' ? 'bg-blue-100 text-blue-700' : 'bg-rose-100 text-rose-700') }}">
+                {{ $order->status_pembayaran === 'lunas' ? 'Lunas' : ($order->status_pembayaran === 'cicilan' ? 'Cicilan' : 'Belum') }}
+              </span>
+            </td>
             <td class="py-3 px-4 text-center">
               <span class="px-2 py-0.5 rounded-full text-xxs font-bold uppercase
                 {{ $order->status === 'selesai' ? 'bg-emerald-100 text-emerald-700' : ($order->status === 'diproses' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700') }}">
@@ -215,7 +252,7 @@
           </tr>
           @empty
           <tr>
-            <td colspan="7" class="py-8 text-center text-slate-400">Belum ada transaksi pemesanan seragam.</td>
+            <td colspan="10" class="py-8 text-center text-slate-400">Belum ada transaksi pemesanan seragam.</td>
           </tr>
           @endforelse
         </tbody>
@@ -223,8 +260,10 @@
         <tfoot>
           <tr class="bg-slate-50 border-t-2 border-slate-200 font-bold text-slate-800">
             <td colspan="4" class="py-3 px-4 text-right">TOTAL ({{ $totalTransaksi }} TRANSAKSI)</td>
-            <td class="py-3 px-4 text-right text-emerald-700">Rp {{ number_format($totalNominal, 0, ',', '.') }}</td>
-            <td colspan="2"></td>
+            <td class="py-3 px-4 text-right text-slate-800">Rp {{ number_format($totalNominal, 0, ',', '.') }}</td>
+            <td class="py-3 px-4 text-right text-emerald-700">Rp {{ number_format($totalTerbayar, 0, ',', '.') }}</td>
+            <td class="py-3 px-4 text-right text-rose-600">Rp {{ number_format($totalSisa, 0, ',', '.') }}</td>
+            <td colspan="3"></td>
           </tr>
         </tfoot>
         @endif

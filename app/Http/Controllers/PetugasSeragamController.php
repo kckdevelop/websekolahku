@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Pendaftaran;
 use App\Models\PemesananSeragam;
 use App\Models\PemesananSeragamItem;
+use App\Models\PemesananSeragamPembayaran;
 use App\Models\SeragamItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,7 @@ class PetugasSeragamController extends Controller
             ->whereNotNull('verified_at')
             ->withCount('pemesananSeragams')
             ->withSum('pemesananSeragams', 'total_harga')
+            ->withSum('pemesananSeragams', 'total_bayar')
             ->orderBy('created_at', 'desc');
 
         if ($request->filled('search')) {
@@ -31,6 +33,9 @@ class PetugasSeragamController extends Controller
             $query->doesntHave('pemesananSeragams');
         } elseif ($request->filter === 'sudah') {
             $query->has('pemesananSeragams');
+        } elseif (in_array($request->filter, ['belum_bayar', 'cicilan', 'lunas'])) {
+            $filterStatus = $request->filter;
+            $query->whereHas('pemesananSeragams', fn ($q) => $q->where('status_pembayaran', $filterStatus));
         }
 
         $perPage = (int) $request->input('per_page', 20);
@@ -40,11 +45,16 @@ class PetugasSeragamController extends Controller
 
         $pendaftarans = $query->paginate($perPage)->withQueryString();
 
-        $totalAll       = Pendaftaran::whereNotNull('verified_at')->count();
-        $totalBelum     = Pendaftaran::whereNotNull('verified_at')->doesntHave('pemesananSeragams')->count();
-        $totalSudah     = Pendaftaran::whereNotNull('verified_at')->has('pemesananSeragams')->count();
-        $totalTransaksi = PemesananSeragam::count();
-        $totalNominal   = (int) PemesananSeragam::sum('total_harga');
+        $totalAll        = Pendaftaran::whereNotNull('verified_at')->count();
+        $totalBelum      = Pendaftaran::whereNotNull('verified_at')->doesntHave('pemesananSeragams')->count();
+        $totalSudah      = Pendaftaran::whereNotNull('verified_at')->has('pemesananSeragams')->count();
+        $totalTransaksi  = PemesananSeragam::count();
+        $totalNominal    = (int) PemesananSeragam::sum('total_harga');
+        $totalTerbayar   = (int) PemesananSeragam::sum('total_bayar');
+        $totalSisaBayar  = max(0, $totalNominal - $totalTerbayar);
+        $totalLunas      = PemesananSeragam::where('status_pembayaran', 'lunas')->count();
+        $totalCicilan    = PemesananSeragam::where('status_pembayaran', 'cicilan')->count();
+        $totalBelumBayar = PemesananSeragam::where('status_pembayaran', 'belum_bayar')->count();
 
         if ($request->ajax()) {
             return view('petugas.seragam.table', compact('pendaftarans'))->render();
@@ -56,13 +66,18 @@ class PetugasSeragamController extends Controller
             'totalBelum',
             'totalSudah',
             'totalTransaksi',
-            'totalNominal'
+            'totalNominal',
+            'totalTerbayar',
+            'totalSisaBayar',
+            'totalLunas',
+            'totalCicilan',
+            'totalBelumBayar'
         ));
     }
 
     public function show(Pendaftaran $pendaftaran)
     {
-        $pesanans = $pendaftaran->pemesananSeragams()->with('items')->get();
+        $pesanans = $pendaftaran->pemesananSeragams()->with(['items', 'pembayarans'])->get();
         $items = SeragamItem::where('aktif', true)->orderBy('urutan')->orderBy('id')->get();
 
         return view('petugas.seragam.show', compact('pendaftaran', 'pesanans', 'items'));
@@ -112,6 +127,9 @@ class PetugasSeragamController extends Controller
         $rules = [
             'tanggal_pesan'           => 'required|date',
             'catatan'                 => 'nullable|string|max:500',
+            'pembayaran_awal'         => 'nullable|integer|min:0',
+            'metode_bayar'            => 'nullable|in:tunai,transfer',
+            'keterangan_bayar'        => 'nullable|string|max:255',
             'items'                   => 'required|array|min:1',
             'items.*.seragam_item_id' => 'required|exists:seragam_items,id',
             'items.*.varian'          => 'nullable|in:standar,jumbo',
@@ -175,20 +193,34 @@ class PetugasSeragamController extends Controller
             }
 
             $pesanan = PemesananSeragam::create([
-                'kode_pemesanan' => PemesananSeragam::generateKode(),
-                'pendaftaran_id' => $pendaftaran?->id,
-                'no_daftar'      => $pendaftaran ? $pendaftaran->no_daftar : ($validated['no_daftar'] ?? null),
-                'nama_pemesan'   => $pendaftaran ? $pendaftaran->nama_lengkap : $validated['nama_pemesan'],
-                'jurusan'        => $pendaftaran ? ($pendaftaran->diterima_di_jurusan ?? $pendaftaran->pilihan_jurusan_1) : ($validated['jurusan'] ?? null),
-                'no_hp'          => $pendaftaran ? ($pendaftaran->no_hp ?? $pendaftaran->no_hp_ortu) : ($validated['no_hp'] ?? null),
-                'tanggal_pesan'  => $validated['tanggal_pesan'],
-                'total_harga'    => $totalHarga,
-                'status'         => 'dipesan',
-                'catatan'        => $validated['catatan'] ?? null,
-                'petugas'        => auth()->user()->name,
+                'kode_pemesanan'    => PemesananSeragam::generateKode(),
+                'pendaftaran_id'    => $pendaftaran?->id,
+                'no_daftar'         => $pendaftaran ? $pendaftaran->no_daftar : ($validated['no_daftar'] ?? null),
+                'nama_pemesan'      => $pendaftaran ? $pendaftaran->nama_lengkap : $validated['nama_pemesan'],
+                'jurusan'           => $pendaftaran ? ($pendaftaran->diterima_di_jurusan ?? $pendaftaran->pilihan_jurusan_1) : ($validated['jurusan'] ?? null),
+                'no_hp'             => $pendaftaran ? ($pendaftaran->no_hp ?? $pendaftaran->no_hp_ortu) : ($validated['no_hp'] ?? null),
+                'tanggal_pesan'     => $validated['tanggal_pesan'],
+                'total_harga'       => $totalHarga,
+                'total_bayar'       => 0,
+                'status_pembayaran' => 'belum_bayar',
+                'status'            => 'dipesan',
+                'catatan'           => $validated['catatan'] ?? null,
+                'petugas'           => auth()->user()->name,
             ]);
 
             $pesanan->items()->createMany($detailRows);
+
+            $pembayaranAwal = (int) ($validated['pembayaran_awal'] ?? 0);
+            if ($pembayaranAwal > 0) {
+                $pesanan->pembayarans()->create([
+                    'tanggal_bayar' => $validated['tanggal_pesan'],
+                    'nominal'       => $pembayaranAwal,
+                    'metode'        => $validated['metode_bayar'] ?? 'tunai',
+                    'keterangan'    => $validated['keterangan_bayar'] ?: 'Pembayaran awal saat pemesanan',
+                    'petugas'       => auth()->user()->name,
+                ]);
+                $pesanan->recalculatePembayaran();
+            }
 
             return $pesanan;
         });
@@ -286,6 +318,7 @@ class PetugasSeragamController extends Controller
             $pesanan->update($updateData);
             $pesanan->items()->delete();
             $pesanan->items()->createMany($detailRows);
+            $pesanan->recalculatePembayaran();
         });
 
         return redirect()->route('petugas.seragam.laporan')
@@ -313,8 +346,109 @@ class PetugasSeragamController extends Controller
 
     public function bukti(PemesananSeragam $pesanan)
     {
-        $pesanan->load('items', 'pendaftaran');
+        $pesanan->load('items', 'pendaftaran', 'pembayarans');
         return view('petugas.seragam.bukti', compact('pesanan'));
+    }
+
+    public function storePembayaran(Request $request, PemesananSeragam $pesanan)
+    {
+        $validated = $request->validate([
+            'tanggal_bayar' => 'required|date',
+            'nominal'       => 'required|integer|min:1',
+            'metode'        => 'required|in:tunai,transfer',
+            'keterangan'    => 'nullable|string|max:255',
+        ], [
+            'nominal.required' => 'Nominal pembayaran wajib diisi.',
+            'nominal.min'      => 'Nominal pembayaran harus lebih dari 0.',
+        ]);
+
+        $pesanan->pembayarans()->create([
+            'tanggal_bayar' => $validated['tanggal_bayar'],
+            'nominal'       => $validated['nominal'],
+            'metode'        => $validated['metode'],
+            'keterangan'    => $validated['keterangan'] ?? null,
+            'petugas'       => auth()->user()->name,
+        ]);
+
+        $pesanan->recalculatePembayaran();
+
+        return back()->with('success', 'Pembayaran Rp ' . number_format($validated['nominal'], 0, ',', '.') . ' untuk ' . $pesanan->kode_pemesanan . ' berhasil dicatat.');
+    }
+
+    public function destroyPembayaran(PemesananSeragamPembayaran $pembayaran)
+    {
+        $pesanan = $pembayaran->pemesananSeragam;
+        $nominal = $pembayaran->nominal;
+        $pembayaran->delete();
+
+        if ($pesanan) {
+            $pesanan->recalculatePembayaran();
+        }
+
+        return back()->with('success', 'Riwayat pembayaran Rp ' . number_format($nominal, 0, ',', '.') . ' berhasil dihapus.');
+    }
+
+    public function rekapPembayaran(Request $request)
+    {
+        $query = PemesananSeragam::with(['pembayarans', 'pendaftaran'])
+            ->withCount('items')
+            ->orderByDesc('tanggal_pesan')
+            ->orderByDesc('id');
+
+        if ($request->filled('tanggal_mulai')) {
+            $query->whereDate('tanggal_pesan', '>=', $request->tanggal_mulai);
+        }
+        if ($request->filled('tanggal_selesai')) {
+            $query->whereDate('tanggal_pesan', '<=', $request->tanggal_selesai);
+        }
+        if ($request->filled('status_pembayaran')) {
+            $query->where('status_pembayaran', $request->status_pembayaran);
+        }
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('kode_pemesanan', 'like', "%{$search}%")
+                  ->orWhere('nama_pemesan', 'like', "%{$search}%")
+                  ->orWhere('no_daftar', 'like', "%{$search}%");
+            });
+        }
+
+        $pesanans = $query->get();
+
+        $totalPesanan    = $pesanans->count();
+        $totalTagihan    = (int) $pesanans->sum('total_harga');
+        $totalTerbayar   = (int) $pesanans->sum('total_bayar');
+        $totalSisa       = max(0, $totalTagihan - $totalTerbayar);
+        $countLunas      = $pesanans->where('status_pembayaran', 'lunas')->count();
+        $countCicilan    = $pesanans->where('status_pembayaran', 'cicilan')->count();
+        $countBelumBayar = $pesanans->where('status_pembayaran', 'belum_bayar')->count();
+
+        $riwayatQuery = PemesananSeragamPembayaran::with('pemesananSeragam')
+            ->whereIn('pemesanan_seragam_id', $pesanans->pluck('id'))
+            ->orderByDesc('tanggal_bayar')
+            ->orderByDesc('id');
+
+        if ($request->filled('metode')) {
+            $riwayatQuery->where('metode', $request->metode);
+        }
+
+        $riwayatPembayarans = $riwayatQuery->get();
+        $totalTunai         = (int) $riwayatPembayarans->where('metode', 'tunai')->sum('nominal');
+        $totalTransfer      = (int) $riwayatPembayarans->where('metode', 'transfer')->sum('nominal');
+
+        return view('petugas.seragam.rekap-pembayaran', compact(
+            'pesanans',
+            'totalPesanan',
+            'totalTagihan',
+            'totalTerbayar',
+            'totalSisa',
+            'countLunas',
+            'countCicilan',
+            'countBelumBayar',
+            'riwayatPembayarans',
+            'totalTunai',
+            'totalTransfer'
+        ));
     }
 
     public function laporan(Request $request)
@@ -330,6 +464,9 @@ class PetugasSeragamController extends Controller
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
+        if ($request->filled('status_pembayaran')) {
+            $query->where('status_pembayaran', $request->status_pembayaran);
+        }
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
@@ -341,9 +478,14 @@ class PetugasSeragamController extends Controller
 
         $pesanans = $query->get();
 
-        $totalTransaksi = $pesanans->count();
-        $totalNominal   = $pesanans->sum('total_harga');
-        $totalItemQty   = $pesanans->sum(fn ($p) => $p->items->sum('qty'));
+        $totalTransaksi  = $pesanans->count();
+        $totalNominal    = (int) $pesanans->sum('total_harga');
+        $totalTerbayar   = (int) $pesanans->sum('total_bayar');
+        $totalSisa       = max(0, $totalNominal - $totalTerbayar);
+        $totalLunas      = $pesanans->where('status_pembayaran', 'lunas')->count();
+        $totalCicilan    = $pesanans->where('status_pembayaran', 'cicilan')->count();
+        $totalBelumBayar = $pesanans->where('status_pembayaran', 'belum_bayar')->count();
+        $totalItemQty    = $pesanans->sum(fn ($p) => $p->items->sum('qty'));
 
         // Rekapitulasi kebutuhan per item, varian, dan ukuran
         $rekapItems = PemesananSeragamItem::query()
@@ -365,6 +507,11 @@ class PetugasSeragamController extends Controller
             'pesanans',
             'totalTransaksi',
             'totalNominal',
+            'totalTerbayar',
+            'totalSisa',
+            'totalLunas',
+            'totalCicilan',
+            'totalBelumBayar',
             'totalItemQty',
             'rekapItems'
         ));

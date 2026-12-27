@@ -6,11 +6,14 @@
 <div class="space-y-6">
 
   {{-- Stats Row --}}
-  <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex items-center justify-between">
       <div>
         <span class="text-xxs font-bold text-slate-400 uppercase block tracking-wider">Pendaftar Terverifikasi</span>
         <span class="text-2xl font-bold text-slate-800 block mt-1">{{ $totalAll }}</span>
+        <span class="text-xxs text-slate-500 mt-0.5 block">
+          <strong class="text-teal-600">{{ $totalSudah }}</strong> sudah pesan • <strong class="text-amber-600">{{ $totalBelum }}</strong> belum
+        </span>
       </div>
       <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
         <i class="fas fa-users"></i>
@@ -18,30 +21,34 @@
     </div>
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex items-center justify-between">
       <div>
-        <span class="text-xxs font-bold text-slate-400 uppercase block tracking-wider">Belum Pesan</span>
-        <span class="text-2xl font-bold text-amber-600 block mt-1">{{ $totalBelum }}</span>
-      </div>
-      <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-lg">
-        <i class="fas fa-hourglass-half"></i>
-      </div>
-    </div>
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex items-center justify-between">
-      <div>
-        <span class="text-xxs font-bold text-slate-400 uppercase block tracking-wider">Sudah Pesan</span>
-        <span class="text-2xl font-bold text-teal-600 block mt-1">{{ $totalSudah }}</span>
-        <span class="text-xxs text-slate-400">{{ $totalTransaksi }} transaksi</span>
+        <span class="text-xxs font-bold text-slate-400 uppercase block tracking-wider">Total Tagihan Seragam</span>
+        <span class="text-lg font-bold text-slate-800 block mt-1">Rp {{ number_format($totalNominal, 0, ',', '.') }}</span>
+        <span class="text-xxs text-slate-400 mt-0.5 block">{{ $totalTransaksi }} transaksi pemesanan</span>
       </div>
       <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg">
-        <i class="fas fa-tshirt"></i>
+        <i class="fas fa-receipt"></i>
       </div>
     </div>
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex items-center justify-between">
       <div>
-        <span class="text-xxs font-bold text-slate-400 uppercase block tracking-wider">Total Pemesanan</span>
-        <span class="text-lg font-bold text-emerald-600 block mt-1">Rp {{ number_format($totalNominal, 0, ',', '.') }}</span>
+        <span class="text-xxs font-bold text-slate-400 uppercase block tracking-wider">Total Terbayar</span>
+        <span class="text-lg font-bold text-emerald-600 block mt-1">Rp {{ number_format($totalTerbayar, 0, ',', '.') }}</span>
+        <span class="text-xxs text-slate-500 mt-0.5 block">
+          <strong class="text-emerald-600">{{ $totalLunas }}</strong> Lunas • <strong class="text-blue-600">{{ $totalCicilan }}</strong> Cicilan
+        </span>
       </div>
       <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
-        <i class="fas fa-receipt"></i>
+        <i class="fas fa-check-double"></i>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex items-center justify-between">
+      <div>
+        <span class="text-xxs font-bold text-slate-400 uppercase block tracking-wider">Sisa Belum Terbayar</span>
+        <span class="text-lg font-bold text-rose-600 block mt-1">Rp {{ number_format($totalSisaBayar, 0, ',', '.') }}</span>
+        <span class="text-xxs text-slate-400 mt-0.5 block">{{ $totalBelumBayar }} pesanan belum bayar</span>
+      </div>
+      <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
+        <i class="fas fa-hourglass-half"></i>
       </div>
     </div>
   </div>
@@ -58,10 +65,16 @@
         <i class="fas fa-sliders-h text-teal-600"></i> Pengaturan Point Item &amp; Ukuran
       </a>
     </div>
-    <a href="{{ route('petugas.seragam.laporan') }}"
-       class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl shadow-sm transition">
-      <i class="fas fa-chart-bar"></i> Laporan Pemesanan
-    </a>
+    <div class="flex flex-wrap gap-2">
+      <a href="{{ route('petugas.seragam.rekap-pembayaran') }}"
+         class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+        <i class="fas fa-wallet"></i> Rekap Pembayaran
+      </a>
+      <a href="{{ route('petugas.seragam.laporan') }}"
+         class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl shadow-sm transition">
+        <i class="fas fa-chart-bar"></i> Laporan Pemesanan
+      </a>
+    </div>
   </div>
 
   {{-- Table Card --}}
@@ -78,6 +91,9 @@
           <option value="">Semua Status</option>
           <option value="belum" {{ request('filter') === 'belum' ? 'selected' : '' }}>Belum Pesan</option>
           <option value="sudah" {{ request('filter') === 'sudah' ? 'selected' : '' }}>Sudah Pesan</option>
+          <option value="lunas" {{ request('filter') === 'lunas' ? 'selected' : '' }}>Pembayaran Lunas</option>
+          <option value="cicilan" {{ request('filter') === 'cicilan' ? 'selected' : '' }}>Pembayaran Cicilan</option>
+          <option value="belum_bayar" {{ request('filter') === 'belum_bayar' ? 'selected' : '' }}>Belum Bayar</option>
         </select>
         <div class="relative">
           <input type="text" id="ajax-search" value="{{ request('search') }}" placeholder="Cari Nama / No Daftar..."

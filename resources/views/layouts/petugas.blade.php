@@ -285,6 +285,9 @@
           <a href="{{ route('petugas.seragam.items') }}" class="sub-nav-link {{ request()->routeIs('petugas.seragam.items*') ? 'active' : '' }}">
             <span class="dot"></span> Pengaturan Item
           </a>
+          <a href="{{ route('petugas.seragam.rekap-pembayaran') }}" class="sub-nav-link {{ request()->routeIs('petugas.seragam.rekap-pembayaran') ? 'active' : '' }}">
+            <span class="dot"></span> Rekap Pembayaran
+          </a>
           <a href="{{ route('petugas.seragam.laporan') }}" class="sub-nav-link {{ request()->routeIs('petugas.seragam.laporan') ? 'active' : '' }}">
             <span class="dot"></span> Laporan Seragam
           </a>
@@ -367,6 +370,10 @@
         <a href="{{ route('petugas.seragam.items') }}" class="nav-link {{ request()->routeIs('petugas.seragam.items*') ? 'active' : '' }}">
           <i class="fas fa-sliders-h nav-icon"></i>
           <span>Pengaturan Item &amp; Ukuran</span>
+        </a>
+        <a href="{{ route('petugas.seragam.rekap-pembayaran') }}" class="nav-link {{ request()->routeIs('petugas.seragam.rekap-pembayaran') ? 'active' : '' }}">
+          <i class="fas fa-wallet nav-icon"></i>
+          <span>Rekap Pembayaran</span>
         </a>
         <a href="{{ route('petugas.seragam.laporan') }}" class="nav-link {{ request()->routeIs('petugas.seragam.laporan') ? 'active' : '' }}">
           <i class="fas fa-chart-line nav-icon"></i>

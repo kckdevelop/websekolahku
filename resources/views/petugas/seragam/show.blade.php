@@ -86,7 +86,20 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <span class="font-bold text-slate-800 text-sm mr-2">Rp {{ number_format($order->total_harga, 0, ',', '.') }}</span>
+          <div class="text-right mr-2">
+            <span class="font-bold text-slate-800 text-sm block">Rp {{ number_format($order->total_harga, 0, ',', '.') }}</span>
+            <span class="text-xxs font-semibold {{ $order->status_pembayaran === 'lunas' ? 'text-emerald-600' : ($order->status_pembayaran === 'cicilan' ? 'text-blue-600' : 'text-rose-600') }}">
+              Terbayar: Rp {{ number_format($order->total_bayar, 0, ',', '.') }}
+              @if($order->sisa_bayar > 0)
+                • Sisa: Rp {{ number_format($order->sisa_bayar, 0, ',', '.') }}
+              @endif
+            </span>
+          </div>
+
+          <span class="px-2.5 py-1 rounded-full text-xxs font-bold uppercase
+            {{ $order->status_pembayaran === 'lunas' ? 'bg-emerald-100 text-emerald-700' : ($order->status_pembayaran === 'cicilan' ? 'bg-blue-100 text-blue-700' : 'bg-rose-100 text-rose-700') }}">
+            {{ $order->status_pembayaran === 'lunas' ? 'Lunas' : ($order->status_pembayaran === 'cicilan' ? 'Cicilan' : 'Belum Bayar') }}
+          </span>
 
           <form method="POST" action="{{ route('petugas.seragam.pesanan.status', $order->id) }}" class="inline-flex">
             @csrf @method('PATCH')
@@ -116,6 +129,75 @@
             </button>
           </form>
         </div>
+      </div>
+
+      {{-- Sub-section: Rekap & Input Pembayaran per Pesanan --}}
+      <div class="px-5 pb-5 pt-2 bg-slate-50/70 border-t border-slate-100 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="text-xs font-bold text-slate-700 flex items-center gap-2">
+            <i class="fas fa-wallet text-emerald-600"></i>
+            <span>Riwayat Pembayaran ({{ $order->pembayarans->count() }}x)</span>
+          </div>
+
+          @if($order->sisa_bayar > 0)
+          <form method="POST" action="{{ route('petugas.seragam.pembayaran.store', $order->id) }}"
+                class="flex flex-wrap items-center gap-2 text-xs">
+            @csrf
+            <input type="date" name="tanggal_bayar" value="{{ date('Y-m-d') }}" required
+                   class="px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white text-slate-700">
+            <input type="number" name="nominal" min="1" placeholder="Nominal bayar..." required
+                   value="{{ $order->sisa_bayar }}"
+                   class="w-36 px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white text-slate-800 font-bold">
+            <select name="metode" class="px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white text-slate-700">
+              <option value="tunai">Tunai</option>
+              <option value="transfer">Transfer</option>
+            </select>
+            <input type="text" name="keterangan" placeholder="Keterangan (opsional)"
+                   class="w-40 px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white text-slate-700">
+            <button type="submit"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold transition">
+              <i class="fas fa-plus-circle"></i> Catat Bayar
+            </button>
+          </form>
+          @endif
+        </div>
+
+        @if($order->pembayarans->isNotEmpty())
+        <div class="overflow-x-auto bg-white rounded-xl border border-slate-200/70">
+          <table class="w-full text-left border-collapse text-xxs">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 uppercase border-b border-slate-100">
+                <th class="py-2 px-3">Tanggal</th>
+                <th class="py-2 px-3">Metode</th>
+                <th class="py-2 px-3">Keterangan</th>
+                <th class="py-2 px-3">Petugas</th>
+                <th class="py-2 px-3 text-right">Nominal</th>
+                <th class="py-2 px-3 text-center w-12">Hapus</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @foreach($order->pembayarans as $bayar)
+              <tr>
+                <td class="py-2 px-3 text-slate-700">{{ $bayar->tanggal_bayar->format('d/m/Y') }}</td>
+                <td class="py-2 px-3 uppercase font-semibold text-slate-600">{{ $bayar->metode }}</td>
+                <td class="py-2 px-3 text-slate-500">{{ $bayar->keterangan ?? '-' }}</td>
+                <td class="py-2 px-3 text-slate-500">{{ $bayar->petugas }}</td>
+                <td class="py-2 px-3 text-right font-bold text-emerald-700">Rp {{ number_format($bayar->nominal, 0, ',', '.') }}</td>
+                <td class="py-2 px-3 text-center">
+                  <form method="POST" action="{{ route('petugas.seragam.pembayaran.destroy', $bayar->id) }}"
+                        onsubmit="return confirm('Hapus riwayat pembayaran Rp {{ number_format($bayar->nominal, 0, ',', '.') }}?')">
+                    @csrf @method('DELETE')
+                    <button type="submit" class="text-rose-500 hover:text-rose-700 p-1">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+        @endif
       </div>
       @endforeach
     </div>
@@ -301,6 +383,32 @@
               <div>
                 <label class="block font-semibold text-slate-600 mb-1">Catatan (opsional)</label>
                 <input type="text" name="catatan" value="{{ old('catatan') }}" placeholder="Catatan ukuran/jahit/pengambilan..."
+                       class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-300">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-3 border-t border-slate-200/70">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="font-semibold text-slate-600">Pembayaran Awal (opsional)</label>
+                  <button type="button" onclick="isiLunas()" class="text-xxs font-bold text-teal-600 hover:text-teal-700">
+                    Isi Lunas
+                  </button>
+                </div>
+                <input type="number" name="pembayaran_awal" id="input-pembayaran-awal" min="0" value="{{ old('pembayaran_awal', 0) }}"
+                       placeholder="0 = Belum Bayar"
+                       class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-300 font-bold text-emerald-700">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Metode Bayar</label>
+                <select name="metode_bayar" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-300">
+                  <option value="tunai" {{ old('metode_bayar') === 'tunai' ? 'selected' : '' }}>Tunai</option>
+                  <option value="transfer" {{ old('metode_bayar') === 'transfer' ? 'selected' : '' }}>Transfer</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Ket. Pembayaran</label>
+                <input type="text" name="keterangan_bayar" value="{{ old('keterangan_bayar') }}" placeholder="DP / Lunas / dll..."
                        class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-300">
               </div>
             </div>
@@ -508,7 +616,17 @@ function recalcTotals() {
   if (emptyRow) emptyRow.classList.toggle('hidden', rows.length > 0);
   submitBtn.disabled = rows.length === 0;
   badge.textContent = totalQty + ' item';
-  document.getElementById('grand-total-display').textContent = formatRupiah(grandTotal);
+  const grandTotalEl = document.getElementById('grand-total-display');
+  grandTotalEl.textContent = formatRupiah(grandTotal);
+  grandTotalEl.dataset.total = grandTotal;
+}
+
+function isiLunas() {
+  const grandTotalEl = document.getElementById('grand-total-display');
+  const inputBayar = document.getElementById('input-pembayaran-awal');
+  if (grandTotalEl && inputBayar) {
+    inputBayar.value = Number(grandTotalEl.dataset.total || 0);
+  }
 }
 
 // Catalog Filter

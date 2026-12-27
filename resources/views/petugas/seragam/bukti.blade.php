@@ -258,6 +258,29 @@
         <span class="total-value">Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}</span>
       </div>
 
+      <div class="meta-grid" style="margin-bottom: 10px;">
+        <div class="meta-row">
+          <span class="meta-label">Sudah Dibayar</span>
+          <span class="meta-val" style="color: #059669;">Rp {{ number_format($pesanan->total_bayar, 0, ',', '.') }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Sisa Tagihan</span>
+          <span class="meta-val" style="color: {{ $pesanan->sisa_bayar > 0 ? '#dc2626' : '#059669' }};">
+            Rp {{ number_format($pesanan->sisa_bayar, 0, ',', '.') }}
+          </span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Status Pembayaran</span>
+          <span class="meta-val" style="text-transform: uppercase;">
+            {{ $pesanan->status_pembayaran === 'lunas' ? 'LUNAS' : ($pesanan->status_pembayaran === 'cicilan' ? 'CICILAN / DP' : 'BELUM BAYAR') }}
+          </span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Riwayat Bayar</span>
+          <span class="meta-val">{{ $pesanan->pembayarans->count() }}x transaksi</span>
+        </div>
+      </div>
+
       @if($pesanan->catatan)
       <div class="note-box">
         <strong>Catatan:</strong> {{ $pesanan->catatan }}

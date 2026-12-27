@@ -50,58 +50,59 @@
     }
     .receipt-header {
       background: linear-gradient(135deg, #134e4a 0%, #0d9488 100%);
-      padding: 20px 28px;
+      padding: 12px 18px;
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
     }
-    .school-info { display: flex; align-items: center; gap: 12px; }
+    .school-info { display: flex; align-items: center; gap: 10px; }
     .school-logo {
-      width: 46px; height: 46px;
+      width: 36px; height: 36px;
       background: #fff;
-      border-radius: 10px;
-      padding: 4px;
+      border-radius: 8px;
+      padding: 3px;
       display: flex; align-items: center; justify-content: center;
       overflow: hidden;
     }
     .school-logo img { width: 100%; height: 100%; object-fit: contain; }
-    .school-name { font-size: 14px; font-weight: 800; }
-    .school-sub { font-size: 10.5px; opacity: .85; margin-top: 2px; }
+    .school-name { font-size: 12.5px; font-weight: 800; line-height: 1.2; }
+    .school-sub { font-size: 9.5px; opacity: .85; margin-top: 1px; }
     .doc-title { text-align: right; }
-    .doc-title h1 { font-size: 14px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
-    .doc-title p { font-size: 11px; font-family: monospace; opacity: .9; margin-top: 2px; }
+    .doc-title h1 { font-size: 12.5px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; }
+    .doc-title p { font-size: 10px; font-family: monospace; opacity: .9; margin-top: 1px; }
 
-    .receipt-body { padding: 24px 28px; }
+    .receipt-body { padding: 14px 18px; }
     .meta-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px 24px;
-      padding: 14px 16px;
+      gap: 4px 18px;
+      padding: 8px 12px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      margin-bottom: 20px;
-      font-size: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 10.5px;
+      line-height: 1.3;
     }
-    .meta-row { display: flex; justify-content: space-between; gap: 8px; }
+    .meta-row { display: flex; justify-content: space-between; gap: 6px; }
     .meta-label { color: #64748b; }
     .meta-val { font-weight: 700; color: #0f172a; text-align: right; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 10px; line-height: 1.2; margin-bottom: 10px; }
     thead th {
       background: #f1f5f9;
       color: #475569;
       text-transform: uppercase;
-      font-size: 10px;
-      letter-spacing: .5px;
-      padding: 9px 10px;
+      font-size: 8.5px;
+      letter-spacing: .4px;
+      padding: 4px 6px;
       text-align: left;
-      border-bottom: 2px solid #cbd5e1;
+      border-bottom: 1.5px solid #cbd5e1;
     }
     tbody td {
-      padding: 9px 10px;
+      padding: 3.5px 6px;
       border-bottom: 1px solid #e2e8f0;
       vertical-align: middle;
     }
@@ -114,39 +115,58 @@
       align-items: center;
       background: #f0fdfa;
       border: 1.5px solid #99f6e4;
-      border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 18px;
+      border-radius: 8px;
+      padding: 7px 12px;
+      margin-bottom: 10px;
     }
-    .total-label { font-size: 12px; font-weight: 700; color: #115e59; text-transform: uppercase; }
-    .total-value { font-size: 18px; font-weight: 800; color: #0f766e; }
+    .total-label { font-size: 10.5px; font-weight: 700; color: #115e59; text-transform: uppercase; }
+    .total-value { font-size: 14px; font-weight: 800; color: #0f766e; }
 
     .note-box {
-      font-size: 11px;
+      font-size: 9.5px;
+      line-height: 1.3;
       color: #475569;
       background: #fffbeb;
       border: 1px solid #fde68a;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 24px;
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
     }
 
     .sign-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 24px;
+      gap: 18px;
       text-align: center;
-      font-size: 11.5px;
-      margin-top: 16px;
+      font-size: 10px;
+      margin-top: 8px;
     }
-    .sign-space { height: 56px; }
-    .sign-name { font-weight: 700; border-top: 1px solid #94a3b8; display: inline-block; padding-top: 4px; min-width: 150px; }
+    .sign-space { height: 34px; }
+    .sign-name { font-weight: 700; border-top: 1px solid #94a3b8; display: inline-block; padding-top: 3px; min-width: 140px; }
 
+    @page {
+      size: A4 portrait;
+      margin: 8mm 10mm;
+    }
     @media print {
-      body { background: #fff; padding: 0; }
+      body { background: #fff; padding: 0; min-height: auto; }
       .controls { display: none !important; }
-      .receipt { box-shadow: none; border-radius: 0; max-width: 100%; }
-      .receipt-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .receipt {
+        box-shadow: none;
+        border-radius: 0;
+        max-width: 100%;
+        border: 1px solid #cbd5e1;
+      }
+      .receipt-header, thead th, .total-box, .meta-grid, .note-box {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .receipt-header { padding: 8px 14px; }
+      .receipt-body { padding: 10px 14px; }
+      table { font-size: 9px; margin-bottom: 8px; }
+      thead th { font-size: 8px; padding: 3px 5px; }
+      tbody td { padding: 2.5px 5px; }
+      .sign-space { height: 28px; }
     }
   </style>
 </head>

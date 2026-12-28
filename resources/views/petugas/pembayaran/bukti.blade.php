@@ -345,24 +345,28 @@
     /* ─── PRINT ─── */
     @page {
       size: A4 portrait;
-      margin: 10mm;
+      margin: 0;
     }
     @media print {
       html, body {
         width: 100%;
-        height: 100%;
+        height: auto !important;
         background: #fff !important;
         padding: 0 !important;
         margin: 0 !important;
         min-height: auto !important;
       }
+      body {
+        padding: 5mm 10mm 8mm 10mm !important;
+      }
       .controls { display: none !important; }
       .receipt {
         width: 100% !important;
         max-width: 100% !important;
-        height: 277mm !important;
-        min-height: 277mm !important;
-        max-height: 277mm !important;
+        height: 282mm !important;
+        min-height: 282mm !important;
+        max-height: 282mm !important;
+        margin: 0 !important;
         display: flex !important;
         flex-direction: column !important;
         border-radius: 12px !important;

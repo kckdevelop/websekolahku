@@ -299,17 +299,17 @@
       <button type="button" onclick="removePhoto(this)" class="absolute top-2 right-2 p-1.5 text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors z-10" title="Hapus Foto">
         <i class="fas fa-trash-alt text-sm"></i>
       </button>
-      <span class="photo-label text-xs font-bold text-slate-500 uppercase">Foto #\${index + 1}</span>
+      <span class="photo-label text-xs font-bold text-slate-500 uppercase">Foto #${index + 1}</span>
       <div class="w-full h-40 rounded-lg overflow-hidden border border-slate-200 bg-white flex items-center justify-center relative">
-        <img class="photo-preview w-full h-full object-cover" src="https://picsum.photos/seed/spmb\${index + 1}/400/300" alt="Preview">
+        <img class="photo-preview w-full h-full object-cover" src="https://picsum.photos/seed/spmb${index + 1}/400/300" alt="Preview">
       </div>
       <div class="space-y-2">
         <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-primary hover:bg-orange-50 transition text-xs text-slate-500 hover:text-primary">
           <i class="fas fa-upload"></i>
           <span>Upload Foto</span>
-          <input type="file" name="foto_galeri[\${index}][file]" accept="image/*" class="hidden" onchange="previewGaleriPhoto(this)">
+          <input type="file" name="foto_galeri[${index}][file]" accept="image/*" class="hidden" onchange="previewGaleriPhoto(this)">
         </label>
-        <input type="text" name="foto_galeri[\${index}][deskripsi]" value="" required
+        <input type="text" name="foto_galeri[${index}][deskripsi]" value="" required
           class="photo-desc w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition text-xs"
           placeholder="Keterangan foto...">
       </div>
@@ -337,13 +337,13 @@
       row.querySelector('.photo-label').textContent = `Foto #${index + 1}`;
       
       const fileInput = row.querySelector('input[type="file"]');
-      if (fileInput) fileInput.name = `foto_galeri[\${index}][file]`;
+      if (fileInput) fileInput.name = `foto_galeri[${index}][file]`;
       
       const descInput = row.querySelector('.photo-desc');
-      if (descInput) descInput.name = `foto_galeri[\${index}][deskripsi]`;
+      if (descInput) descInput.name = `foto_galeri[${index}][deskripsi]`;
       
       const existingInput = row.querySelector('input[type="hidden"]');
-      if (existingInput) existingInput.name = `foto_galeri[\${index}][existing]`;
+      if (existingInput) existingInput.name = `foto_galeri[${index}][existing]`;
     });
   }
 
@@ -356,16 +356,16 @@
       <button type="button" onclick="removeAlur(this)" class="absolute top-2 right-2 p-1 text-red-500 hover:text-red-700 bg-red-55/20 hover:bg-red-100 rounded-lg transition-colors" title="Hapus Tahapan">
         <i class="fas fa-trash-alt text-xs"></i>
       </button>
-      <span class="alur-number w-8 h-8 rounded-full bg-primary text-white font-bold flex items-center justify-center flex-shrink-0">\${index + 1}</span>
+      <span class="alur-number w-8 h-8 rounded-full bg-primary text-white font-bold flex items-center justify-center flex-shrink-0">${index + 1}</span>
       <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4 mt-2 md:mt-0">
         <div class="md:col-span-1">
           <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Tahapan</label>
-          <input type="text" name="alur_pendaftaran[\${index}][judul]" value="" required
+          <input type="text" name="alur_pendaftaran[${index}][judul]" value="" required
             class="alur-judul w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition text-xs">
         </div>
         <div class="md:col-span-2">
           <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Singkat</label>
-          <input type="text" name="alur_pendaftaran[\${index}][deskripsi]" value="" required
+          <input type="text" name="alur_pendaftaran[${index}][deskripsi]" value="" required
             class="alur-desc w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition text-xs">
         </div>
       </div>

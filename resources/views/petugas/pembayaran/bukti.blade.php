@@ -281,18 +281,54 @@
     }
     .ttd-box .ttd-sub   { font-size: 10px; color: #64748b; margin-top: 2px; }
 
-    /* Stamp placeholder */
-    .stamp-area {
-      width: 74px; height: 74px;
-      border: 2px dashed #94a3b8;
-      border-radius: 50%;
-      margin: 0 auto;
-      display: flex; align-items: center; justify-content: center;
-      color: #cbd5e1;
-      font-size: 10.5px;
+    /* Informasi Tambahan SPP */
+    .spp-box {
+      margin-top: 12px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      border-radius: 9px;
+      padding: 9px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .spp-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .spp-left i {
+      color: #7c3aed;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .spp-title {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      color: #6d28d9;
+    }
+    .spp-desc {
+      font-size: 10px;
+      color: #5b21b6;
+      opacity: .85;
+      margin-top: 1px;
+    }
+    .spp-amount {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #6d28d9;
+      white-space: nowrap;
+      font-family: monospace;
+    }
+    .spp-amount span {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
       font-weight: 600;
-      text-align: center;
-      line-height: 1.3;
+      opacity: .8;
+      margin-left: 2px;
     }
 
     /* Thank you strip */
@@ -345,7 +381,8 @@
       .hist-table tfoot td,
       .prog-bar,
       .prog-fill,
-      .badge-now {
+      .badge-now,
+      .spp-box {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -561,6 +598,19 @@
 
     </div>
 
+    @if($pendaftaran->biaya_spp)
+    <div class="spp-box">
+      <div class="spp-left">
+        <i class="fas fa-info-circle"></i>
+        <div>
+          <div class="spp-title">Informasi Tambahan — SPP Per Bulan</div>
+          <div class="spp-desc">Biaya SPP bulanan dibayarkan terpisah setiap bulan (tidak termasuk dalam total tagihan di atas).</div>
+        </div>
+      </div>
+      <div class="spp-amount">Rp {{ number_format($pendaftaran->biaya_spp, 0, ',', '.') }}<span>/bulan</span></div>
+    </div>
+    @endif
+
     </div>{{-- /.receipt-main --}}
 
     {{-- TTD Section --}}
@@ -575,13 +625,11 @@
         <div class="ttd-sub">Calon Siswa / Wali</div>
       </div>
 
-      {{-- Kanan: Petugas Kasir + Cap --}}
+      {{-- Kanan: Petugas Kasir --}}
       <div class="ttd-box">
         <div class="ttd-title">Petugas Kasir / Bendahara,</div>
         <div class="ttd-date">Bantul, {{ now()->translatedFormat('d F Y') }}</div>
-        <div class="ttd-space">
-          <div class="stamp-area">CAP<br>SEKOLAH</div>
-        </div>
+        <div class="ttd-space"></div>
         <div class="ttd-name">( {{ auth()->user()->name }} )</div>
         <div class="ttd-sub">Panitia PPDB – Keuangan</div>
       </div>

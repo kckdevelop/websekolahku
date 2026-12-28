@@ -361,10 +361,10 @@ class AdminPendaftaranController extends Controller
             $catatanPetugas = $request->input('catatan_petugas', '');
             $tandaiVerif = $request->boolean('tandai_verifikasi');
 
-            if ($tandaiVerif) {
-                $statusBaru = 'verifikasi';
-            } elseif (in_array($pendaftaran->status, ['diterima', 'ditolak'])) {
+            if (in_array($pendaftaran->status, ['diterima', 'ditolak', 'mundur'])) {
                 $statusBaru = $pendaftaran->status;
+            } elseif ($tandaiVerif) {
+                $statusBaru = 'verifikasi';
             } else {
                 $statusBaru = 'pending';
             }

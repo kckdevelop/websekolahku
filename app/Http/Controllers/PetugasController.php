@@ -408,12 +408,13 @@ class PetugasController extends Controller
         $tandaiVerif     = $request->boolean('tandai_verifikasi');
 
         // Tentukan status baru:
+        // - Jika sudah final (diterima/ditolak/mundur) → pertahankan status
         // - Jika tandai verif ON  → status = 'verifikasi'
-        // - Jika tandai verif OFF → kembalikan ke 'pending' HANYA jika belum diterima/ditolak
-        if ($tandaiVerif) {
-            $statusBaru = 'verifikasi';
-        } elseif (in_array($pendaftaran->status, ['diterima', 'ditolak'])) {
+        // - Jika tandai verif OFF → kembalikan ke 'pending'
+        if (in_array($pendaftaran->status, ['diterima', 'ditolak', 'mundur'])) {
             $statusBaru = $pendaftaran->status; // jangan ubah jika sudah final
+        } elseif ($tandaiVerif) {
+            $statusBaru = 'verifikasi';
         } else {
             $statusBaru = 'pending';
         }
